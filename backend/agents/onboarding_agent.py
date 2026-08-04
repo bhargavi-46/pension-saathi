@@ -179,6 +179,9 @@ def _extract_name(message: str) -> str:
         " ",
         message,
     )
+    # Drop a leading greeting so "hi, I am Sunita" doesn't become "Hi Sunita".
+    # (?=[\s,!]|$) keeps names like "Hina" intact — the greeting must end there.
+    cleaned = re.sub(r"(?i)^\s*(h+i+|hel+o+|he+y+|hlo+|namaste+|नमस्ते|నమస్తే)(?=[\s,!]|$)[\s,!]*", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
     return cleaned.title() if cleaned else message.strip().title()
 
@@ -351,8 +354,12 @@ def handle_message(widow_id: str, message: str, preferred_language: str | None =
             db.commit()
             return {"agent_reply": reply, "done": False, "profile": None}
 
+        # Stretched spellings ("hiiii", "helloo", "heyy") and casual variants
+        # ("hlo", "hai", "good morning") are greetings too — never names.
         greeting_only = step == 0 and not widow.name and re.fullmatch(
-            r"(?i)\s*(hi|hello|hey|namaste|नमस्ते|नमस्कार|నమస్తే|నమస్కారం|start|शुरू)\s*[.!]*\s*",
+            r"(?i)\s*(h+i+|hel+o+|he+y+|hlo+|ha+i+|namaste+|namaskar(am)?|vanakkam"
+            r"|good\s*(morning|afternoon|evening)"
+            r"|नमस्ते|नमस्कार|నమస్తే|నమస్కారం|வணక்கం|start|शुरू)\s*[.!🙏👋]*\s*",
             message,
         )
 
