@@ -7,6 +7,7 @@ same nodes run sequentially):
 """
 
 import json
+import os
 import re
 from typing import TypedDict
 
@@ -20,6 +21,11 @@ from services.web_search import web_search_service
 # LLM scores 0.5-0.6) instead of silently dropping them; they get flagged.
 CONFIDENCE_THRESHOLD = 0.5
 VERIFY_BELOW = 0.65
+
+# Scan the fresh web snippets for schemes that are NOT in the curated rulebook
+# yet. Found schemes are only logged for human verification — never auto-filed,
+# so the no-hallucinated-schemes guarantee holds. WEB_SCHEME_SCAN=0 disables.
+WEB_SCHEME_SCAN = os.getenv("WEB_SCHEME_SCAN", "1") != "0"
 
 
 class DiscoveryState(TypedDict, total=False):
@@ -87,6 +93,45 @@ def _fetch_web_context(profile: dict) -> str:
         return ""
 
 
+def _scan_web_for_new_schemes(state: DiscoveryState) -> None:
+    """Best-effort: ask the LLM whether the fresh web snippets mention any
+    scheme our rulebook doesn't know yet. Purely additive — logs a
+    'flagged for verification' line to the agent console and nothing else, so
+    a new state announcement is surfaced without ever being auto-filed."""
+    if not WEB_SCHEME_SCAN or gemini_service.mock or not state.get("web_context"):
+        return
+    known = [s["name"].split("/")[-1].strip() for s in scheme_rag.schemes]
+    prompt = (
+        "Below are fresh web search snippets about widow welfare schemes, and the "
+        "list of scheme names already in our verified rulebook.\n"
+        f"KNOWN SCHEMES: {json.dumps(known, ensure_ascii=False)}\n"
+        f"WEB SNIPPETS:\n{state['web_context']}\n"
+        "Does any snippet mention a REAL, specific government scheme that is NOT "
+        "in the known list (ignore renames/abbreviations of known ones)? "
+        "Only report schemes explicitly named in the snippets — never infer or invent. "
+        "Return ONLY a JSON array (possibly empty) of at most 2 objects: "
+        "[{\"name\": str, \"benefit\": str, \"source\": str}]"
+    )
+    try:
+        raw = gemini_service.chat(prompt)
+        cleaned = re.sub(r"^```(json)?|```$", "", raw.strip(), flags=re.MULTILINE).strip()
+        match = re.search(r"\[.*\]", cleaned, re.DOTALL)
+        found = json.loads(match.group()) if match else []
+    except Exception:
+        return  # a failed scan must never touch the main pipeline
+    for item in found[:2]:
+        name = str(item.get("name", "")).strip()
+        if not name or any(name.lower() in k.lower() or k.lower() in name.lower() for k in known):
+            continue
+        log_action(
+            state["widow_id"], "discovery",
+            f"🌐 Web scan — \"{name}\" mentioned in fresh results but NOT in our "
+            f"rulebook ({item.get('benefit', 'benefit unspecified')}). Flagged for "
+            "human verification — never auto-filed.",
+            {"web_scheme": name, "source": item.get("source", ""), "verified": False},
+        )
+
+
 def retrieve(state: DiscoveryState) -> DiscoveryState:
     p = state["profile"]
     query = (
@@ -107,6 +152,7 @@ def retrieve(state: DiscoveryState) -> DiscoveryState:
             f"Fetched fresh web context ({provider_hint}) — passed to the eligibility LLM alongside our stored schemes",
             {"provider": provider_hint},
         )
+        _scan_web_for_new_schemes(state)
 
     candidates = scheme_rag.search(query, top_k=len(scheme_rag.schemes))
 
