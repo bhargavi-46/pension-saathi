@@ -27,6 +27,11 @@ VERIFY_BELOW = 0.65
 # so the no-hallucinated-schemes guarantee holds. WEB_SCHEME_SCAN=0 disables.
 WEB_SCHEME_SCAN = os.getenv("WEB_SCHEME_SCAN", "1") != "0"
 
+# Schemes whose eligibility hinges on a household fact the 5 intake questions
+# never establish (verify_gaps below halts the pipeline and asks). These must
+# always reach the review stage, even if semantic ranking puts them last.
+GAP_GATED_SCHEME_IDS = {"ssy"}
+
 
 class DiscoveryState(TypedDict, total=False):
     widow_id: str
@@ -167,7 +172,21 @@ def retrieve(state: DiscoveryState) -> DiscoveryState:
             {"scheme_id": ex["scheme"]["id"], "reason": ex["reason"]},
         )
 
-    state["candidates"] = eligible[:8]
+    # Top-8 by relevance keeps the LLM round trips (and rate-limit risk) bounded.
+    shortlist = eligible[:8]
+    # ...but a scheme the gap gate depends on must never be cut by that ranking:
+    # if SSY survives the hard rules and lands 9th, dropping it here would
+    # silently skip the daughter-under-10 verification entirely.
+    for scheme in eligible[8:]:
+        if scheme["id"] in GAP_GATED_SCHEME_IDS:
+            shortlist.append(scheme)
+            log_action(
+                state["widow_id"], "discovery",
+                f"{scheme['name'].split('/')[-1].strip()} pulled into review — it "
+                "hinges on a household fact that must be verified, not ranked away.",
+                {"scheme_id": scheme["id"], "reason": "gap-gated scheme"},
+            )
+    state["candidates"] = shortlist
     log_action(
         state["widow_id"],
         "discovery",
