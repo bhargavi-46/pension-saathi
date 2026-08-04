@@ -189,7 +189,11 @@ export default function ChatPage() {
   const [onboardingDone, setOnboardingDone] = useState(false);
   const [certUploaded, setCertUploaded] = useState(false);
   const [discoveryRan, setDiscoveryRan] = useState(false);
-  const [uploadedDocs, setUploadedDocs] = useState<Set<string>>(new Set());
+  // Document types she has SENT — recorded the moment she picks the file, not
+  // when the server finishes. Uploads are read one at a time (OCR + LLM takes
+  // ~a minute each) and prepare runs after every one, so without this a photo
+  // already in the queue would be asked for again.
+  const sentDocsRef = useRef<Set<string>>(new Set());
   const [claims, setClaims] = useState<Claim[]>([]);
   const [showAttach, setShowAttach] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -333,18 +337,26 @@ export default function ChatPage() {
         addMessage("agent", m);
         voice.speak(m);
       }
-      if (result.pending_uploads && result.pending_uploads.length > 0 && result.pending_uploads.length <= 2) {
+      // Never re-ask for a photo she has already sent: the server only counts a
+      // document once OCR finishes, so one still in the queue looks "missing".
+      const outstanding = (docs: string[]) => docs.filter((d) => !sentDocsRef.current.has(d));
+      const pendingUploads = (result.pending_uploads ?? [])
+        .map((p) => ({ ...p, docs: outstanding(p.docs) }))
+        .filter((p) => p.docs.length > 0);
+      const askForUploads = outstanding(result.ask_for_uploads);
+
+      if (pendingUploads.length > 0 && pendingUploads.length <= 2) {
         // Interactive verification loop: one targeted follow-up per scheme,
         // naming the scheme and the exact document(s) still missing. The
         // claim stays halted (needs_documents) until she uploads them.
-        for (const p of result.pending_uploads) {
+        for (const p of pendingUploads) {
           const docs = p.docs.map((d) => docLabel(d, voice.lang)).join(", ");
           const m = fill(msgs.askDocsScheme, { scheme: p.scheme, docs });
           addMessage("agent", m);
           voice.speak(m);
         }
-      } else if (result.ask_for_uploads.length > 0) {
-        const docs = result.ask_for_uploads
+      } else if (askForUploads.length > 0) {
+        const docs = askForUploads
           .map((d) => docLabel(d, voice.lang))
           .join(", ");
         const m = fill(msgs.askDocs, { docs });
@@ -448,6 +460,7 @@ export default function ChatPage() {
       if (!pendingDocType) return;
       const docType = pendingDocType;
       setPendingDocType(null);
+      sentDocsRef.current.add(docType);
       const imageUrl = URL.createObjectURL(file);
       addMessage(
         "user",
@@ -474,7 +487,6 @@ export default function ChatPage() {
         }
         const d = res.extracted_data;
         const msgs = t(voice.lang);
-        setUploadedDocs((prev) => new Set(prev).add(docType));
         if (docType === "death_certificate") {
           setCertUploaded(true);
           const confirmMsg = fill(msgs.certConfirm, {
