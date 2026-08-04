@@ -79,14 +79,18 @@ def prepare_and_submit(widow_id: str) -> dict:
                     {"where": scheme.get("where_to_apply"), "timeline": timeline},
                 )
             else:
+                # prepare runs again after every upload; only announce a status
+                # the claim didn't already have, or the console repeats itself.
+                changed = claim.status != verdict["status"]
                 claim.status = verdict["status"]
                 if verdict["status"] == "action_needed":
                     action_needed.append(claim.scheme_name)
-                    log_action(
-                        widow_id, "filing",
-                        f"{_short(claim.scheme_name)} needs an in-person step — prepared an action plan",
-                        {"plan": verdict["action_plan"]},
-                    )
+                    if changed:
+                        log_action(
+                            widow_id, "filing",
+                            f"{_short(claim.scheme_name)} needs an in-person step — prepared an action plan",
+                            {"plan": verdict["action_plan"]},
+                        )
                 else:
                     needs_docs.append(claim.scheme_name)
             db.commit()
