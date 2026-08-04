@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { api, Claim, NON_CASH_SCHEME_IDS } from "@/lib/api";
+import { api, Claim, NON_CASH_SCHEME_IDS, ONE_TIME_SCHEME_IDS } from "@/lib/api";
 import { useVoice, VoiceLang } from "@/hooks/useVoice";
 
 interface Message {
@@ -213,6 +213,9 @@ export default function ChatPage() {
   widowNameRef.current = widowName;
   const paidIdsRef = useRef<Set<number>>(new Set());
   const pendingShownRef = useRef(false);
+  // Last announced "N schemes need an office visit" count — prepare runs after
+  // every upload, and repeating an unchanged count spams the chat.
+  const actionAnnouncedRef = useRef(0);
   const totalAnnualRef = useRef(0);
   const cardsShownRef = useRef(false);
 
@@ -293,7 +296,9 @@ export default function ChatPage() {
           v.speak(hm);
           continue;
         }
-        const monthly = Math.max(Math.round(c.estimated_annual_value / 12), 300);
+        // Floor, not round — must print the exact amount the backend credits
+        // (₹16,666, not ₹16,667) so chat and Agent Console always agree.
+        const monthly = Math.max(Math.floor(c.estimated_annual_value / 12), 300);
         const m = fill(msgs.paymentReceived, {
           name: widowNameRef.current,
           amount: monthly.toLocaleString("en-IN"),
@@ -345,7 +350,8 @@ export default function ChatPage() {
         const m = fill(msgs.askDocs, { docs });
         addMessage("agent", m);
         voice.speak(m);
-      } else if (announce && result.action_needed > 0) {
+      } else if (announce && result.action_needed > 0 && result.action_needed !== actionAnnouncedRef.current) {
+        actionAnnouncedRef.current = result.action_needed;
         addMessage("agent", fill(msgs.actionNeeded, { n: result.action_needed }));
       }
       const updated = await api.getClaims(widowId);
@@ -656,7 +662,8 @@ export default function ChatPage() {
                   )}
                   <div className="mt-1 flex items-center justify-between text-xs">
                     <span className="font-semibold text-gold">
-                      ₹{c.estimated_annual_value.toLocaleString("en-IN")}/year
+                      ₹{c.estimated_annual_value.toLocaleString("en-IN")}
+                      {ONE_TIME_SCHEME_IDS.has(c.scheme_id) ? " one-time" : "/year"}
                     </span>
                     {c.tracking_id && <span className="font-mono text-gray-500">{c.tracking_id}</span>}
                   </div>

@@ -9,6 +9,16 @@ export const API_URL = (
  *  under "Benefits activated", never under "Payments received". */
 export const NON_CASH_SCHEME_IDS = new Set(["pmjay"]);
 
+/** Schemes that pay a one-time lump sum (death benefit / insurance claim)
+ *  rather than a recurring yearly amount — their cards must not say "/year". */
+export const ONE_TIME_SCHEME_IDS = new Set([
+  "nfbs",
+  "pmjjby-claim",
+  "aaby",
+  "bocw-death-benefit",
+  "ts-rythu-bima",
+]);
+
 export interface Profile {
   id: string;
   name: string | null;
