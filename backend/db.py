@@ -184,6 +184,24 @@ class AgentAction(Base):
         }
 
 
+class VoiceProfile(Base):
+    """Facts from her spoken story that don't fit the Widow columns: which
+    papers she has, which are missing or kept by her in-laws, her husband's
+    name, and what language she speaks. One JSON blob per widow."""
+
+    __tablename__ = "voice_profiles"
+
+    widow_id: Mapped[str] = mapped_column(String, ForeignKey("widows.id"), primary_key=True)
+    data: Mapped[str] = mapped_column(Text, default="{}")
+    updated_at: Mapped[str] = mapped_column(String, default=utcnow)
+
+    def facts(self) -> dict:
+        try:
+            return json.loads(self.data or "{}")
+        except ValueError:
+            return {}
+
+
 def init_db() -> None:
     Base.metadata.create_all(engine)
     # create_all never ALTERs existing tables — add columns introduced after
