@@ -31,18 +31,21 @@ const UI: Record<"hi" | "te" | "en", Record<string, string>> = {
     papers: "कागज़ जाँचें", packet: "मेरा पैकेट", replay: "फिर से सुनें", samples: "नमूना कहानी सुनें",
     type: "लिखकर बताएँ", helper: "किसी की मदद कर रहे हैं", self: "अपने लिए", total: "कुल हक़",
     handsFree: "बिना हाथ लगाए बातचीत", heard: "आपने कहा", owed: "आपका हक़",
+    listen: "सुनें", oneTime: "एक बार", perYear: "हर साल", schemeSays: "{name}: {amount}, {when}।",
   },
   te: {
     tap: "మాట్లాడటానికి నొక్కండి", listening: "వింటున్నాను… చెప్పండి", speaking: "సాథీ మాట్లాడుతోంది", thinking: "ఆలోచిస్తున్నాను…",
     papers: "కాగితాలు చూడండి", packet: "నా ప్యాకెట్", replay: "మళ్ళీ వినండి", samples: "నమూనా కథ వినండి",
     type: "రాసి చెప్పండి", helper: "ఇంకొకరికి సహాయం", self: "నా కోసం", total: "మొత్తం హక్కు",
     handsFree: "చేతులు వాడకుండా మాట్లాడండి", heard: "మీరు చెప్పింది", owed: "మీ హక్కు",
+    listen: "వినండి", oneTime: "ఒకసారి", perYear: "ప్రతి సంవత్సరం", schemeSays: "{name}: {amount}, {when}.",
   },
   en: {
     tap: "Tap to speak", listening: "Listening… please speak", speaking: "Saathi is speaking", thinking: "Thinking…",
     papers: "Check my papers", packet: "My claim packet", replay: "Hear again", samples: "Try a sample story",
     type: "Type instead", helper: "Helping someone", self: "For myself", total: "Total owed",
     handsFree: "Hands-free conversation", heard: "You said", owed: "What you are owed",
+    listen: "Listen", oneTime: "one-time", perYear: "per year", schemeSays: "{name}: {amount}, {when}.",
   },
 };
 
@@ -180,6 +183,30 @@ export default function VoiceHome() {
     },
     [voice]
   );
+
+  const [speakingScheme, setSpeakingScheme] = useState<string | null>(null);
+  useEffect(() => {
+    if (!voice.speaking) setSpeakingScheme(null);
+  }, [voice.speaking]);
+
+  /** Read one scheme aloud. Tapping the same scheme again stops it. */
+  const speakScheme = (c: Claim) => {
+    voice.unlockAudio();
+    voice.stopSpeaking();
+    if (speakingScheme === c.scheme_id) {
+      setSpeakingScheme(null);
+      return;
+    }
+    const tt = UI[(lang && lang in UI ? lang : "en") as "hi" | "te" | "en"];
+    const text = tt.schemeSays
+      .replace("{name}", schemeTitle(c.scheme_name, (lang || "en") as Lang))
+      .replace("{amount}", inr(c.estimated_annual_value))
+      .replace("{when}", ONE_TIME_SCHEME_IDS.has(c.scheme_id) ? tt.oneTime : tt.perYear);
+    setSpeakingScheme(c.scheme_id);
+    // A tapped scheme should not reopen the mic when it finishes.
+    emptyTries.current = 2;
+    voice.speak(text, true);
+  };
 
   const listen = useCallback(() => {
     if (!voice.supported) return;
@@ -527,15 +554,32 @@ export default function VoiceHome() {
               <div className="text-sm text-white/70">{claims.length} schemes</div>
             </div>
             <div className="mt-3 grid gap-2">
-              {claims.map((c) => (
-                <div key={c.scheme_id} className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-soft-pink">
-                  <div className="pr-3 text-aubergine">{schemeTitle(c.scheme_name, lang)}</div>
-                  <div className="whitespace-nowrap text-right">
-                    <div className="text-lg font-bold text-gold">{inr(c.estimated_annual_value)}</div>
-                    <div className="text-xs text-gray-500">{ONE_TIME_SCHEME_IDS.has(c.scheme_id) ? "one-time" : "per year"}</div>
+              {claims.map((c) => {
+                const oneTime = ONE_TIME_SCHEME_IDS.has(c.scheme_id);
+                const active = speakingScheme === c.scheme_id;
+                return (
+                  <div
+                    key={c.scheme_id}
+                    className={`flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${active ? "ring-2 ring-gold" : "ring-soft-pink"}`}
+                  >
+                    <div className="pr-1 text-aubergine">{schemeTitle(c.scheme_name, lang)}</div>
+                    <div className="flex items-center gap-3">
+                      <div className="whitespace-nowrap text-right">
+                        <div className="text-lg font-bold text-gold">{inr(c.estimated_annual_value)}</div>
+                        <div className="text-xs text-gray-500">{oneTime ? t.oneTime : t.perYear}</div>
+                      </div>
+                      <button
+                        onClick={() => speakScheme(c)}
+                        aria-label={`${t.listen}: ${schemeTitle(c.scheme_name, lang)}`}
+                        title={t.listen}
+                        className={`flex h-11 w-11 flex-none items-center justify-center rounded-full text-xl ${active ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
+                      >
+                        {active ? "⏹" : "🔊"}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button onClick={() => setShowPapers(true)} className="rounded-2xl bg-soft-pink p-4 text-lg font-semibold text-aubergine">
