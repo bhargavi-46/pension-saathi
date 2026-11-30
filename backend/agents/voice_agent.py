@@ -893,7 +893,69 @@ RECOVERY_STEPS = [
 ]
 
 
-def build_packet(widow_id: str) -> dict:
+RECOVERY_STEPS_LOCAL = {
+    "hi": [
+        {"doc": "मृत्यु प्रमाण पत्र (कॉपी)",
+         "where": "ग्राम पंचायत / नगर पालिका का जन्म-मृत्यु रजिस्ट्रार, या राज्य का CRS पोर्टल",
+         "bring": "अपना आधार, मृत्यु की तारीख और जगह, और अस्पताल की पर्ची या श्मशान की रसीद अगर हो"},
+        {"doc": "बैंक पासबुक",
+         "where": "अपनी बैंक शाखा",
+         "bring": "अपना आधार। नई (डुप्लीकेट) पासबुक या छपा हुआ स्टेटमेंट माँगिए।"},
+        {"doc": "अगर ससुराल वाले कागज़ वापस न दें",
+         "where": "181 महिला हेल्पलाइन, या ज़िला विधिक सेवा प्राधिकरण (मुफ़्त कानूनी मदद)",
+         "bring": "फ़ोन करने के लिए कुछ नहीं चाहिए। वे आपके कागज़ वापस दिलाने में मदद करते हैं।"},
+    ],
+    "te": [
+        {"doc": "మరణ ధృవీకరణ పత్రం (కాపీ)",
+         "where": "గ్రామ పంచాయతీ / మునిసిపాలిటీ జనన-మరణ రిజిస్ట్రార్, లేదా రాష్ట్ర CRS పోర్టల్",
+         "bring": "మీ ఆధార్, మరణించిన తేదీ మరియు స్థలం, ఆసుపత్రి చీటీ లేదా దహన రసీదు ఉంటే"},
+        {"doc": "బ్యాంక్ పాస్‌బుక్",
+         "where": "మీ బ్యాంక్ శాఖ",
+         "bring": "మీ ఆధార్. కొత్త (డూప్లికేట్) పాస్‌బుక్ లేదా ముద్రించిన స్టేట్‌మెంట్ అడగండి."},
+        {"doc": "అత్తింటివారు కాగితాలు ఇవ్వకపోతే",
+         "where": "181 మహిళా హెల్ప్‌లైన్, లేదా జిల్లా న్యాయ సేవల ప్రాధికార సంస్థ (ఉచిత న్యాయ సహాయం)",
+         "bring": "ఫోన్ చేయడానికి ఏమీ అవసరం లేదు. మీ కాగితాలు తిరిగి పొందడంలో సహాయం చేస్తారు."},
+    ],
+}
+
+LANG_NAME = {"hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}
+_TRANSLATION_CACHE: dict[tuple[str, str], str] = {}
+
+
+def translate_many(texts: list[str], lang: str) -> tuple[list[str], bool]:
+    """Translate short packet strings into her language in ONE AI call.
+    Returns (texts, translated?). Without an AI key the English stays — the
+    page labels are still in her language."""
+    if lang not in LANG_NAME or gemini_service.mock:
+        return texts, False
+    todo = sorted({t for t in texts if t and (lang, t) not in _TRANSLATION_CACHE})
+    for i in range(0, len(todo), 25):
+        chunk = todo[i:i + 25]
+        # Numbered keys, so each translation maps back to its source even if
+        # the model adds, drops or merges items.
+        src = {str(n): t for n, t in enumerate(chunk)}
+        prompt = (
+            f"Translate each value in this JSON object into simple {LANG_NAME[lang]} that a rural "
+            "woman understands. Keep ₹ amounts, numbers, scheme abbreviations (PMJJBY, NSAP, CSC, "
+            "BOCW, EPFO, RTPS), website addresses and people's names unchanged. Return ONLY a JSON "
+            "object with the same keys.\n" + json.dumps(src, ensure_ascii=False)
+        )
+        try:
+            raw = gemini_service.chat(prompt)
+            m = re.search(r"\{.*\}", raw, re.S)
+            out = json.loads(m.group(0)) if m else {}
+        except Exception as e:
+            print(f"[voice] packet translation failed: {str(e)[:120]}")
+            out = {}
+        for key, text in src.items():
+            val = out.get(key) if isinstance(out, dict) else None
+            if isinstance(val, str) and val.strip():
+                _TRANSLATION_CACHE[(lang, text)] = val.strip()
+    done = [_TRANSLATION_CACHE.get((lang, t), t) for t in texts]
+    return done, any((lang, t) in _TRANSLATION_CACHE for t in texts if t)
+
+
+def build_packet(widow_id: str, lang: str | None = None) -> dict:
     with SessionLocal() as db:
         widow, vp = _load(db, widow_id)
         facts = vp.facts()
@@ -932,8 +994,10 @@ def build_packet(widow_id: str) -> dict:
         })
 
     issues = facts.get("name_issues") or []
-    return {
+    lang = _short_lang(lang or widow.language)
+    packet = {
         "widow_id": widow_id,
+        "lang": lang,
         "profile": profile,
         "generated_at": utcnow(),
         "total": sum(i["amount"] for i in items),
@@ -944,4 +1008,46 @@ def build_packet(widow_id: str) -> dict:
         "declaration": self_declaration(widow_id, issues) if issues else None,
         "recovery_steps": RECOVERY_STEPS if (facts.get("docs_missing") or facts.get("in_laws_holding_docs")) else [],
         "is_sample": any(d.get("sample") for _, d in _documents(widow_id)),
+        "translated": False,
     }
+    if lang != "en":
+        _localise_packet(packet, lang)
+    return packet
+
+
+def _localise_packet(packet: dict, lang: str) -> None:
+    """Put the packet in her language: scheme names from the bilingual data,
+    hand-written recovery steps, and everything else through one AI call."""
+    for it in packet["schemes"]:
+        it["name_en"] = it["name"]
+        it["name"] = _spoken_scheme_name(it["name"], lang)
+    if packet["recovery_steps"] and lang in RECOVERY_STEPS_LOCAL:
+        packet["recovery_steps"] = RECOVERY_STEPS_LOCAL[lang]
+    slots: list[tuple[dict, str]] = []
+    for it in packet["schemes"]:
+        for k in ("benefit", "where_to_apply", "office"):
+            slots.append((it, k))
+        for d in it["documents"]:
+            slots.append((d, "doc"))
+            slots.append((d, "hint"))
+        for i in range(len(it["watch_out"])):
+            slots.append((it["watch_out"], i))
+        if not re.search(r"[\u0900-\u097F\u0C00-\u0C7F]", it["name"]):
+            slots.append((it, "name"))
+    for o in packet["offices"]:
+        slots.append((o, "office"))
+        for i in range(len(o["schemes"])):
+            slots.append((o["schemes"], i))
+    if packet["recovery_steps"] and lang not in RECOVERY_STEPS_LOCAL:
+        for r in packet["recovery_steps"]:
+            for k in ("doc", "where", "bring"):
+                slots.append((r, k))
+    if packet["declaration"]:
+        packet["declaration_en"] = packet["declaration"]
+        slots.append((packet, "declaration"))
+    texts = [c[k] or "" for c, k in slots]
+    out, ok = translate_many(texts, lang)
+    for (c, k), v in zip(slots, out):
+        if v:
+            c[k] = v
+    packet["translated"] = ok

@@ -26,6 +26,7 @@ VERIFY_BELOW = 0.65
 # yet. Found schemes are only logged for human verification — never auto-filed,
 # so the no-hallucinated-schemes guarantee holds. WEB_SCHEME_SCAN=0 disables.
 WEB_SCHEME_SCAN = os.getenv("WEB_SCHEME_SCAN", "1") != "0"
+DISCOVERY_LLM = os.getenv("DISCOVERY_LLM", "0") == "1"
 
 # Schemes whose eligibility hinges on a household fact the 5 intake questions
 # never establish (verify_gaps below halts the pipeline and asks). These must
@@ -220,7 +221,11 @@ _FALLBACK_REASONING = {
 
 def _evaluate_with_llm(profile: dict, cert: dict | None, scheme: dict, conversation: str = "", web_context: str = "", lang: str = "en") -> dict:
     lang = lang if lang in _REASONING_LANG else "en"
-    if gemini_service.mock:
+    if gemini_service.mock or not DISCOVERY_LLM:
+        # Rule-based verdict (the default): the rule engine has already screened
+        # this scheme and the ₹ amount comes from curated data. Asking the AI
+        # about every scheme burns free-tier limits (~15 calls per story) and
+        # made her wait ~17 s; set DISCOVERY_LLM=1 to turn per-scheme AI back on.
         # Deterministic verdict so the demo works without an API key:
         # rule-filtered candidates are treated as eligible at their real value.
         return {

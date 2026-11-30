@@ -328,9 +328,10 @@ def voice_check_papers(body: PapersIn) -> dict:
 
 
 @app.get("/widow/{widow_id}/packet")
-def claim_packet(widow_id: str) -> dict:
+def claim_packet(widow_id: str, lang: str | None = None) -> dict:
+    """lang: 'hi', 'te', 'en'… defaults to the language she spoke in."""
     try:
-        return voice_agent.build_packet(widow_id)
+        return voice_agent.build_packet(widow_id, lang)
     except ValueError as e:
         raise HTTPException(404, str(e))
 

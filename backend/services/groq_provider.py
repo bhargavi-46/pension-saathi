@@ -7,6 +7,7 @@ Groq has no embeddings endpoint, so embeddings stay on Gemini-or-mock.
 """
 
 import base64
+import time
 import os
 
 import requests
@@ -29,15 +30,28 @@ class GroqProvider:
         self.vision_model = os.getenv("GROQ_VISION_MODEL", DEFAULT_VISION_MODEL)
 
     def _post(self, payload: dict) -> str:
-        resp = requests.post(
-            GROQ_URL,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-            timeout=60,
-        )
+        def send() -> requests.Response:
+            return requests.post(
+                GROQ_URL,
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=60,
+            )
+
+        resp = send()
+        if resp.status_code == 429:
+            # Free-tier per-minute limit: wait as long as Groq asks (up to 8 s)
+            # and try once more instead of failing straight away.
+            try:
+                wait = float(resp.headers.get("retry-after", "3"))
+            except ValueError:
+                wait = 3.0
+            if wait <= 8:
+                time.sleep(max(wait, 1.0))
+                resp = send()
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
 
