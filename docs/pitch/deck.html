@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pension Saathi — pitch deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; color: #2b1020; }
+.s { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; background: #fdf9f6; overflow: hidden; }
+.dark { background: #3b1429; color: #fff; }
+.k { color: #c8851c; font-size: 15px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; }
+h1 { font-family: Georgia, serif; font-size: 64px; margin: 18px 0 8px; }
+h2 { font-family: Georgia, serif; font-size: 40px; margin: 10px 0 22px; color: #3b1429; }
+.dark h2 { color: #e8a94a; }
+p, li { font-size: 21px; line-height: 1.45; }
+li { margin: 6px 0; }
+.sub { font-size: 26px; color: #e8a94a; }
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; }
+.card { background: #f7ebed; border-radius: 14px; padding: 18px 20px; }
+.card b.big { display: block; font-family: Georgia, serif; font-size: 40px; color: #8a2846; }
+.card p { font-size: 18px; margin: 6px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e5d5da; }
+th { background: #3b1429; color: #fff; font-weight: 600; }
+.foot { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 13px; color: #8b7a80; display: flex; justify-content: space-between; }
+.dark .foot { color: #b9a3ad; }
+.quote { font-family: Georgia, serif; font-style: italic; font-size: 24px; color: #3b1429; border-left: 5px solid #c8851c; padding-left: 16px; }
+.small { font-size: 16px; }
+</style></head><body>
+
+<section class="s dark">
+  <div class="k">India Runs on Voice · Round 2 · Team Kairo</div>
+  <h1>Pension Saathi · पेंशन साथी</h1>
+  <p class="sub">A voice-first companion that helps Indian widows claim the pensions, insurance and family money they are owed — by speaking, not typing.</p>
+  <p style="margin-top:40px">Theme: <b>Everyday access for all</b> (also Public infrastructure and civic services)</p>
+  <p>She taps one button and tells her story in Hindi, Hinglish, Telugu or English. Saathi asks only what is missing, tells her out loud what she is owed, checks her papers, and prepares an office-ready claim packet.</p>
+  <p>Working prototype: <b>docker compose up</b> → http://localhost:3000. Runs with no API keys.</p>
+  <div class="foot"><span>Pension Saathi</span><span>1</span></div>
+</section>
+
+<section class="s">
+  <div class="k">1 · The problem</div>
+  <h2>The money is already hers. The forms stop her.</h2>
+  <div class="grid">
+    <div class="card"><b class="big">4.3 crore</b><p>widows in India (Census 2011, via PIB) — about 78% of India's 5.6 crore widowed people. Most are older, poor, and cannot read English.</p></div>
+    <div class="card"><b class="big">₹1.84 lakh cr</b><p>in unclaimed bank deposits, insurance and PF money across India (Department of Financial Services). A dead husband's accounts are among the hardest to recover.</p></div>
+    <div class="card"><b class="big">7+ schemes</b><p>a single widow can qualify for: widow pension, PMJJBY ₹2 lakh, family benefit, BOCW or Rythu Bima, health cover, LPG — each with its own office and papers.</p></div>
+  </div>
+  <p style="margin-top:26px"><b>Why she never gets it:</b></p>
+  <ul>
+    <li>Portals and bank claim forms are in English and written for clerks.</li>
+    <li>A small name difference — "Sunita" on the passbook, "Sunita Devi" on Aadhaar — gets the application rejected.</li>
+    <li>Her in-laws often keep the death certificate and passbook, so she has no papers to start with.</li>
+    <li>She ends up paying a middleman, or she gives up.</li>
+  </ul>
+  <div class="foot"><span>Sources: Census 2011 (PIB release on widows); Department of Financial Services, "Your Money, Your Right" campaign.</span><span>2</span></div>
+</section>
+
+<section class="s">
+  <div class="k">2 · The solution</div>
+  <h2>She talks. Saathi does the paperwork thinking.</h2>
+  <div class="grid2">
+    <div>
+      <p><b>1. One-breath story.</b> "Mera naam Sunita hai. Mere pati Ramesh building mein mazdoor the, pichle mahine guzar gaye. Bihar ke Gaya zile mein rehti hoon, 38 saal, do bachche. Sasural walon ne death certificate rakh liya."</p>
+      <p><b>2. Only the missing questions.</b> Saathi pulls out state, district, age, children, husband's work and name, and which papers she has. It asks short spoken follow-ups only for gaps ("Is one of your children a daughter under 10?").</p>
+      <p><b>3. Spoken answer.</b> "Sunita ji, aapko 7 yojanaon ka haq hai — kul lagbhag ₹4,73,400." Top schemes read aloud.</p>
+    </div>
+    <div>
+      <p><b>4. No papers? A plan.</b> If her in-laws kept the documents: where to get a copy of the death certificate and a new passbook, plus the 181 women helpline and free legal aid.</p>
+      <p><b>5. Papers check.</b> Catches name mismatches across Aadhaar, passbook and ration card before the office does, and drafts a "one and the same person" self-declaration.</p>
+      <p><b>6. Claim packet.</b> Which office, which scheme, which papers, common rejection reasons — print, save as PDF, share on WhatsApp, or hear it read aloud. She never has to read it; it is for the clerk.</p>
+    </div>
+  </div>
+  <p class="quote">Hands-free: after Saathi speaks, it starts listening again. She never has to touch the screen.</p>
+  <div class="foot"><span>Pension Saathi</span><span>3</span></div>
+</section>
+
+<section class="s">
+  <div class="k">3 · Why voice is the only way in</div>
+  <h2>She cannot fill a form. She can talk.</h2>
+  <ul>
+    <li><b>Literacy:</b> the person who needs the money most is often the one who cannot read the form or type in English.</li>
+    <li><b>Grief and eyesight:</b> an older woman who has just lost her husband will not scroll menus or read small text.</li>
+    <li><b>Her story already contains the answers.</b> One spoken paragraph gives Saathi most of what a 5-page form asks for. Typing the same facts would take many screens.</li>
+    <li><b>Messy, code-switched speech is normal.</b> "Pati mazdoor the… building mein… ration card mein naam alag hai" — Saathi is built for how people actually speak, not for perfect answers.</li>
+    <li><b>Trust:</b> hearing her own language spoken back, with her name, feels like a helpful neighbour, not a government portal.</li>
+  </ul>
+  <p>Typing stays available only as a fallback, and for helpers: an ASHA worker or a grandchild can use "Helping someone" mode.</p>
+  <div class="foot"><span>Pension Saathi</span><span>4</span></div>
+</section>
+
+<section class="s">
+  <div class="k">4 · Who it is for and how many</div>
+  <h2>Users</h2>
+  <div class="grid2">
+    <div class="card"><p><b>Primary: widows</b> — 4.3 crore in India (Census 2011). First focus: low-income rural widows in the states our rules cover today — Bihar, Uttar Pradesh, Telangana, Andhra Pradesh, Karnataka, Madhya Pradesh, Rajasthan and Maharashtra (plus all central schemes).</p></div>
+    <div class="card"><p><b>Helpers: ASHA workers, CSC operators, family members</b> — about 9 lakh ASHA workers (2020) already visit these homes. Saathi turns a confusing eligibility hunt into a 10-minute conversation and a printed packet.</p></div>
+    <div class="card"><p><b>Next: other pensioners who face the same forms</b> — older people and people with disabilities applying for NSAP and state pensions. The same voice flow and rule engine extend to them.</p></div>
+    <div class="card"><p><b>Buyers / partners:</b> state social welfare departments, district administrations, NGOs and CSR programmes that are measured on how many eligible people actually receive benefits.</p></div>
+  </div>
+  <div class="foot"><span>ASHA count: Patel et al. 2025, citing PIB (9,14,101 ASHA workers as of 2020).</span><span>5</span></div>
+</section>
+
+<section class="s">
+  <div class="k">5 · What works today (built this hackathon)</div>
+  <h2>A working end-to-end voice flow</h2>
+  <table>
+    <tr><th style="width:38%">Working now</th><th>How</th></tr>
+    <tr><td>Voice conversation in Hindi, Hinglish, Telugu, English</td><td>Browser speech recognition and speech (free); Sarvam AI speech-to-text and text-to-speech when a key is set. Tamil, Kannada, Marathi replies when an AI key is set.</td></tr>
+    <tr><td>Fact extraction from free speech</td><td>Hand-written rules for Hindi/Hinglish/Telugu/English that work with no AI; Gemini improves it when a key is set.</td></tr>
+    <tr><td>Eligibility for 20 real central + state schemes</td><td>Rule engine with conflict checks (e.g. government families excluded from BPL pensions; state widow pension absorbs IGNWPS).</td></tr>
+    <tr><td>Name-mismatch check + self-declaration</td><td>Compares names across Aadhaar, passbook, ration card; drafts the declaration.</td></tr>
+    <tr><td>Office-ready claim packet</td><td>Office, documents, rejection risks; print / PDF / WhatsApp / read aloud.</td></tr>
+    <tr><td>Privacy</td><td>On-server OCR (Tesseract); document data encrypted at rest (AES-GCM).</td></tr>
+    <tr><th>Simulated (clearly labelled)</th><th></th></tr>
+    <tr><td>Filing to government portals, DBT payments</td><td>Tracking IDs and status changes are simulated until portal partnerships exist.</td></tr>
+    <tr><td>Sample papers button</td><td>Loads labelled demo documents so the name check can be shown without a camera or AI key.</td></tr>
+  </table>
+  <div class="foot"><span>This extends the team's earlier text-chat prototype; the voice-first flow, packet, name check and Docker setup are new.</span><span>6</span></div>
+</section>
+
+<section class="s">
+  <div class="k">6 · What it depends on, and what if it gets costly or stops</div>
+  <h2>Every paid service has a free fallback</h2>
+  <table>
+    <tr><th style="width:20%">Dependency</th><th style="width:25%">Used for</th><th style="width:20%">Cost / availability risk</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>Browser Web Speech API (Chrome, Edge)</td><td>Speech recognition and speech output</td><td>Free; not in every browser; some languages weak</td><td>Switch to Sarvam (server) speech, or typed / helper mode.</td></tr>
+    <tr><td>Sarvam AI (speech-to-text, text-to-speech)</td><td>Better Indian-language voice</td><td>Paid per use; outage risk</td><td>Falls back to browser speech automatically. Bhashini (Government of India) is the planned second provider.</td></tr>
+    <tr><td>Google Gemini</td><td>Reading messy speech, eligibility reasoning, translation</td><td>Free tier has rate limits; paid above that</td><td>Automatic fallback to Groq (Llama), then to the built-in rules — the core flow runs with no AI at all.</td></tr>
+    <tr><td>Tesseract OCR</td><td>Reading document photos</td><td>Open source, free</td><td>If missing, falls back to AI vision, or the helper reads details aloud.</td></tr>
+    <tr><td>Tavily web search</td><td>Flags new schemes</td><td>Optional</td><td>Off by default; the rulebook still works.</td></tr>
+    <tr><td>Scheme rules (our own)</td><td>Who qualifies for what</td><td>Rules change</td><td>Monthly review against official sources; new schemes flagged for review.</td></tr>
+    <tr><td>Hosting (Vercel, Render) / Docker</td><td>Running the app</td><td>Free tiers sleep or have limits</td><td>Runs anywhere with Docker, including a state data centre.</td></tr>
+  </table>
+  <p class="small">Design choice: the basic conversation (browser speech + rules) costs ₹0 per user. Paid AI only improves accuracy and language coverage.</p>
+  <div class="foot"><span>Pension Saathi</span><span>7</span></div>
+</section>
+
+<section class="s">
+  <div class="k">7 · Launch plan</div>
+  <h2>Reach her through the people she already trusts</h2>
+  <div class="grid2">
+    <div>
+      <p><b>Months 0–3 · One-district pilot.</b> Work with ASHA workers, CSC operators and a widows' self-help group in one district (starting in Bihar or Telangana, where our rules are strongest). Helpers run Saathi on their phones during home visits.</p>
+      <p><b>Measure:</b> share of users who finish by voice alone (target over 80%), packets accepted on the first office visit (target over 85%), and money actually received, checked by phone at 30, 60 and 90 days.</p>
+    </div>
+    <div>
+      <p><b>Months 3–12 · Grow channels.</b> WhatsApp voice notes (code ready, waiting for Meta business verification); missed-call voice line for feature phones; Gram Panchayat and "Your Money, Your Right"-style claim camps.</p>
+      <p><b>Scale:</b> add each state's rules and languages; partner with state social welfare departments and CSR programmes that are measured on benefits delivered.</p>
+      <p><b>Money:</b> always free for the widow. Funded by state departments, NGOs and CSR per pilot, and as a tool for CSC operators.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Pension Saathi</span><span>8</span></div>
+</section>
+
+<section class="s dark">
+  <div class="k">Thank you</div>
+  <h1>She has been waiting.</h1>
+  <p class="sub">Pension Saathi lets her start by speaking.</p>
+  <p style="margin-top:36px">Try it: <b>docker compose up --build</b> → http://localhost:3000 → choose a language → tap the mic, or "Try a sample story".</p>
+  <p>Team Kairo · India Runs on Voice (Scaler × Wispr Flow)</p>
+  <div class="foot"><span>Pension Saathi gives guidance from public scheme rules. Final eligibility is decided by the office.</span><span>9</span></div>
+</section>
+</body></html>
