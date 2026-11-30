@@ -250,6 +250,91 @@ async def prepare_run(body: WidowRef, background_tasks: BackgroundTasks) -> dict
     return result
 
 
+# ─────────────────────────────────────────────── voice-first conversation
+# The main way in: she speaks, Saathi answers out loud. See agents/voice_agent.py.
+from agents import voice_agent
+
+
+class VoiceStartIn(BaseModel):
+    lang: str = "hi"
+
+
+@app.post("/voice/start")
+def voice_start(body: VoiceStartIn) -> dict:
+    return voice_agent.start(body.lang)
+
+
+class VoiceTurnIn(BaseModel):
+    widow_id: str
+    text: str
+    lang: str = "hi"
+
+
+@app.post("/voice/turn")
+def voice_turn(body: VoiceTurnIn) -> dict:
+    try:
+        return voice_agent.handle(body.widow_id, body.text, body.lang)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/voice/capabilities")
+def voice_capabilities() -> dict:
+    """Tells the browser which voice path to use. With no keys it uses the
+    browser's own speech recognition and speech synthesis."""
+    return {
+        "server_stt": voice_service.stt_enabled,
+        "server_tts": voice_service.tts_enabled,
+        "ai_extraction": not gemini_service.mock,
+        "languages": {
+            "full": list(voice_agent.FULL_LANGS),
+            "needs_ai_key": list(voice_agent.LLM_LANGS),
+        },
+    }
+
+
+@app.post("/voice/stt")
+async def voice_stt(lang: str = Form("hi"), file: UploadFile = File(...)) -> dict:
+    """Sarvam speech-to-text for languages the browser recognises poorly."""
+    if not voice_service.stt_enabled:
+        raise HTTPException(503, "Server speech-to-text key not set (SARVAM_API_KEY). Using the browser instead.")
+    audio = await file.read()
+    text = voice_service.speech_to_text(
+        audio, lang=lang.split("-")[0], filename=file.filename or "audio.webm",
+        content_type=file.content_type or "audio/webm",
+    )
+    if not text:
+        raise HTTPException(502, "Could not transcribe the audio.")
+    return {"text": text}
+
+
+class PapersIn(BaseModel):
+    widow_id: str
+    lang: str = "hi"
+
+
+@app.post("/voice/papers/sample")
+def voice_sample_papers(body: PapersIn) -> dict:
+    try:
+        added = voice_agent.add_sample_documents(body.widow_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+    return {"added": added, **voice_agent.check_names(body.widow_id, body.lang)}
+
+
+@app.post("/voice/papers/check")
+def voice_check_papers(body: PapersIn) -> dict:
+    return voice_agent.check_names(body.widow_id, body.lang)
+
+
+@app.get("/widow/{widow_id}/packet")
+def claim_packet(widow_id: str) -> dict:
+    try:
+        return voice_agent.build_packet(widow_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+
 # ---------------------------------------------------------------------- SSE
 @app.get("/agent/stream/{widow_id}")
 async def agent_stream(widow_id: str) -> StreamingResponse:

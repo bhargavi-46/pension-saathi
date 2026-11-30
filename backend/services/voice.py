@@ -31,7 +31,13 @@ TTS_PROVIDER = os.getenv("TTS_PROVIDER", "sarvam").strip().lower()
 STT_PROVIDER = os.getenv("STT_PROVIDER", "sarvam").strip().lower()
 
 # Map our app language codes -> Sarvam language codes
-SARVAM_LANG = {"hi": "hi-IN", "te": "te-IN", "en": "en-IN", "ta": "ta-IN", "bn": "bn-IN"}
+SARVAM_LANG = {
+    "hi": "hi-IN", "te": "te-IN", "en": "en-IN", "ta": "ta-IN", "bn": "bn-IN",
+    "kn": "kn-IN", "mr": "mr-IN", "ml": "ml-IN", "gu": "gu-IN", "pa": "pa-IN", "od": "od-IN",
+}
+# Model names change over time — override without a code change.
+SARVAM_STT_MODEL = os.getenv("SARVAM_STT_MODEL", "saarika:v2.5").strip()
+SARVAM_TTS_MODEL = os.getenv("SARVAM_TTS_MODEL", "bulbul:v2").strip()
 
 
 class VoiceService:
@@ -84,7 +90,7 @@ class VoiceService:
                 "inputs": [text],
                 "target_language_code": SARVAM_LANG.get(lang, "hi-IN"),
                 "speaker": "anushka",
-                "model": "bulbul:v2",
+                "model": SARVAM_TTS_MODEL,
             },
             timeout=60,
         )
@@ -92,35 +98,38 @@ class VoiceService:
         return base64.b64decode(r.json()["audios"][0])  # wav
 
     # ---------------------------------------------------------- Speech -> Text
-    def speech_to_text(self, audio_bytes: bytes, lang: str = "hi") -> str:
-        """Transcribe a voice note to text, or "" if disabled/failed."""
+    def speech_to_text(self, audio_bytes: bytes, lang: str = "hi",
+                       filename: str = "audio.ogg", content_type: str = "audio/ogg") -> str:
+        """Transcribe a voice note (WhatsApp ogg or browser webm) to text, or
+        "" if disabled/failed."""
+        f = (filename, audio_bytes, content_type)
         try:
             if STT_PROVIDER == "sarvam" and SARVAM_KEY:
-                return self._sarvam_stt(audio_bytes, lang)
+                return self._sarvam_stt(f, lang)
             if ELEVEN_KEY:
-                return self._eleven_stt(audio_bytes)
+                return self._eleven_stt(f)
             if SARVAM_KEY:
-                return self._sarvam_stt(audio_bytes, lang)
+                return self._sarvam_stt(f, lang)
         except Exception as e:
             print(f"[voice] STT failed: {str(e)[:120]}")
         return ""
 
-    def _sarvam_stt(self, audio_bytes: bytes, lang: str) -> str:
+    def _sarvam_stt(self, f: tuple, lang: str) -> str:
         r = requests.post(
             "https://api.sarvam.ai/speech-to-text",
             headers={"api-subscription-key": SARVAM_KEY},
-            files={"file": ("audio.ogg", audio_bytes, "audio/ogg")},
-            data={"language_code": SARVAM_LANG.get(lang, "hi-IN"), "model": "saarika:v1"},
+            files={"file": f},
+            data={"language_code": SARVAM_LANG.get(lang, "hi-IN"), "model": SARVAM_STT_MODEL},
             timeout=60,
         )
         r.raise_for_status()
         return r.json().get("transcript", "")
 
-    def _eleven_stt(self, audio_bytes: bytes) -> str:
+    def _eleven_stt(self, f: tuple) -> str:
         r = requests.post(
             "https://api.elevenlabs.io/v1/speech-to-text",
             headers={"xi-api-key": ELEVEN_KEY},
-            files={"file": ("audio.ogg", audio_bytes, "audio/ogg")},
+            files={"file": f},
             data={"model_id": "scribe_v1"},
             timeout=60,
         )
