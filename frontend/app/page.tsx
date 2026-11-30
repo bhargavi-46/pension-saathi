@@ -20,9 +20,9 @@ const LANGS: { code: Lang; voice: VoiceLang; label: string; sub: string; needsKe
   { code: "hi", voice: "hi-IN", label: "हिन्दी", sub: "Hindi / Hinglish" },
   { code: "te", voice: "te-IN", label: "తెలుగు", sub: "Telugu" },
   { code: "en", voice: "en-IN", label: "English", sub: "English" },
-  { code: "ta", voice: "ta-IN", label: "தமிழ்", sub: "Tamil · needs AI key", needsKey: true },
-  { code: "kn", voice: "kn-IN", label: "ಕನ್ನಡ", sub: "Kannada · needs AI key", needsKey: true },
-  { code: "mr", voice: "mr-IN", label: "मराठी", sub: "Marathi · needs AI key", needsKey: true },
+  { code: "ta", voice: "ta-IN", label: "தமிழ்", sub: "Tamil", needsKey: true },
+  { code: "kn", voice: "kn-IN", label: "ಕನ್ನಡ", sub: "Kannada", needsKey: true },
+  { code: "mr", voice: "mr-IN", label: "मराठी", sub: "Marathi", needsKey: true },
 ];
 
 const UI: Record<"hi" | "te" | "en", Record<string, string>> = {
@@ -146,6 +146,9 @@ export default function VoiceHome() {
   const [declaration, setDeclaration] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [serverStt, setServerStt] = useState(false);
+  // Tamil, Kannada and Marathi replies need an AI key on the backend; only
+  // say so when the backend reports it has none.
+  const [aiOn, setAiOn] = useState<boolean | null>(null);
   const [recording, setRecording] = useState(false);
 
   const t = UI[(lang && lang in UI ? lang : "en") as "hi" | "te" | "en"];
@@ -159,7 +162,11 @@ export default function VoiceHome() {
   useEffect(() => {
     fetch(`${API_URL}/voice/capabilities`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((c) => c && setServerStt(!!c.server_stt))
+      .then((c) => {
+        if (!c) return;
+        setServerStt(!!c.server_stt);
+        setAiOn(!!c.ai_extraction);
+      })
       .catch(() => {});
   }, []);
 
@@ -374,7 +381,10 @@ export default function VoiceHome() {
               className="rounded-2xl bg-white/10 p-5 text-left ring-1 ring-white/20 transition hover:bg-white/20 focus:outline-none focus:ring-4 focus:ring-gold"
             >
               <div className="text-3xl font-bold">{l.label}</div>
-              <div className={`mt-1 text-xs ${l.needsKey ? "text-gold-light" : "text-white/70"}`}>{l.sub}</div>
+              <div className={`mt-1 text-xs ${l.needsKey && aiOn === false ? "text-gold-light" : "text-white/70"}`}>
+                {l.sub}
+                {l.needsKey && aiOn === false ? " · needs AI key" : ""}
+              </div>
             </button>
           ))}
         </div>
