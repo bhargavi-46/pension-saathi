@@ -11,6 +11,7 @@
   --soft-pink: #f7ebed;
   --wa-green: #075e54;
   --wa-bubble: #dcf8c6;
+  --font-playfair: Georgia, "Times New Roman", "Noto Serif", serif;
 }
 
 @theme inline {
@@ -23,8 +24,8 @@
   --color-soft-pink: var(--soft-pink);
   --color-wa-green: var(--wa-green);
   --color-wa-bubble: var(--wa-bubble);
-  --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-playfair);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+  --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
 }
 
 body {

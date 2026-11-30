@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Playfair_Display } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Pension Saathi — Every rupee she is owed",
   description:
-    "An agentic AI companion that discovers, files and tracks every government pension entitlement for Indian widows. Built for ScriptedByHer 2.0.",
+    "A voice-first companion that helps Indian widows claim the pensions, insurance and family money they are owed — just by speaking.",
   openGraph: {
     title: "Pension Saathi",
     description:
@@ -30,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${playfair.variable} antialiased`}>
+      <body className="antialiased">
         {children}
       </body>
     </html>

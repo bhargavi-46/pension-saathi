@@ -4,8 +4,9 @@
  *  Web Speech API only works on HTTPS or localhost, Chrome/Edge. */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { API_URL } from "@/lib/api";
 
-export type VoiceLang = "hi-IN" | "te-IN" | "en-IN" | "ta-IN" | "bn-IN";
+export type VoiceLang = "hi-IN" | "te-IN" | "en-IN" | "ta-IN" | "bn-IN" | "kn-IN" | "mr-IN";
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -34,12 +35,17 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   // through the same lock so we never speak two things at once — the bug
   // where Telugu messages overlapped came from server-TTS bypassing the lock.
   type BrowserTask = { kind: "browser"; utterance: SpeechSynthesisUtterance };
-  type ServerTask = { kind: "server"; audioPromise: Promise<HTMLAudioElement | null> };
+  type ServerTask = { kind: "server"; audioPromise: Promise<HTMLAudioElement | null>; text: string; lang: VoiceLang };
   type SpeechTask = BrowserTask | ServerTask;
   const speechQueueRef = useRef<SpeechTask[]>([]);
   const isSpeakingRef = useRef(false);
   // Chrome GC bug: utterances can be collected mid-speech unless referenced.
   const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  // Hands-free mode: called once everything queued has been spoken, so the
+  // page can start listening again without her touching the screen.
+  const onDoneSpeakingRef = useRef<(() => void) | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const serverTtsOffRef = useRef(false);
 
   useEffect(() => {
     const w = window as unknown as {
@@ -96,11 +102,15 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   const processSpeechQueue = useCallback(async () => {
     const queue = speechQueueRef.current;
     if (queue.length === 0) {
+      const wasSpeaking = isSpeakingRef.current;
       isSpeakingRef.current = false;
       currentUtteranceRef.current = null;
+      setSpeaking(false);
+      if (wasSpeaking) onDoneSpeakingRef.current?.();
       return;
     }
     isSpeakingRef.current = true;
+    setSpeaking(true);
     const task = queue.shift()!;
     if (task.kind === "browser") {
       currentUtteranceRef.current = task.utterance;
@@ -126,6 +136,11 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       // playback starts immediately. Guarantees no gap-then-clip.
       const audio = await task.audioPromise;
       if (!audio) {
+        // No server voice (e.g. SARVAM_API_KEY not set): let the browser try
+        // with its default voice rather than staying silent.
+        const u = new SpeechSynthesisUtterance(task.text);
+        u.lang = task.lang;
+        speechQueueRef.current.unshift({ kind: "browser", utterance: u });
         processSpeechQueue();
         return;
       }
@@ -149,6 +164,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     speechQueueRef.current = [];
     isSpeakingRef.current = false;
     currentUtteranceRef.current = null;
+    setSpeaking(false);
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
@@ -161,15 +177,19 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
    *  30-second Telugu delays. */
   const fetchServerAudio = useCallback(
     (text: string, effLang: VoiceLang): Promise<HTMLAudioElement | null> => {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const apiBase = API_URL;
       const shortLang = effLang.split("-")[0]; // 'te-IN' → 'te'
+      if (serverTtsOffRef.current) return Promise.resolve(null);
       const attempt = (): Promise<HTMLAudioElement | null> =>
         fetch(`${apiBase}/voice/tts`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text, lang: shortLang }),
         })
-          .then((r) => (r.ok ? r.blob() : null))
+          .then((r) => {
+            if (r.status === 503) serverTtsOffRef.current = true; // key not set
+            return r.ok ? r.blob() : null;
+          })
           .then((blob) => {
             if (!blob) return null;
             const audio = new Audio(URL.createObjectURL(blob));
@@ -186,7 +206,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       // One retry after a short wait: covers the free-tier backend waking up
       // from sleep mid-conversation (fetch fails → message went silent).
       return attempt().then((audio) =>
-        audio ? audio : new Promise((r) => setTimeout(r, 1500)).then(attempt)
+        audio || serverTtsOffRef.current ? audio : new Promise((r) => setTimeout(r, 1500)).then(attempt)
       );
     },
     []
@@ -200,8 +220,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       // stale-language timing issues and keeps speech truly dynamic.
       const effectiveLang: VoiceLang = /[ఀ-౿]/.test(text)
         ? "te-IN"
-        : /[ऀ-ॿ]/.test(text)
-          ? "hi-IN"
+        : /[ಀ-೿]/.test(text)
+          ? "kn-IN"
+          : /[ऀ-ॿ]/.test(text)
+          ? (lang === "mr-IN" ? "mr-IN" : "hi-IN")
           : /[஀-௿]/.test(text)
             ? "ta-IN"
             : /[ঀ-৿]/.test(text)
@@ -221,6 +243,8 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
         speechQueueRef.current.push({
           kind: "server",
           audioPromise: fetchServerAudio(text, effectiveLang),
+          text,
+          lang: effectiveLang,
         });
       } else {
         const utterance = new SpeechSynthesisUtterance(text);
@@ -246,5 +270,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     stopListening,
     speak,
     stopSpeaking,
+    speaking,
+    onDoneSpeakingRef,
   };
 }
