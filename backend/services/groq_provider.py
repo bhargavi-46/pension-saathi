@@ -17,7 +17,7 @@ load_dotenv()
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 # Defaults are current Groq production models; override via env if Groq
 # retires one (GROQ_MODEL / GROQ_VISION_MODEL).
-DEFAULT_TEXT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_TEXT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
 
 
