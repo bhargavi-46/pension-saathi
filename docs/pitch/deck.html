@@ -1,163 +1,244 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Pension Saathi — pitch deck</title>
+<html lang="en"><head><meta charset="utf-8"><title>Pension Saathi — Round 2 deck</title>
+<link rel="stylesheet" href="fonts/local.css">
 <style>
-@page { size: 1280px 720px; margin: 0; }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; color: #2b1020; }
-.s { width: 1280px; height: 720px; padding: 56px 72px; page-break-after: always; position: relative; background: #fdf9f6; overflow: hidden; }
-.dark { background: #3b1429; color: #fff; }
-.k { color: #c8851c; font-size: 15px; letter-spacing: .18em; text-transform: uppercase; font-weight: 700; }
-h1 { font-family: Georgia, serif; font-size: 64px; margin: 18px 0 8px; }
-h2 { font-family: Georgia, serif; font-size: 40px; margin: 10px 0 22px; color: #3b1429; }
-.dark h2 { color: #e8a94a; }
-p, li { font-size: 21px; line-height: 1.45; }
-li { margin: 6px 0; }
-.sub { font-size: 26px; color: #e8a94a; }
-.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; }
-.card { background: #f7ebed; border-radius: 14px; padding: 18px 20px; }
-.card b.big { display: block; font-family: Georgia, serif; font-size: 40px; color: #8a2846; }
-.card p { font-size: 18px; margin: 6px 0 0; }
-table { border-collapse: collapse; width: 100%; font-size: 16px; }
-th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #e5d5da; }
-th { background: #3b1429; color: #fff; font-weight: 600; }
-.foot { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 13px; color: #8b7a80; display: flex; justify-content: space-between; }
-.dark .foot { color: #b9a3ad; }
-.quote { font-family: Georgia, serif; font-style: italic; font-size: 24px; color: #3b1429; border-left: 5px solid #c8851c; padding-left: 16px; }
-.small { font-size: 16px; }
+@page { size: 1000px 563px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --aub: #3b1429; --aub2: #5a2440; --gold: #c8851c; --gold2: #e8a94a; --pink: #f7ebed; --rose: #b03a5b; --ink: #2b1020; --muted: #6b5560; }
+body { font-family: Lato, "Noto Sans Devanagari", sans-serif; color: var(--ink); }
+.s { width: 1000px; height: 563px; padding: 46px 50px 40px; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.dark { background: var(--aub); color: #fff; }
+.kick { display: flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: .22em; font-weight: 700; color: var(--aub); text-transform: none; }
+.kick::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); }
+.dark .kick { color: var(--gold2); }
+h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; font-weight: 700; }
+h2 { font-size: 36px; color: var(--ink); margin: 20px 0 22px; line-height: 1.15; }
+.dark h2 { color: #fff; }
+.foot { position: absolute; bottom: 14px; left: 50px; right: 50px; display: flex; justify-content: space-between; font-size: 11px; color: #555; font-weight: 700; }
+.dark .foot { color: #b9a3ad; font-weight: 400; letter-spacing: .25em; justify-content: center; }
+.card { background: var(--pink); border: 1px solid #ecd9de; border-radius: 10px; }
+.big { font-family: "Playfair Display", serif; color: var(--rose); font-weight: 700; }
+.bar { background: var(--aub); color: #f3dfc0; border-radius: 6px; padding: 13px 20px; text-align: center; font-style: italic; font-size: 16px; }
+.ic { width: 46px; height: 46px; flex: none; }
+.row { display: flex; gap: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.num { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: "Playfair Display", serif; font-size: 15px; }
+.muted { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+th { background: var(--aub); color: #fff; text-align: left; padding: 7px 9px; font-weight: 700; }
+td { padding: 6px 9px; border-bottom: 1px solid #ecd9de; vertical-align: top; line-height: 1.35; }
+tr:nth-child(even) td { background: #fbf4f6; }
 </style></head><body>
 
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="shield" viewBox="0 0 64 64"><path d="M32 4 8 12v18c0 15 10 26 24 30 14-4 24-15 24-30V12Z" fill="#c8851c"/><path d="M32 45 21 34a7 7 0 0 1 11-9 7 7 0 0 1 11 9Z" fill="#3b1429"/></symbol>
+    <symbol id="mic" viewBox="0 0 48 48"><rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="ear" viewBox="0 0 48 48"><path d="M15 20a10 10 0 0 1 20 0c0 7-6 8-6 14a6 6 0 0 1-11 3" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M21 20a4 4 0 0 1 8 0" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="search" viewBox="0 0 48 48"><circle cx="21" cy="21" r="12" stroke="currentColor" stroke-width="5" fill="none"/><path d="m30 30 10 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="doc" viewBox="0 0 48 48"><path d="M12 4h17l9 9v31H12Z" fill="currentColor"/><path d="M18 24h13M18 31h13M18 38h9" stroke="#f7ebed" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="check" viewBox="0 0 48 48"><path d="M10 12h28M10 24h28M10 36h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="36" r="6" fill="currentColor"/></symbol>
+    <symbol id="print" viewBox="0 0 48 48"><path d="M14 6h20v10H14Z" fill="currentColor"/><rect x="6" y="16" width="36" height="18" rx="4" fill="currentColor"/><path d="M14 28h20v14H14Z" fill="#f7ebed" stroke="currentColor" stroke-width="3"/></symbol>
+    <symbol id="lock" viewBox="0 0 48 48"><rect x="10" y="20" width="28" height="22" rx="4" fill="currentColor"/><path d="M16 20v-6a8 8 0 0 1 16 0v6" stroke="currentColor" stroke-width="4" fill="none"/></symbol>
+    <symbol id="gavel" viewBox="0 0 48 48"><path d="m20 8 14 14M16 12l14 14M24 4l14 14-6 6-14-14Z" stroke="currentColor" stroke-width="4" fill="currentColor" stroke-linejoin="round"/><path d="M22 26 8 40" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+    <symbol id="speak" viewBox="0 0 48 48"><path d="M8 10h32v22H22l-9 8v-8H8Z" fill="currentColor"/><path d="M16 19h16M16 25h10" stroke="#f7ebed" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="spark" viewBox="0 0 48 48"><path d="M18 6c1 9 4 12 13 13-9 1-12 4-13 13-1-9-4-12-13-13 9-1 12-4 13-13Z" fill="currentColor"/><path d="M36 26c.6 5 2 6.5 7 7-5 .6-6.4 2-7 7-.6-5-2-6.4-7-7 5-.5 6.4-2 7-7Z" fill="currentColor"/></symbol>
+    <symbol id="bank" viewBox="0 0 48 48"><path d="M24 4 4 14v4h40v-4Z" fill="currentColor"/><path d="M9 20v16M17 20v16M31 20v16M39 20v16" stroke="currentColor" stroke-width="4"/><path d="M4 40h40v4H4Z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<!-- 1 · Title -->
 <section class="s dark">
-  <div class="k">India Runs on Voice · Round 2 · Team Kairo</div>
-  <h1>Pension Saathi · पेंशन साथी</h1>
-  <p class="sub">A voice-first companion that helps Indian widows claim the pensions, insurance and family money they are owed — by speaking, not typing.</p>
-  <p style="margin-top:40px">Theme: <b>Everyday access for all</b> (also Public infrastructure and civic services)</p>
-  <p>She taps one button and tells her story in Hindi, Hinglish, Telugu or English. Saathi asks only what is missing, tells her out loud what she is owed, checks her papers, and prepares an office-ready claim packet.</p>
-  <p>Working prototype: <b>docker compose up</b> → http://localhost:3000. Runs with no API keys.</p>
-  <div class="foot"><span>Pension Saathi</span><span>1</span></div>
+  <div class="kick">India Runs on Voice · Round 2 · Team Kairo</div>
+  <svg class="ic" style="position:absolute;top:34px;right:50px;width:92px;height:92px"><use href="#shield"/></svg>
+  <h1 style="font-size:78px;margin-top:118px;line-height:1">Pension Saathi</h1>
+  <div style="width:58px;height:6px;background:var(--gold);margin:16px 0 22px"></div>
+  <p style="font-size:24px;color:#f3dfc0;line-height:1.4">She speaks in her own language.<br><i>Saathi finds every rupee she is owed.</i></p>
+  <p style="margin-top:34px;font-size:14px;color:#d8c4cc">Theme: Everyday access for all · Voice-first · Hindi · Hinglish · Telugu · English</p>
+  <div class="foot">LIVE · PENSION-SAATHI-VOICE.VERCEL.APP</div>
 </section>
 
+<!-- 2 · Meet Sunita -->
 <section class="s">
-  <div class="k">1 · The problem</div>
-  <h2>The money is already hers. The forms stop her.</h2>
-  <div class="grid">
-    <div class="card"><b class="big">4.3 crore</b><p>widows in India (Census 2011, via PIB) — about 78% of India's 5.6 crore widowed people. Most are older, poor, and cannot read English.</p></div>
-    <div class="card"><b class="big">₹1.84 lakh cr</b><p>in unclaimed bank deposits, insurance and PF money across India (Department of Financial Services). A dead husband's accounts are among the hardest to recover.</p></div>
-    <div class="card"><b class="big">7+ schemes</b><p>a single widow can qualify for: widow pension, PMJJBY ₹2 lakh, family benefit, BOCW or Rythu Bima, health cover, LPG — each with its own office and papers.</p></div>
+  <div class="kick">Meet Sunita.</div>
+  <h2 style="font-size:40px;margin:22px 0 12px">Her husband died last month.</h2>
+  <h2 style="font-size:40px;margin:0">She is owed</h2>
+  <div class="big" style="font-size:52px;font-style:italic;line-height:1.1">₹4,73,400.</div>
+  <h2 style="font-size:40px;margin:10px 0 24px">She has received ₹0.</h2>
+  <div class="grid3">
+    <div class="card row" style="padding:14px 18px;align-items:center"><span class="big" style="font-size:36px;color:#7a2440">7</span><span style="font-size:14px">schemes she qualifies for</span></div>
+    <div class="card row" style="padding:14px 18px;align-items:center"><span class="big" style="font-size:36px;color:#7a2440">1</span><span style="font-size:14px">paper she still has — her in-laws kept the rest</span></div>
+    <div class="card row" style="padding:14px 18px;align-items:center"><span class="big" style="font-size:36px;color:#7a2440">0</span><span style="font-size:14px">forms she can read — they are in English</span></div>
   </div>
-  <p style="margin-top:26px"><b>Why she never gets it:</b></p>
-  <ul>
-    <li>Portals and bank claim forms are in English and written for clerks.</li>
-    <li>A small name difference — "Sunita" on the passbook, "Sunita Devi" on Aadhaar — gets the application rejected.</li>
-    <li>Her in-laws often keep the death certificate and passbook, so she has no papers to start with.</li>
-    <li>She ends up paying a middleman, or she gives up.</li>
-  </ul>
-  <div class="foot"><span>Sources: Census 2011 (PIB release on widows); Department of Financial Services, "Your Money, Your Right" campaign.</span><span>2</span></div>
+  <p class="muted" style="margin-top:12px;font-style:italic;font-size:14px">Sunita is our demo persona: a construction worker's widow in Gaya, Bihar. The ₹ figure is what Pension Saathi finds for her story.</p>
+  <div class="foot"><span>Pension Saathi</span><span>2 / 13</span></div>
 </section>
 
+<!-- 3 · Problem -->
 <section class="s">
-  <div class="k">2 · The solution</div>
-  <h2>She talks. Saathi does the paperwork thinking.</h2>
+  <div class="kick">The Problem</div>
+  <h2>Sunita is not alone.</h2>
+  <div class="grid3">
+    <div class="card" style="padding:26px 18px;text-align:center"><div class="big" style="font-size:52px">4.3 cr</div><div style="font-weight:700;margin-top:10px;font-size:16px">widows in India</div><div class="muted" style="font-style:italic;font-size:13px;margin-top:12px">Census 2011 (PIB)</div></div>
+    <div class="card" style="padding:26px 18px;text-align:center"><div class="big" style="font-size:52px">78%</div><div style="font-weight:700;margin-top:10px;font-size:16px">of India's widowed people are women</div><div class="muted" style="font-style:italic;font-size:13px;margin-top:12px">Most older, poor, not literate in English</div></div>
+    <div class="card" style="padding:26px 18px;text-align:center"><div class="big" style="font-size:52px">₹1.84 L cr</div><div style="font-weight:700;margin-top:10px;font-size:16px">unclaimed deposits, insurance, PF</div><div class="muted" style="font-style:italic;font-size:13px;margin-top:12px">Dept. of Financial Services — a dead husband's money is the hardest to claim</div></div>
+  </div>
+  <div class="bar" style="margin-top:30px">And today the only way in is a form — in English.</div>
+  <div class="foot"><span>Sources: Census 2011 via PIB; Department of Financial Services ("Your Money, Your Right").</span><span>3 / 13</span></div>
+</section>
+
+<!-- 4 · Why -->
+<section class="s">
+  <div class="kick">Why this happens</div>
+  <h2>The system isn't broken. It was never built for her.</h2>
   <div class="grid2">
-    <div>
-      <p><b>1. One-breath story.</b> "Mera naam Sunita hai. Mere pati Ramesh building mein mazdoor the, pichle mahine guzar gaye. Bihar ke Gaya zile mein rehti hoon, 38 saal, do bachche. Sasural walon ne death certificate rakh liya."</p>
-      <p><b>2. Only the missing questions.</b> Saathi pulls out state, district, age, children, husband's work and name, and which papers she has. It asks short spoken follow-ups only for gaps ("Is one of your children a daughter under 10?").</p>
-      <p><b>3. Spoken answer.</b> "Sunita ji, aapko 7 yojanaon ka haq hai — kul lagbhag ₹4,73,400." Top schemes read aloud.</p>
-    </div>
-    <div>
-      <p><b>4. No papers? A plan.</b> If her in-laws kept the documents: where to get a copy of the death certificate and a new passbook, plus the 181 women helpline and free legal aid.</p>
-      <p><b>5. Papers check.</b> Catches name mismatches across Aadhaar, passbook and ration card before the office does, and drafts a "one and the same person" self-declaration.</p>
-      <p><b>6. Claim packet.</b> Which office, which scheme, which papers, common rejection reasons — print, save as PDF, share on WhatsApp, or hear it read aloud. She never has to read it; it is for the clerk.</p>
-    </div>
+    <div class="card row" style="padding:18px"><svg class="ic" style="color:var(--gold)"><use href="#check"/></svg><div><div class="serif" style="color:#7a2440;font-size:19px">Dozens of schemes, no single list</div><p style="font-size:13.5px;margin-top:6px">Central, state, insurance, PF, LIC and bank claims — each with its own office and papers.</p></div></div>
+    <div class="card row" style="padding:18px"><svg class="ic" style="color:#7a2440"><use href="#doc"/></svg><div><div class="serif" style="color:#7a2440;font-size:19px">Every form is in English</div><p style="font-size:13.5px;margin-top:6px">Written for clerks. She can't read it, and she can't type into a portal.</p></div></div>
+    <div class="card row" style="padding:18px"><svg class="ic" style="color:var(--gold)"><use href="#lock"/></svg><div><div class="serif" style="color:#7a2440;font-size:19px">In-laws keep her papers</div><p style="font-size:13.5px;margin-top:6px">Death certificate and passbook get hidden. She has nothing to upload.</p></div></div>
+    <div class="card row" style="padding:18px"><svg class="ic" style="color:var(--gold)"><use href="#gavel"/></svg><div><div class="serif" style="color:#7a2440;font-size:19px">Rejected for tiny errors</div><p style="font-size:13.5px;margin-top:6px">"Sunita" on the passbook, "Sunita Devi" on Aadhaar. Rejected. She gives up.</p></div></div>
   </div>
-  <p class="quote">Hands-free: after Saathi speaks, it starts listening again. She never has to touch the screen.</p>
-  <div class="foot"><span>Pension Saathi</span><span>3</span></div>
+  <p class="serif" style="text-align:center;margin-top:24px;font-size:20px;font-style:italic">She can't fill a form. But she can talk.</p>
+  <div class="foot"><span>Pension Saathi</span><span>4 / 13</span></div>
 </section>
 
-<section class="s">
-  <div class="k">3 · Why voice is the only way in</div>
-  <h2>She cannot fill a form. She can talk.</h2>
-  <ul>
-    <li><b>Literacy:</b> the person who needs the money most is often the one who cannot read the form or type in English.</li>
-    <li><b>Grief and eyesight:</b> an older woman who has just lost her husband will not scroll menus or read small text.</li>
-    <li><b>Her story already contains the answers.</b> One spoken paragraph gives Saathi most of what a 5-page form asks for. Typing the same facts would take many screens.</li>
-    <li><b>Messy, code-switched speech is normal.</b> "Pati mazdoor the… building mein… ration card mein naam alag hai" — Saathi is built for how people actually speak, not for perfect answers.</li>
-    <li><b>Trust:</b> hearing her own language spoken back, with her name, feels like a helpful neighbour, not a government portal.</li>
-  </ul>
-  <p>Typing stays available only as a fallback, and for helpers: an ASHA worker or a grandchild can use "Helping someone" mode.</p>
-  <div class="foot"><span>Pension Saathi</span><span>4</span></div>
-</section>
-
-<section class="s">
-  <div class="k">4 · Who it is for and how many</div>
-  <h2>Users</h2>
-  <div class="grid2">
-    <div class="card"><p><b>Primary: widows</b> — 4.3 crore in India (Census 2011). First focus: low-income rural widows in the states our rules cover today — Bihar, Uttar Pradesh, Telangana, Andhra Pradesh, Karnataka, Madhya Pradesh, Rajasthan and Maharashtra (plus all central schemes).</p></div>
-    <div class="card"><p><b>Helpers: ASHA workers, CSC operators, family members</b> — about 9 lakh ASHA workers (2020) already visit these homes. Saathi turns a confusing eligibility hunt into a 10-minute conversation and a printed packet.</p></div>
-    <div class="card"><p><b>Next: other pensioners who face the same forms</b> — older people and people with disabilities applying for NSAP and state pensions. The same voice flow and rule engine extend to them.</p></div>
-    <div class="card"><p><b>Buyers / partners:</b> state social welfare departments, district administrations, NGOs and CSR programmes that are measured on how many eligible people actually receive benefits.</p></div>
-  </div>
-  <div class="foot"><span>ASHA count: Patel et al. 2025, citing PIB (9,14,101 ASHA workers as of 2020).</span><span>5</span></div>
-</section>
-
-<section class="s">
-  <div class="k">5 · What works today (built this hackathon)</div>
-  <h2>A working end-to-end voice flow</h2>
-  <table>
-    <tr><th style="width:38%">Working now</th><th>How</th></tr>
-    <tr><td>Voice conversation in Hindi, Hinglish, Telugu, English</td><td>Browser speech recognition and speech (free); Sarvam AI speech-to-text and text-to-speech when a key is set. Tamil, Kannada, Marathi replies when an AI key is set.</td></tr>
-    <tr><td>Fact extraction from free speech</td><td>Hand-written rules for Hindi/Hinglish/Telugu/English that work with no AI; Gemini improves it when a key is set.</td></tr>
-    <tr><td>Eligibility for 20 real central + state schemes</td><td>Rule engine with conflict checks (e.g. government families excluded from BPL pensions; state widow pension absorbs IGNWPS).</td></tr>
-    <tr><td>Name-mismatch check + self-declaration</td><td>Compares names across Aadhaar, passbook, ration card; drafts the declaration.</td></tr>
-    <tr><td>Office-ready claim packet</td><td>Office, documents, rejection risks; print / PDF / WhatsApp / read aloud.</td></tr>
-    <tr><td>Privacy</td><td>On-server OCR (Tesseract); document data encrypted at rest (AES-GCM).</td></tr>
-    <tr><th>Simulated (clearly labelled)</th><th></th></tr>
-    <tr><td>Filing to government portals, DBT payments</td><td>Tracking IDs and status changes are simulated until portal partnerships exist.</td></tr>
-    <tr><td>Sample papers button</td><td>Loads labelled demo documents so the name check can be shown without a camera or AI key.</td></tr>
-  </table>
-  <div class="foot"><span>This extends the team's earlier text-chat prototype; the voice-first flow, packet, name check and Docker setup are new.</span><span>6</span></div>
-</section>
-
-<section class="s">
-  <div class="k">6 · What it depends on, and what if it gets costly or stops</div>
-  <h2>Every paid service has a free fallback</h2>
-  <table>
-    <tr><th style="width:20%">Dependency</th><th style="width:25%">Used for</th><th style="width:20%">Cost / availability risk</th><th>If it gets costly or stops working</th></tr>
-    <tr><td>Browser Web Speech API (Chrome, Edge)</td><td>Speech recognition and speech output</td><td>Free; not in every browser; some languages weak</td><td>Switch to Sarvam (server) speech, or typed / helper mode.</td></tr>
-    <tr><td>Sarvam AI (speech-to-text, text-to-speech)</td><td>Better Indian-language voice</td><td>Paid per use; outage risk</td><td>Falls back to browser speech automatically. Bhashini (Government of India) is the planned second provider.</td></tr>
-    <tr><td>Google Gemini</td><td>Reading messy speech, eligibility reasoning, translation</td><td>Free tier has rate limits; paid above that</td><td>Automatic fallback to Groq (Llama), then to the built-in rules — the core flow runs with no AI at all.</td></tr>
-    <tr><td>Tesseract OCR</td><td>Reading document photos</td><td>Open source, free</td><td>If missing, falls back to AI vision, or the helper reads details aloud.</td></tr>
-    <tr><td>Tavily web search</td><td>Flags new schemes</td><td>Optional</td><td>Off by default; the rulebook still works.</td></tr>
-    <tr><td>Scheme rules (our own)</td><td>Who qualifies for what</td><td>Rules change</td><td>Monthly review against official sources; new schemes flagged for review.</td></tr>
-    <tr><td>Hosting (Vercel, Render) / Docker</td><td>Running the app</td><td>Free tiers sleep or have limits</td><td>Runs anywhere with Docker, including a state data centre.</td></tr>
-  </table>
-  <p class="small">Design choice: the basic conversation (browser speech + rules) costs ₹0 per user. Paid AI only improves accuracy and language coverage.</p>
-  <div class="foot"><span>Pension Saathi</span><span>7</span></div>
-</section>
-
-<section class="s">
-  <div class="k">7 · Launch plan</div>
-  <h2>Reach her through the people she already trusts</h2>
-  <div class="grid2">
-    <div>
-      <p><b>Months 0–3 · One-district pilot.</b> Work with ASHA workers, CSC operators and a widows' self-help group in one district (starting in Bihar or Telangana, where our rules are strongest). Helpers run Saathi on their phones during home visits.</p>
-      <p><b>Measure:</b> share of users who finish by voice alone (target over 80%), packets accepted on the first office visit (target over 85%), and money actually received, checked by phone at 30, 60 and 90 days.</p>
-    </div>
-    <div>
-      <p><b>Months 3–12 · Grow channels.</b> WhatsApp voice notes (code ready, waiting for Meta business verification); missed-call voice line for feature phones; Gram Panchayat and "Your Money, Your Right"-style claim camps.</p>
-      <p><b>Scale:</b> add each state's rules and languages; partner with state social welfare departments and CSR programmes that are measured on benefits delivered.</p>
-      <p><b>Money:</b> always free for the widow. Funded by state departments, NGOs and CSR per pilot, and as a tool for CSC operators.</p>
-    </div>
-  </div>
-  <div class="foot"><span>Pension Saathi</span><span>8</span></div>
-</section>
-
+<!-- 5 · Solution -->
 <section class="s dark">
-  <div class="k">Thank you</div>
-  <h1>She has been waiting.</h1>
-  <p class="sub">Pension Saathi lets her start by speaking.</p>
-  <p style="margin-top:36px">Try it: <b>docker compose up --build</b> → http://localhost:3000 → choose a language → tap the mic, or "Try a sample story".</p>
-  <p>Team Kairo · India Runs on Voice (Scaler × Wispr Flow)</p>
-  <div class="foot"><span>Pension Saathi gives guidance from public scheme rules. Final eligibility is decided by the office.</span><span>9</span></div>
+  <div class="kick">The Solution</div>
+  <h1 style="font-size:60px;margin-top:40px">Meet Pension Saathi.</h1>
+  <p style="font-size:21px;color:#f3dfc0;font-style:italic;margin-top:12px">One mic. Her language. Every entitlement.</p>
+  <div class="row" style="margin-top:46px;align-items:center;gap:14px">
+    <div style="flex:1;border:1px solid var(--gold);border-radius:10px;padding:20px;background:var(--aub2)"><div class="serif" style="color:var(--gold2);font-size:34px">1</div><div class="serif" style="font-size:22px;margin:6px 0 8px">She speaks</div><p style="font-size:14px;color:#e7d6dc">Her whole story in one breath, in Hindi, Hinglish, Telugu or English. No papers needed to start.</p></div>
+    <div style="color:var(--gold2);font-size:30px">→</div>
+    <div style="flex:1;border:1px solid var(--gold);border-radius:10px;padding:20px;background:var(--aub2)"><div class="serif" style="color:var(--gold2);font-size:34px">2</div><div class="serif" style="font-size:22px;margin:6px 0 8px">Saathi understands</div><p style="font-size:14px;color:#e7d6dc">Pulls out every fact and asks short spoken questions only for what is missing.</p></div>
+    <div style="color:var(--gold2);font-size:30px">→</div>
+    <div style="flex:1;border:1px solid var(--gold);border-radius:10px;padding:20px;background:var(--aub2)"><div class="serif" style="color:var(--gold2);font-size:34px">3</div><div class="serif" style="font-size:22px;margin:6px 0 8px">She hears what she's owed</div><p style="font-size:14px;color:#e7d6dc">Every scheme and rupee, read aloud — plus an office-ready claim packet for the clerk.</p></div>
+  </div>
+  <div class="foot">PENSION SAATHI · INDIA RUNS ON VOICE</div>
+</section>
+
+<!-- 6 · How it works -->
+<section class="s">
+  <div class="kick">How it works</div>
+  <h2>Five steps. She only has to talk.</h2>
+  <div class="grid5">
+    <div class="card" style="padding:14px;text-align:center"><div class="num">1</div><svg class="ic" style="color:#7a2440;width:54px;height:54px;margin:12px auto 6px;display:block"><use href="#mic"/></svg><div class="serif" style="color:#7a2440;font-size:16px">Voice in, voice out</div><p style="font-size:12px;margin-top:7px">Big mic. Saathi speaks every reply and listens again on its own — hands-free.</p></div>
+    <div class="card" style="padding:14px;text-align:center"><div class="num">2</div><svg class="ic" style="color:#7a2440;width:54px;height:54px;margin:12px auto 6px;display:block"><use href="#ear"/></svg><div class="serif" style="color:#7a2440;font-size:16px">One-breath story</div><p style="font-size:12px;margin-top:7px">State, age, children, husband's work, which papers she has, if in-laws kept them.</p></div>
+    <div class="card" style="padding:14px;text-align:center"><div class="num">3</div><svg class="ic" style="color:#7a2440;width:54px;height:54px;margin:12px auto 6px;display:block"><use href="#search"/></svg><div class="serif" style="color:#7a2440;font-size:16px">Discovery</div><p style="font-size:12px;margin-top:7px">20 real central + state schemes, a rule engine for conflicts, AI for judgement.</p></div>
+    <div class="card" style="padding:14px;text-align:center"><div class="num">4</div><svg class="ic" style="color:#7a2440;width:54px;height:54px;margin:12px auto 6px;display:block"><use href="#doc"/></svg><div class="serif" style="color:#7a2440;font-size:16px">Papers check</div><p style="font-size:12px;margin-top:7px">Catches name mismatches across Aadhaar, passbook, ration card; drafts the declaration.</p></div>
+    <div class="card" style="padding:14px;text-align:center"><div class="num">5</div><svg class="ic" style="color:#7a2440;width:54px;height:54px;margin:12px auto 6px;display:block"><use href="#print"/></svg><div class="serif" style="color:#7a2440;font-size:16px">Claim packet</div><p style="font-size:12px;margin-top:7px">Which office, which papers, rejection risks — print, PDF, WhatsApp, or read aloud.</p></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:26px;font-style:italic;font-size:15px">She never has to read the packet. It is for the clerk.</p>
+  <div class="foot"><span>Pension Saathi</span><span>6 / 13</span></div>
+</section>
+
+<!-- 7 · Journey -->
+<section class="s">
+  <div class="kick">Her journey with Pension Saathi</div>
+  <h2 style="margin-bottom:16px">From one spoken story to ₹4,73,400 — in about two minutes.</h2>
+  <div style="display:grid;grid-template-columns:96px 1fr 1fr;gap:9px 16px;align-items:center;font-size:14px">
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">Tap</div><b>She taps the mic and picks हिन्दी.</b><i class="muted">No app, no login, no form.</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">Speak</div><b>She tells her story in one breath.</b><i class="muted">"Mere pati mazdoor the… sasural walon ne kaagaz rakh liye…"</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">1 question</div><b>Saathi asks only what is missing.</b><i class="muted">"Kya aapki koi beti 10 saal se chhoti hai?"</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">Hear</div><b>7 schemes, about ₹4,73,400 — read aloud.</b><i class="muted">BOCW ₹2 lakh, PMJJBY ₹2 lakh, AABY, NFBS, PM-JAY, Bihar pension, Ujjwala.</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">No papers?</div><b>A plan to get them re-issued.</b><i class="muted">Registrar copy, new passbook, 181 helpline, free legal aid.</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">Check</div><b>Name mismatch caught before the office does.</b><i class="muted">"Sunita Devi" vs "Sunita" → self-declaration drafted.</i>
+    <div class="num" style="width:96px;height:36px;border-radius:6px;background:var(--aub);font-family:Lato;font-size:13px">Packet</div><b>She walks in with an office-ready packet.</b><i class="muted">Or asks any time: "Mera paisa kab aayega?"</i>
+  </div>
+  <div class="foot"><span>Pension Saathi · this flow runs end to end in the live prototype</span><span>7 / 13</span></div>
+</section>
+
+<!-- 8 · Why voice -->
+<section class="s">
+  <div class="kick">Why voice is the only way in</div>
+  <h2>A form asks her to read. Saathi only asks her to talk.</h2>
+  <div class="grid2">
+    <div class="card" style="padding:16px 18px"><div class="serif" style="color:#7a2440;font-size:18px">Literacy</div><p style="font-size:13.5px;margin-top:6px">The person who needs the money most is often the one who can't read the form or type in English.</p></div>
+    <div class="card" style="padding:16px 18px"><div class="serif" style="color:#7a2440;font-size:18px">Grief and eyesight</div><p style="font-size:13.5px;margin-top:6px">An older woman who has just lost her husband will not scroll menus or read small text.</p></div>
+    <div class="card" style="padding:16px 18px"><div class="serif" style="color:#7a2440;font-size:18px">Her story already holds the answers</div><p style="font-size:13.5px;margin-top:6px">One spoken paragraph gives most of what a 5-page form asks — typing it would take many screens.</p></div>
+    <div class="card" style="padding:16px 18px"><div class="serif" style="color:#7a2440;font-size:18px">Built for how India speaks</div><p style="font-size:13.5px;margin-top:6px">Messy, code-switched Hinglish and Telugu are normal input — not errors to correct.</p></div>
+  </div>
+  <div class="bar" style="margin-top:24px">Typing exists only as a fallback — and for helpers: an ASHA worker or grandchild can use "Helping someone" mode.</div>
+  <div class="foot"><span>Pension Saathi</span><span>8 / 13</span></div>
+</section>
+
+<!-- 9 · Under the hood -->
+<section class="s">
+  <div class="kick">What's under the hood</div>
+  <h2>Boring tech. Powerful outcome.</h2>
+  <div class="grid3">
+    <div class="card" style="padding:18px 20px"><div class="row" style="align-items:center;gap:12px"><svg class="ic" style="color:var(--gold)"><use href="#mic"/></svg><span class="serif" style="font-size:24px;color:#7a2440">Voice</span></div>
+      <ul style="font-size:13px;margin:14px 0 0 18px;line-height:1.7"><li>Browser speech recognition + speech (free)</li><li>Sarvam AI: saarika speech-to-text, bulbul text-to-speech</li><li>Hands-free listen-speak loop</li></ul></div>
+    <div class="card" style="padding:18px 20px"><div class="row" style="align-items:center;gap:12px"><svg class="ic" style="color:var(--gold)"><use href="#spark"/></svg><span class="serif" style="font-size:24px;color:#7a2440">Brain</span></div>
+      <ul style="font-size:13px;margin:14px 0 0 18px;line-height:1.7"><li>Rules-first story extraction (Hindi, Hinglish, Telugu, English)</li><li>Gemini → Groq → rules fallback chain</li><li>Eligibility rule engine over 20 real schemes; ₹ amounts from curated data, never guessed</li></ul></div>
+    <div class="card" style="padding:18px 20px"><div class="row" style="align-items:center;gap:12px"><svg class="ic" style="color:var(--gold)"><use href="#bank"/></svg><span class="serif" style="font-size:24px;color:#7a2440">Hands</span></div>
+      <ul style="font-size:13px;margin:14px 0 0 18px;line-height:1.7"><li>On-server OCR (Tesseract); images never leave the box</li><li>Document data encrypted at rest (AES-GCM)</li><li>Claim packet + self-declaration; FastAPI, Next.js, Docker</li></ul></div>
+  </div>
+  <div class="bar" style="margin-top:26px">Runs with zero API keys. Every paid service has a free fallback.</div>
+  <div class="foot"><span>Pension Saathi</span><span>9 / 13</span></div>
+</section>
+
+<!-- 10 · Dependencies -->
+<section class="s">
+  <div class="kick">What it depends on</div>
+  <h2 style="font-size:30px;margin-bottom:14px">If a service gets costly or stops, Saathi keeps talking.</h2>
+  <table>
+    <tr><th style="width:21%">Dependency</th><th style="width:24%">Used for</th><th style="width:21%">Cost / availability risk</th><th>If it gets costly or stops</th></tr>
+    <tr><td><b>Browser speech (Chrome, Edge)</b></td><td>Listening and speaking</td><td>Free; not in every browser</td><td>Sarvam server speech, or typed / helper mode</td></tr>
+    <tr><td><b>Sarvam AI</b></td><td>Natural Indian-language voice and recognition</td><td>Paid per use; models get retired</td><td>Falls back to browser speech automatically; Bhashini (Govt. of India) planned as second provider</td></tr>
+    <tr><td><b>Google Gemini</b></td><td>Messy speech, eligibility judgement, translation</td><td>Free tier has rate limits</td><td>15-second limit per call, then Groq, then built-in rules — the core flow needs no AI</td></tr>
+    <tr><td><b>Groq (open models)</b></td><td>Backup AI</td><td>Free tier limits; models change</td><td>Built-in rules; model name is a setting, not code</td></tr>
+    <tr><td><b>Tesseract OCR</b></td><td>Reading document photos</td><td>Open source, free</td><td>AI vision, or a helper reads details aloud</td></tr>
+    <tr><td><b>Scheme rules (ours)</b></td><td>Who qualifies for what</td><td>Rules change</td><td>Monthly review against official sources; new schemes flagged</td></tr>
+    <tr><td><b>Vercel + Render / Docker</b></td><td>Hosting</td><td>Free tiers sleep</td><td>One <i>docker compose up</i> runs it anywhere, including a state data centre</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:12px"><b>Design choice:</b> the basic conversation (browser speech + rules) costs ₹0 per user. Paid AI only improves accuracy and language coverage.</p>
+  <div class="foot"><span>Pension Saathi</span><span>10 / 13</span></div>
+</section>
+
+<!-- 11 · Users and market -->
+<section class="s">
+  <div class="kick">Who it is for — and how many</div>
+  <h2>The money is already hers. We just help her ask.</h2>
+  <div class="row" style="gap:22px">
+    <div style="flex:1.1;background:var(--aub);border-radius:10px;padding:26px;color:#fff;text-align:center">
+      <div class="serif" style="font-size:60px;color:var(--gold2)">4.3 cr</div>
+      <div style="font-size:17px;margin-top:8px">widows in India — our primary users</div>
+      <div style="font-size:13px;color:#d8c4cc;font-style:italic;margin-top:14px">Starting with low-income rural widows in states our rules cover: Bihar, UP, Telangana, AP, Karnataka, MP, Rajasthan, Maharashtra.</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="padding:13px 16px"><b class="serif" style="color:#7a2440">Helpers: ~9 lakh ASHA workers</b><p style="font-size:13px;margin-top:4px">Already visit these homes. Plus CSC operators and family members.</p></div>
+      <div class="card" style="padding:13px 16px"><b class="serif" style="color:#7a2440">Next: older people and people with disabilities</b><p style="font-size:13px;margin-top:4px">Same forms, same barriers — NSAP and state pensions use the same engine.</p></div>
+      <div class="card" style="padding:13px 16px"><b class="serif" style="color:#7a2440">Partners who pay</b><p style="font-size:13px;margin-top:4px">State welfare departments, districts, NGOs and CSR programmes measured on benefits delivered.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>ASHA count: Patel et al. 2025, citing PIB (9,14,101 ASHA workers, 2020).</span><span>11 / 13</span></div>
+</section>
+
+<!-- 12 · Launch plan -->
+<section class="s">
+  <div class="kick">Launch plan</div>
+  <h2>Reach her through the people she already trusts.</h2>
+  <div class="row" style="gap:14px">
+    <div style="flex:1;background:var(--aub);color:#fff;border:2px solid var(--gold);border-radius:10px;padding:18px"><div style="color:var(--gold2);letter-spacing:.2em;font-size:12px;font-weight:700">TODAY</div><div class="serif" style="font-size:24px;margin:8px 0 12px">Round 2</div><ul style="font-size:12.5px;margin-left:16px;line-height:1.7"><li>Live voice-first prototype</li><li>20 schemes, 8 states + central</li><li>Hindi, Hinglish, Telugu, English</li><li>Runs with no keys</li></ul></div>
+    <div class="card" style="flex:1;padding:18px"><div style="color:var(--muted);letter-spacing:.2em;font-size:12px;font-weight:700">0–3 MONTHS</div><div class="serif" style="font-size:24px;margin:8px 0 12px;color:#7a2440">Pilot</div><ul style="font-size:12.5px;margin-left:16px;line-height:1.7"><li>One district (Bihar or Telangana)</li><li>ASHA + CSC + widows' SHG</li><li>Measure: voice completion, first-visit acceptance, money received</li></ul></div>
+    <div class="card" style="flex:1;padding:18px"><div style="color:var(--muted);letter-spacing:.2em;font-size:12px;font-weight:700">3–6 MONTHS</div><div class="serif" style="font-size:24px;margin:8px 0 12px;color:#7a2440">Channels</div><ul style="font-size:12.5px;margin-left:16px;line-height:1.7"><li>WhatsApp voice notes (code ready)</li><li>Missed-call voice line for feature phones</li><li>Panchayat claim camps</li></ul></div>
+    <div class="card" style="flex:1;padding:18px"><div style="color:var(--muted);letter-spacing:.2em;font-size:12px;font-weight:700">6–12 MONTHS</div><div class="serif" style="font-size:24px;margin:8px 0 12px;color:#7a2440">Scale</div><ul style="font-size:12.5px;margin-left:16px;line-height:1.7"><li>More states and languages</li><li>State + CSR partnerships</li><li>Elderly and disability pensions</li></ul></div>
+  </div>
+  <p class="serif" style="text-align:center;margin-top:22px;font-style:italic;font-size:17px">Always free for the widow. Funded by those measured on benefits delivered.</p>
+  <div class="foot"><span>Pilot targets: over 80% finish by voice alone; over 85% of packets accepted on the first visit.</span><span>12 / 13</span></div>
+</section>
+
+<!-- 13 · Thank you -->
+<section class="s dark">
+  <div class="kick">Thank you</div>
+  <svg class="ic" style="position:absolute;top:34px;right:50px;width:92px;height:92px"><use href="#shield"/></svg>
+  <h1 style="font-size:40px;color:#f3dfc0;margin-top:96px">She has been waiting.</h1>
+  <h1 style="font-size:58px;font-style:italic;margin-top:10px">Now she can just speak.</h1>
+  <div style="width:58px;height:6px;background:var(--gold);margin:24px 0"></div>
+  <p class="serif" style="font-size:24px">Pension Saathi</p>
+  <p style="font-size:14px;color:#d8c4cc;margin-top:8px;line-height:1.7">Live: pension-saathi-voice.vercel.app<br>Code: github.com/bhargavi-46/pension-saathi-voice · run with <i>docker compose up</i></p>
+  <div class="foot">TEAM KAIRO · INDIA RUNS ON VOICE · SCALER × WISPR FLOW</div>
 </section>
 </body></html>
