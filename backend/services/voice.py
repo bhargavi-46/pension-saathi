@@ -37,7 +37,9 @@ SARVAM_LANG = {
 }
 # Model names change over time — override without a code change.
 SARVAM_STT_MODEL = os.getenv("SARVAM_STT_MODEL", "saarika:v2.5").strip()
-SARVAM_TTS_MODEL = os.getenv("SARVAM_TTS_MODEL", "bulbul:v2").strip()
+SARVAM_TTS_MODEL = os.getenv("SARVAM_TTS_MODEL", "bulbul:v3").strip()
+# A warm female voice available on bulbul:v3 (speaker names are model-specific).
+SARVAM_SPEAKER = os.getenv("SARVAM_SPEAKER", "priya").strip()
 
 
 class VoiceService:
@@ -89,7 +91,7 @@ class VoiceService:
             json={
                 "inputs": [text],
                 "target_language_code": SARVAM_LANG.get(lang, "hi-IN"),
-                "speaker": "anushka",
+                "speaker": SARVAM_SPEAKER,
                 "model": SARVAM_TTS_MODEL,
             },
             timeout=60,
