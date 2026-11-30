@@ -266,7 +266,10 @@ def _evaluate_with_llm(profile: dict, cert: dict | None, scheme: dict, conversat
     except json.JSONDecodeError:
         match = re.search(r"\{.*\}", cleaned, re.DOTALL)
         result = json.loads(match.group()) if match else {"eligible": False, "confidence": 0}
-    result.setdefault("estimated_annual_value", scheme.get("estimated_annual_value", 0))
+    # The rupee amount always comes from the curated scheme data, never from
+    # the model: an LLM guess (or a rate-limited fallback reply) must not
+    # turn a ₹2,00,000 insurance claim into ₹12,000 on her screen.
+    result["estimated_annual_value"] = scheme.get("estimated_annual_value", 0)
     result.setdefault("reasoning", "")
     result.setdefault("missing_documents", [])
     return result
