@@ -166,8 +166,10 @@ export default function VoiceHome() {
         if (!c) return;
         setServerStt(!!c.server_stt);
         setAiOn(!!c.ai_extraction);
+        voice.setPreferServer(!!c.server_tts);
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /** Speak a reply; in hands-free mode, listen again when Saathi finishes. */
@@ -202,6 +204,9 @@ export default function VoiceHome() {
       if (r.claims) {
         setClaims(r.claims);
         setTotal(r.total ?? 0);
+        // Start preparing her packet (translation) in the background now, so
+        // it opens instantly when she asks for it.
+        if (r.claims.length) fetch(`${API_URL}/widow/${r.widow_id}/packet`).catch(() => {});
       }
       say(r.reply);
       if (r.action === "open_packet") {
@@ -214,6 +219,7 @@ export default function VoiceHome() {
 
   const chooseLang = useCallback(
     async (l: (typeof LANGS)[number]) => {
+      voice.unlockAudio();
       setLang(l.code);
       voice.setLang(l.voice);
       setError(null);
@@ -300,6 +306,7 @@ export default function VoiceHome() {
   }, [recording, lang, send]);
 
   const onMic = () => {
+    voice.unlockAudio();
     emptyTries.current = 0;
     if (voice.listening) return voice.stopListening();
     if (voice.supported) return listen();
@@ -308,6 +315,7 @@ export default function VoiceHome() {
   };
 
   const runSample = async (s: (typeof SAMPLES)[number]) => {
+    voice.unlockAudio();
     setShowSamples(false);
     voice.stopSpeaking();
     if (s.lang !== lang || !widowId) {

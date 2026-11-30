@@ -60,3 +60,38 @@ body {
 .animate-pulse-dot {
   animation: pulse-dot 1.4s ease-in-out infinite;
 }
+
+/* Interactive feedback: every button and link shows it can be pressed, and
+   reacts when it is. */
+button,
+a,
+.btn {
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+button:hover:not(:disabled),
+.btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 3px 10px rgba(59, 20, 41, 0.18);
+}
+button:active:not(:disabled),
+.btn:active,
+a:active {
+  transform: scale(0.95);
+  filter: brightness(0.95);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media print {
+  button,
+  .btn {
+    box-shadow: none !important;
+  }
+}

@@ -46,6 +46,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   const onDoneSpeakingRef = useRef<(() => void) | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const serverTtsOffRef = useRef(false);
+  // When the backend has Sarvam, use it for every reply: browser voices for
+  // Indian languages are missing on many PCs or stay silent without an error.
+  const preferServerRef = useRef(false);
+  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const w = window as unknown as {
@@ -144,8 +148,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
         processSpeechQueue();
         return;
       }
+      currentAudioRef.current = audio;
       const cleanup = () => {
         if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
+        if (currentAudioRef.current === audio) currentAudioRef.current = null;
         processSpeechQueue();
       };
       audio.onended = cleanup;
@@ -153,6 +159,11 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       try {
         await audio.play();
       } catch {
+        // Playback blocked (e.g. no tap yet): let the browser voice try instead
+        // of going silent.
+        const u = new SpeechSynthesisUtterance(task.text);
+        u.lang = task.lang;
+        speechQueueRef.current.unshift({ kind: "browser", utterance: u });
         cleanup();
       }
     }
@@ -165,9 +176,33 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     isSpeakingRef.current = false;
     currentUtteranceRef.current = null;
     setSpeaking(false);
+    if (currentAudioRef.current) {
+      currentAudioRef.current.onended = null;
+      currentAudioRef.current.onerror = null;
+      currentAudioRef.current.pause();
+      currentAudioRef.current = null;
+    }
     if (typeof window !== "undefined" && window.speechSynthesis) {
       window.speechSynthesis.cancel();
     }
+  }, []);
+
+  /** Call from a tap handler: browsers only allow sound after the user has
+   *  interacted, so play a silent clip and wake the speech engine now. */
+  const unlockAudio = useCallback(() => {
+    try {
+      const a = new Audio(
+        "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+      );
+      a.play().catch(() => {});
+      window.speechSynthesis?.resume();
+    } catch {
+      /* nothing to unlock */
+    }
+  }, []);
+
+  const setPreferServer = useCallback((on: boolean) => {
+    preferServerRef.current = on;
   }, []);
 
   /** Kick off a Sarvam TTS request immediately and return a Promise that
@@ -239,7 +274,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       // on Windows/Mac) → route through the shared queue as a server-TTS
       // task. Fetch starts NOW so it downloads in parallel with anything
       // currently speaking.
-      if (!preferred && langRoot !== "en") {
+      if ((preferServerRef.current && !serverTtsOffRef.current) || (!preferred && langRoot !== "en")) {
         speechQueueRef.current.push({
           kind: "server",
           audioPromise: fetchServerAudio(text, effectiveLang),
@@ -272,5 +307,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     stopSpeaking,
     speaking,
     onDoneSpeakingRef,
+    unlockAudio,
+    setPreferServer,
   };
 }
