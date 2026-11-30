@@ -24,8 +24,8 @@ load_dotenv()
 
 EMBED_DIM = 768
 # Seconds one Gemini call may take, and how long to skip Gemini after it fails.
-GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "15"))
-GEMINI_COOLDOWN = int(os.getenv("GEMINI_COOLDOWN", "120"))
+GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "8"))
+GEMINI_COOLDOWN = int(os.getenv("GEMINI_COOLDOWN", "600"))
 
 DEFAULT_CHAT_MODEL = "gemini-2.5-flash"
 DEFAULT_EMBED_MODEL = "gemini-embedding-001"
@@ -242,11 +242,12 @@ class GeminiService:
     def embed(self, text: str) -> list[float]:
         if self._embed_mock:
             return self._mock_embed(text)
+        if not self._gemini_available():
+            raise RuntimeError("Gemini cooling down after a failure")
         try:
             return self._with_rotation(lambda: self._embed_once(text))
         except Exception as e:
-            if self.allow_mock_fallback and is_quota_error(e):
-                return self._mock_embed(text)
+            self._mark_gemini_down(e)
             raise
 
     def _embed_once(self, text: str) -> list[float]:

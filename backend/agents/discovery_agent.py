@@ -104,6 +104,10 @@ def _scan_web_for_new_schemes(state: DiscoveryState) -> None:
     scheme our rulebook doesn't know yet. Purely additive — logs a
     'flagged for verification' line to the agent console and nothing else, so
     a new state announcement is surfaced without ever being auto-filed."""
+    # No real search provider means the "web context" is placeholder text —
+    # sending it to the AI only costs time.
+    if web_search_service.provider.name == "mock":
+        return
     if not WEB_SCHEME_SCAN or gemini_service.mock or not state.get("web_context"):
         return
     known = [s["name"].split("/")[-1].strip() for s in scheme_rag.schemes]
