@@ -300,8 +300,10 @@ def find_age(text: str) -> int | None:
     for m in re.finditer(rf"(\d{{2}})\s*{_AGE_UNIT}", t, re.I):
         n = int(m.group(1))
         # "beti 8 saal ki" is the child's age; a woman's age is 18+
-        before = t[max(0, m.start() - 25):m.start()].lower()
-        if 18 <= n <= 100 and not re.search(_DAUGHTER, before, re.I) and not re.search(r"(pati|husband|भर्ता|పతి|భర్త)", before):
+        # Only look back within the same clause: "pati mazdoor the, Bihar, 38
+        # saal" is her age; "pati 45 saal ke the" is his.
+        before = re.split(r"[,.।|;]", t[max(0, m.start() - 25):m.start()])[-1].lower()
+        if 18 <= n <= 100 and not re.search(_DAUGHTER, before, re.I) and not re.search(r"(pati|husband|पति|భర్త)", before):
             return n
     return None
 
