@@ -790,6 +790,8 @@ def check_names(widow_id: str, lang: str) -> dict:
                     doc_a=DOC_LABEL[i["doc_a"]].get(lang, DOC_LABEL[i["doc_a"]]["en"]), a=i["name_a"],
                     doc_b=DOC_LABEL[i["doc_b"]].get(lang, DOC_LABEL[i["doc_b"]]["en"]), b=i["name_b"])
         declaration = self_declaration(widow_id, issues)
+        if lang != "en":
+            declaration = translate_many([declaration], lang)[0][0]
         log_action(widow_id, "document",
                    f"⚠ Name mismatch: '{i['name_a']}' ({i['doc_a']}) vs '{i['name_b']}' ({i['doc_b']}) — "
                    "drafted a one-and-the-same self-declaration")
