@@ -134,8 +134,8 @@ REASK = {
     },
 }
 
-_NO_WORDS = {"no", "nahi", "nahin", "नहीं", "नही", "లేదు", "కాదు", "ledu", "kadu", "not"}
-_YES_WORDS = {"yes", "haan", "han", "ha", "हाँ", "हा", "जी", "అవును", "ఉంది", "avunu", "undi"}
+_NO_WORDS = {"no", "nahi", "nahin", "नहीं", "नही", "ना", "नहि", "లేదు", "కాదు", "ledu", "kadu", "not"}
+_YES_WORDS = {"yes", "haan", "han", "ha", "हाँ", "हां", "हा", "जी", "అవును", "ఉంది", "avunu", "undi"}
 _DAUGHTER_WORDS = {"daughter", "girl", "बेटी", "लड़की", "बिटिया", "ఆడపిల్ల", "అమ్మాయి",
                    "కూతురు", "beti", "ladki", "kuthuru", "ammayi"}
 
@@ -143,7 +143,9 @@ _DAUGHTER_WORDS = {"daughter", "girl", "बेटी", "लड़की", "ब�
 def parse_yes_no(message: str) -> bool | None:
     """Multilingual yes/no. Negatives win ("no daughter" → no); a daughter
     word without a negative counts as yes ("1 girl, 8 years" → yes)."""
-    tokens = set(re.findall(r"[\wऀ-ॿఀ-౿]+", message.lower()))
+    # The Devanagari full stop "।" (and "॥") sits inside the Devanagari block —
+    # drop it so "नहीं।" from speech recognition still reads as "नहीं".
+    tokens = set(re.findall(r"[\wऀ-ॿఀ-౿]+", re.sub(r"[।॥]", " ", message.lower())))
     if tokens & _NO_WORDS:
         return False
     if tokens & (_YES_WORDS | _DAUGHTER_WORDS):

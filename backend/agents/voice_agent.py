@@ -476,12 +476,12 @@ def parse_focused(field: str, text: str) -> dict:
     if field == "age" and nums:
         return {"age": nums[0]} if 18 <= nums[0] <= 100 else {}
     if field == "children_count":
-        if _NO_CHILD.search(text) or parse_yes_no(text) is False or t in ("0", "koi nahi", "कोई नहीं"):
-            return {"children_count": 0}
         if nums:
             return {"children_count": nums[0]}
         if word_num:
             return {"children_count": word_num}
+        if _NO_CHILD.search(text) or parse_yes_no(text) is False or t in ("koi nahi", "कोई नहीं"):
+            return {"children_count": 0}
     if field == "daughter":
         yn = parse_yes_no(text)
         if yn is not None:
