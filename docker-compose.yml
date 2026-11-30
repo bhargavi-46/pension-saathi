@@ -1,0 +1,39 @@
+# Pension Saathi — one command:  docker compose up --build
+# Then open http://localhost:3000
+#
+# Starts with NO API keys: the voice flow uses the browser's own speech
+# recognition and speech, and the backend runs its deterministic rules.
+# To add real AI / Sarvam voice, copy .env.example to .env and fill it in.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      PORT: "8000"
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      OCR_ENCRYPTION_KEY: ${OCR_ENCRYPTION_KEY:-}
+      ALLOW_MOCK_FALLBACK: ${ALLOW_MOCK_FALLBACK:-1}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy

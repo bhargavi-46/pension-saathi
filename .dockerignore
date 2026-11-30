@@ -1,0 +1,11 @@
+.git
+frontend
+docs
+**/__pycache__
+**/.venv
+**/.env
+**/.env.*
+!.env.example
+backend/data/pension_saathi.db
+backend/data/chroma
+backend/data/uploads

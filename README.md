@@ -1,16 +1,61 @@
-# Pension Saathi · पेंशन साथी 
+# Pension Saathi · पेंशन साथी
 
-🚀 **[Live Demo](https://pension-saathi-k345.vercel.app/)**
+> **A voice-first companion that helps Indian widows claim the pensions, insurance and family money they are owed — by speaking, not typing.**
 
-> **The agent that finds every rupee a widow is owed — and helps her claim it, from one photo.**
+Built for **India Runs on Voice** (Scaler × Wispr Flow) · Theme: **Everyday access for all** (also civic services)
 
-![MIT License](https://img.shields.io/badge/license-MIT-green) ![Made in India](https://img.shields.io/badge/made%20in-India-orange) ![ScriptedByHer 2.0](https://img.shields.io/badge/ScriptedByHer-2.0-purple)
+## Run it (one command, no keys)
 
-![Agent Console dashboard](docs/screenshots/dashboard.png)
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000** in **Chrome or Edge** (their built-in speech recognition is used when no keys are set), choose a language and tap the mic.
+
+- No API keys are needed. Everything below works without them. Keys only make it better (see `.env.example`).
+- No mic? Tap **"Try a sample story"** to play a realistic spoken story through the same flow.
+- Backend API docs: http://localhost:8000/docs
+
+## What she does — the voice flow
+
+1. **Picks her language** — हिन्दी / Hinglish, తెలుగు, English (Tamil, Kannada and Marathi when an AI key is set).
+2. **Tells her story in one go**, the way she'd tell a neighbour: *"Mera naam Sunita hai. Mere pati Ramesh building mein mazdoor the, pichle mahine guzar gaye. Main Bihar ke Gaya zile mein rehti hoon, meri umar 38 saal hai, do bachche hain. Sasural walon ne death certificate rakh liya…"*
+3. **Saathi pulls out every fact** (state, district, age, children, husband's work and name, which papers she has, which her in-laws kept) and **asks short spoken follow-ups only for what is missing**.
+4. **Saathi answers out loud**: *"Sunita ji, aapko 7 yojanaon ka haq hai — kul lagbhag ₹4,73,400…"*, plus a plan to get missing papers re-issued.
+5. **Hands-free**: after Saathi speaks, it listens again automatically. She never has to touch the screen.
+6. She can say **"mera paisa kab aayega?"** (status), **"packet banao"** (claim packet) or show her **papers**.
+7. **Name check**: "Sunita Devi" on Aadhaar vs "Sunita" on the passbook is caught before the office rejects it, and a *one-and-the-same* self-declaration is drafted.
+8. **Claim packet** (`/packet/{id}`): which office, which scheme, which papers to carry, rejection risks, the declaration — to print, save as PDF, share on WhatsApp, or hear aloud. *She never has to read it; it is for the clerk.*
+
+A **"Helping someone"** mode lets an ASHA worker or family member type what she says. The live **Agent Console** (`/dashboard/{id}`) shows every agent step.
+
+## What's new in this edition (built during the hackathon)
+
+This extends my earlier Pension Saathi prototype (ScriptedByHer 2.0), which was a text chat with a mic button. In this hackathon it was rebuilt so **voice is the product**:
+
+| New | Where |
+|---|---|
+| One-breath story extraction (Hindi, Hinglish, Telugu, English rules + optional LLM), spoken follow-ups, status questions, voice commands | `backend/agents/voice_agent.py` |
+| "My in-laws kept the papers" → recovery plan (registrar, bank, 181 helpline, free legal aid) | `voice_agent.py` |
+| Name-mismatch check across documents + drafted self-declaration | `voice_agent.py` |
+| Office-ready claim packet | `voice_agent.py`, `frontend/app/packet/` |
+| Voice API: `/voice/start`, `/voice/turn`, `/voice/stt` (Sarvam), `/voice/capabilities`, `/voice/papers/*`, `/widow/{id}/packet` | `backend/main.py` |
+| Voice-first home: big mic, hands-free loop, sample stories, helper mode | `frontend/app/page.tsx`, `frontend/hooks/useVoice.ts` |
+| Docker Compose, same-origin `/api` proxy, starts with no keys | `docker-compose.yml`, `frontend/Dockerfile`, `frontend/next.config.ts` |
+
+## What's real vs simulated
+
+**Real:** voice conversation (browser speech, or Sarvam AI when `SARVAM_API_KEY` is set); fact extraction from free speech; eligibility rules for 20 real central and state schemes; name-mismatch detection; claim packet; on-server OCR (Tesseract) and AES-GCM encryption of document data; Gemini/Groq reasoning when keys are set.
+
+**Simulated:** filing to government portals and DBT payments (status changes on a timer); the **sample papers** button loads demo documents (clearly labelled) so the name check can be shown without a camera or AI key. Tamil, Kannada and Marathi replies need an AI key (they are translated by the LLM).
+
+---
 
 ## The problem
 
-About 1.5 crore widows in India are entitled to government pensions and welfare schemes. Roughly 70% never receive them. An estimated ₹50,000 crore a year sits unclaimed — because knowing which of dozens of schemes apply, filling forms in the right offices, and following up for months is too much for a newly widowed woman with low literacy and no one to help.
+India has **4.3 crore widows** (Census 2011; PIB) — about 78% of the country's 5.6 crore widowed people. When a husband dies, his wife is entitled to widow pensions, insurance payouts (PMJJBY, PMSBY), PF/EDLI death benefits and the money in his bank, LIC or PF accounts. India holds **₹1.84 lakh crore in unclaimed deposits, insurance and PF money** (Department of Financial Services), and a dead husband's accounts are among the hardest for a family to recover.
+
+Most widows never claim it: the forms are in English, a small name mismatch ("Sunita" vs "Sunita Devi") gets an application rejected, and in-laws often keep the death certificate and passbook. She can't fill a form — but she can talk.
 
 ## What Saathi does — in one paragraph
 
@@ -54,7 +99,7 @@ sqlite3 backend/data/pension_saathi.db \
 
 Output starts with `enc-gcm:v1:…` — that's the ciphertext prefix, not readable JSON. The plaintext only appears when the API decrypts it just-in-time.
 
-## What's real vs what's simulated
+## What's real vs what's simulated (original agent pipeline)
 
 Being honest with the judges — here's exactly what runs live and what's staged.
 
@@ -140,7 +185,7 @@ npm install
 npm run dev                          # http://localhost:3000
 ```
 
-Then open http://localhost:3000/dashboard/demo-widow.
+Then open http://localhost:3000 (voice-first home) or http://localhost:3000/dashboard/demo-widow.
 
 ### API keys (optional but recommended)
 
@@ -174,7 +219,7 @@ python -c "import secrets, base64; print(base64.b64encode(secrets.token_bytes(32
 - `/health` shows `server_side_ocr: false` — Tesseract not found. On Windows, set `TESSERACT_CMD` in `.env`.
 - `/health` shows `mock_mode: true` — no `GOOGLE_API_KEY` in `.env`. Add it and restart.
 - Windows backend reloads endlessly — OneDrive touches files. Run `uvicorn main:app` without `--reload`, or move the project outside OneDrive.
-- CORS error in the browser — set `NEXT_PUBLIC_API_URL` in the frontend to your backend URL.
+- Frontend can't reach the backend — the frontend calls `/api` and Next forwards it to `BACKEND_URL` (default `http://localhost:8000`). To call a backend on another domain directly, set `NEXT_PUBLIC_API_URL`.
 
 ## Project structure
 
@@ -211,7 +256,7 @@ pension-saathi/
 ## Deploying
 
 - **Backend to Render.** The included `render.yaml` installs Tesseract at build time. Push the branch, create a Blueprint service on Render, paste your API keys in the dashboard.
-- **Frontend to Vercel.** Import the repo, set the root directory to `frontend/`, and add `NEXT_PUBLIC_API_URL` pointing at your Render URL.
+- **Frontend to Vercel.** Import the repo, set the root directory to `frontend/`, and add `BACKEND_URL` (or `NEXT_PUBLIC_API_URL`) pointing at your Render URL.
 
 ## Roadmap
 
@@ -231,6 +276,6 @@ MIT — see [LICENSE](LICENSE). Every open-source library and government data so
 
 ## Team
 
-**Piridi Bhargavi** — solo build for **ScriptedByHer 2.0** (Meesho).
+**Team Kairo** — Piridi Bhargavi. First built for ScriptedByHer 2.0 (Meesho); rebuilt voice-first for India Runs on Voice (Scaler × Wispr Flow).
 
 > *"She has been waiting. Let's stop making her wait."*
