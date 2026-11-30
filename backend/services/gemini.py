@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import time
 import re
 
 from dotenv import load_dotenv
@@ -22,6 +23,9 @@ from services.groq_provider import groq_provider
 load_dotenv()
 
 EMBED_DIM = 768
+# Seconds one Gemini call may take, and how long to skip Gemini after it fails.
+GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "15"))
+GEMINI_COOLDOWN = int(os.getenv("GEMINI_COOLDOWN", "120"))
 
 DEFAULT_CHAT_MODEL = "gemini-2.5-flash"
 DEFAULT_EMBED_MODEL = "gemini-embedding-001"
@@ -96,6 +100,7 @@ class GeminiService:
         self.allow_mock_fallback = os.getenv("ALLOW_MOCK_FALLBACK", "1") != "0"
         self._embed_mock = not self.has_gemini  # Groq has no embeddings
         self._key_index = 0
+        self._gemini_down_until = 0.0
         self.chat_model_name = os.getenv("GEMINI_MODEL", "").strip()
         self.embed_model_name = os.getenv("GEMINI_EMBED_MODEL", "").strip()
         if self.has_gemini:
@@ -117,6 +122,29 @@ class GeminiService:
             f"groq fallback: {'on' if self.groq.enabled else 'off'} | "
             f"mock last-resort: {'on' if self.allow_mock_fallback else 'off'}"
         )
+
+    # ------------------------------------------------ latency guard rails
+    def _request_options(self) -> dict:
+        """Bound every Gemini call. Without this the SDK retries a slow or
+        rate-limited request for minutes and her voice conversation hangs."""
+        opts: dict = {"timeout": GEMINI_TIMEOUT}
+        try:
+            from google.api_core import retry as gretry
+
+            opts["retry"] = gretry.Retry(initial=1.0, maximum=4.0, multiplier=2.0, timeout=GEMINI_TIMEOUT)
+        except Exception:
+            pass
+        return opts
+
+    def _gemini_available(self) -> bool:
+        return time.time() >= self._gemini_down_until
+
+    def _mark_gemini_down(self, exc: Exception) -> None:
+        """After a failure, skip Gemini for a while so the next calls (e.g.
+        the ~15 scheme checks in one discovery run) go straight to Groq."""
+        self._gemini_down_until = time.time() + GEMINI_COOLDOWN
+        kind = "rate-limited" if is_quota_error(exc) else f"failed ({type(exc).__name__})"
+        print(f"[ai] Gemini {kind} — using Groq for {GEMINI_COOLDOWN}s: {str(exc)[:120]}")
 
     def _rotate_key(self) -> None:
         self._key_index = (self._key_index + 1) % len(self.api_keys)
@@ -149,8 +177,10 @@ class GeminiService:
             self._with_rotation(lambda: self._embed_once("warmup"))
             self._embed_mock = False
         except Exception as e:
-            if self.allow_mock_fallback and is_quota_error(e):
-                print("[gemini] embedding quota exhausted — using mock embeddings for search index")
+            # Quota exhausted, bad key, timeout: build the index with local
+            # embeddings instead of refusing to start.
+            if self.allow_mock_fallback:
+                print(f"[gemini] embeddings unavailable ({type(e).__name__}) — using local embeddings for the search index")
                 self._embed_mock = True
             else:
                 raise
@@ -170,13 +200,14 @@ class GeminiService:
                 model = self._model
                 if system:
                     model = self._genai.GenerativeModel(self.chat_model_name, system_instruction=system)
-                return model.generate_content(prompt).text
-            try:
-                return self._with_rotation(call)
-            except Exception as e:
-                if not is_quota_error(e):
-                    raise
-                print("[ai] Gemini exhausted for chat — falling back to Groq")
+                return model.generate_content(prompt, request_options=self._request_options()).text
+            if self._gemini_available():
+                try:
+                    return self._with_rotation(call)
+                except Exception as e:
+                    # Any Gemini failure — quota, timeout, server error — falls
+                    # through to Groq instead of freezing her conversation.
+                    self._mark_gemini_down(e)
         if self.groq.enabled:
             try:
                 return self.groq.chat(prompt, system)
@@ -192,13 +223,12 @@ class GeminiService:
             try:
                 return self._with_rotation(
                     lambda: self._model.generate_content(
-                        [{"mime_type": "image/jpeg", "data": image_bytes}, prompt]
+                        [{"mime_type": "image/jpeg", "data": image_bytes}, prompt],
+                        request_options=self._request_options(),
                     ).text
                 )
             except Exception as e:
-                if not is_quota_error(e):
-                    raise
-                print("[ai] Gemini exhausted for vision — falling back to Groq")
+                self._mark_gemini_down(e)
         if self.groq.enabled:
             try:
                 return self.groq.vision(image_bytes, prompt)
@@ -224,6 +254,7 @@ class GeminiService:
             model=f"models/{self.embed_model_name}",
             content=text,
             output_dimensionality=EMBED_DIM,
+            request_options=self._request_options(),
         )
         return result["embedding"]
 

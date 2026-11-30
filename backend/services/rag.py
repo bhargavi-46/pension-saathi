@@ -72,7 +72,13 @@ class SchemeRAG:
 
     # ---------------------------------------------------------------- search
     def search(self, query: str, top_k: int = 5) -> list[dict]:
-        q_emb = gemini_service.embed(query)
+        try:
+            q_emb = gemini_service.embed(query)
+        except Exception as e:
+            # Embedding API slow or down: return schemes in their stored order.
+            # The rule engine and eligibility checks still screen every one.
+            print(f"[rag] embedding failed, using all schemes unranked: {str(e)[:120]}")
+            return self.schemes[:top_k]
         if self._collection is not None:
             res = self._collection.query(query_embeddings=[q_emb], n_results=min(top_k, len(self.schemes)))
             ids = res["ids"][0]
