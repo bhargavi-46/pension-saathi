@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: pension-saathi-api
+    name: pension-saathi-voice-api
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
@@ -11,9 +11,10 @@ services:
       # Groq fallback (when Gemini free tier rate limit hit)
       - key: GROQ_API_KEY
         sync: false
-      # Allow mock fallback if both APIs unavailable
+      # If every AI provider is rate-limited, fall back to the built-in rules
+      # instead of failing — the voice flow keeps working during a demo.
       - key: ALLOW_MOCK_FALLBACK
-        value: "0"
+        value: "1"
       # Server-side voice (WhatsApp channel). Sarvam is default.
       - key: SARVAM_API_KEY
         sync: false
