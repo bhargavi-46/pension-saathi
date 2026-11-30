@@ -7,6 +7,8 @@ Built for **India Runs on Voice** (Scaler × Wispr Flow) · Theme: **Everyday ac
 ## Run it (one command, no keys)
 
 ```bash
+git clone https://github.com/bhargavi-46/pension-saathi-voice.git
+cd pension-saathi-voice
 docker compose up --build
 ```
 
@@ -169,8 +171,8 @@ Three simple rules:
 **Prerequisites:** Node 20+, Python 3.11+, Git, and Tesseract (see below).
 
 ```bash
-git clone https://github.com/bhargavi-46/pension-saathi.git
-cd pension-saathi
+git clone https://github.com/bhargavi-46/pension-saathi-voice.git
+cd pension-saathi-voice
 
 # Backend
 cd backend
