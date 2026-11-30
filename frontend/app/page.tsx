@@ -178,6 +178,13 @@ export default function VoiceHome() {
   /** Speak a reply; in hands-free mode, listen again when Saathi finishes. */
   const say = useCallback(
     (text: string) => {
+      // Close the mic while Saathi talks, or it would hear her own voice from
+      // the speakers. Hands-free mode reopens it once she has finished.
+      if (voice.listening) {
+        voice.setTranscript("");
+        voice.stopListening();
+      }
+      emptyTries.current = 0;
       setReply(text);
       voice.speak(text, true);
     },
@@ -192,6 +199,10 @@ export default function VoiceHome() {
   /** Read one scheme aloud. Tapping the same scheme again stops it. */
   const speakScheme = (c: Claim) => {
     voice.unlockAudio();
+    if (voice.listening) {
+      voice.setTranscript("");
+      voice.stopListening();
+    }
     voice.stopSpeaking();
     if (speakingScheme === c.scheme_id) {
       setSpeakingScheme(null);
