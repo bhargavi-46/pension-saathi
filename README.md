@@ -18,40 +18,41 @@ Open **http://localhost:3000** in **Chrome or Edge** (their built-in speech reco
 - No mic? Tap **"Try a sample story"** to play a realistic spoken story through the same flow.
 - Backend API docs: http://localhost:8000/docs
 
-## What she does — the voice flow
+## What she does — the voice flow (finale edition)
 
-1. **Picks her language** — हिन्दी / Hinglish, తెలుగు, English (Tamil, Kannada and Marathi when an AI key is set).
-2. **Tells her story in one go**, the way she'd tell a neighbour: *"Mera naam Sunita hai. Mere pati Ramesh building mein mazdoor the, pichle mahine guzar gaye. Main Bihar ke Gaya zile mein rehti hoon, meri umar 38 saal hai, do bachche hain. Sasural walon ne death certificate rakh liya…"*
-3. **Saathi pulls out every fact** (state, district, age, children, husband's work and name, which papers she has, which her in-laws kept) and **asks short spoken follow-ups only for what is missing**.
-4. **Saathi answers out loud**: *"Sunita ji, aapko 7 yojanaon ka haq hai — kul lagbhag ₹4,73,400…"*, plus a plan to get missing papers re-issued.
-5. **Hands-free**: after Saathi speaks, it listens again automatically. She never has to touch the screen.
-6. She can say **"mera paisa kab aayega?"** (status), **"packet banao"** (claim packet) or show her **papers**.
-7. **Name check**: "Sunita Devi" on Aadhaar vs "Sunita" on the passbook is caught before the office rejects it, and a *one-and-the-same* self-declaration is drafted.
-8. **Claim packet** (`/packet/{id}`): which office, which scheme, which papers to carry, rejection risks, the declaration — to print, save as PDF, share on WhatsApp, or hear aloud. *She never has to read it; it is for the clerk.*
+The screen has four steps — **1 बताइए (tell) → 2 कागज़ (papers) → 3 आवेदन (apply) → 4 पैसा (money)**.
 
-A **"Helping someone"** mode lets an ASHA worker or family member type what she says. The live **Agent Console** (`/dashboard/{id}`) shows every agent step.
+1. **Consent first, by voice.** Saathi asks if her words and papers may be used only for her applications. "हाँ" is recorded with a timestamp.
+2. **She tells her story in one go.** Saathi pulls out state, district, age, children (with ages and school), husband's work, BPL card, accident, labour card, land, PF.
+3. **She checks before sending.** What Saathi heard is shown with **✅ भेजें (Send)** and **🔄 फिर से बोलें (Say again)** — by tap or by voice.
+4. **At most 4 short deciding questions**, chosen by how much money depends on each answer ("Did ₹436 a year get cut from his account for insurance?"). Yes / No / पता नहीं buttons.
+5. **Honest results**: **पक्का हक़ (confirmed)** vs **हो सकता है (possible — what to check)**, money per year and one-time separately, a section **for her children** (e.g. Palanhaar), each scheme with 🔊 and its official myScheme / portal link.
+6. **Papers**: DigiLocker pull (*simulated*), photos, or sample papers; name-mismatch check and a self-declaration.
+7. **Apply**: a big **6-letter case code** she can say at the counter, where to go per scheme (bank for PMJJBY, e-Mitra/CSC for pensions, husband's department for family pension), the packet and **pre-filled printable forms** with signature/thumb and officer stamp boxes.
+8. **Money**: tracking by acknowledgement number, expected date, "did the money come?" check-ins, and a ready grievance letter (CPGRAMS/RTI) when it is late. She can ask *"मेरा पैसा कहाँ तक पहुँचा?"* any time.
 
-## What's new in this edition (built during the hackathon)
+**Counter screen** (`/counter`): the CSC / e-Mitra / office operator enters a PIN and her case code, ticks the **originals seen in hand** (Aadhaar and death certificate are required before filing), files on the official portal, and types the acknowledgement number. Every action goes into her case's audit log with the operator's name.
 
-This extends my earlier Pension Saathi prototype (ScriptedByHer 2.0), which was a text chat with a mic button. In this hackathon it was rebuilt so **voice is the product**:
+## Scheme catalogue and eligibility engine
 
-| New | Where |
-|---|---|
-| One-breath story extraction (Hindi, Hinglish, Telugu, English rules + optional LLM), spoken follow-ups, status questions, voice commands | `backend/agents/voice_agent.py` |
-| "My in-laws kept the papers" → recovery plan (registrar, bank, 181 helpline, free legal aid) | `voice_agent.py` |
-| Name-mismatch check across documents + drafted self-declaration | `voice_agent.py` |
-| Office-ready claim packet | `voice_agent.py`, `frontend/app/packet/` |
-| Voice API: `/voice/start`, `/voice/turn`, `/voice/stt` (Sarvam), `/voice/capabilities`, `/voice/papers/*`, `/widow/{id}/packet` | `backend/main.py` |
-| Voice-first home: big mic, hands-free loop, sample stories, helper mode | `frontend/app/page.tsx`, `frontend/hooks/useVoice.ts` |
-| Docker Compose, same-origin `/api` proxy, starts with no keys | `docker-compose.yml`, `frontend/Dockerfile`, `frontend/next.config.ts` |
+* `backend/data/catalog_raw/` — records copied from **myScheme.gov.in** pages (and official state portals) for widow pensions, after-death benefits and children's schemes.
+* `backend/data/catalog_overrides.json` — hand corrections, each traceable to its source.
+* `python -m scripts.build_catalog` → `backend/data/catalog.json` (**66 schemes across 26 states/UTs + central**, each with `source_url` and `checked` date).
+* `backend/services/eligibility.py` — every condition is pass / fail / unknown → **confirmed / possible / excluded**; children are checked one by one; a widow gets **one** social widow pension (the best one counts).
+* When the myScheme Search API key is granted, the raw records can be refreshed from the API instead of research.
+
+## Trust and privacy
+
+* Private case key in her links (`?k=…`); every case route returns 403 without it.
+* Voice consent recorded; audit log of every agent and operator action.
+* Duplicate detection: the same certificate / Aadhaar / bank account in two cases is flagged and filing is blocked.
+* Originals must be seen at the counter before filing; documents are AES-GCM encrypted at rest.
 
 ## What's real vs simulated
 
-**Real:** voice conversation (browser speech, or Sarvam AI when `SARVAM_API_KEY` is set); fact extraction from free speech; eligibility rules for 20 real central and state schemes; name-mismatch detection; claim packet; on-server OCR (Tesseract) and AES-GCM encryption of document data; Gemini/Groq reasoning when keys are set.
+**Real:** voice conversation (Sarvam AI STT/TTS or browser speech); fact extraction; the catalogue and eligibility engine; consent, case key, audit, duplicate check; counter workflow; tracking, check-ins and grievance letters; pre-filled forms; OCR and encryption.
 
-**Simulated:** filing to government portals and DBT payments (status changes on a timer); the **sample papers** button loads demo documents (clearly labelled) so the name check can be shown without a camera or AI key. Tamil, Kannada and Marathi replies need an AI key (they are translated by the LLM).
-
----
+**Simulated / not yet connected:** DigiLocker (needs requester registration — documents pulled are labelled *simulated*); filing on government portals is done by the counter operator, not by Saathi; payment status comes from the operator or her check-in, not from PFMS/DBT. The **sample papers** button loads clearly labelled demo documents.
 
 ## The problem
 
