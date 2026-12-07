@@ -27,14 +27,23 @@ interface SpeechRecognitionEventLike {
 // a pre-loaded scheme plays instantly.
 const audioCache = new Map<string, Promise<Blob | null>>();
 
+function hashText(s: string): string {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(36) + s.length.toString(36);
+}
+
 function fetchAudioBlob(text: string, shortLang: string): Promise<Blob | null> {
   const key = `${shortLang}|${text}`;
   const hit = audioCache.get(key);
   if (hit) return hit;
-  const p = fetch(`${API_URL}/voice/tts`, {
+  // The text's hash in the URL makes every line its own address, so no proxy or
+  // CDN can ever answer one line with another line's audio.
+  const p = fetch(`${API_URL}/voice/tts?h=${hashText(key)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, lang: shortLang }),
+    cache: "no-store",
   })
     .then((r) => {
       if (r.status === 503) serverTtsUnavailable = true; // key not set

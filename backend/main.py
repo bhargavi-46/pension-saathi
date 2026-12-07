@@ -139,7 +139,7 @@ def voice_tts(body: TTSIn) -> Response:
     # Sarvam returns WAV, ElevenLabs returns MP3. audio/mpeg is a safe superset
     # for the <audio> element to play either — browsers sniff the container.
     return Response(content=audio, media_type="audio/mpeg",
-                    headers={"Cache-Control": "public, max-age=86400"})
+                    headers={"Cache-Control": "no-store"})  # never let a CDN reuse one line for another
 
 
 # -------------------------------------------------------------------- widow
