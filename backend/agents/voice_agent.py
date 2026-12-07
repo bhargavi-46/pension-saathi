@@ -37,12 +37,15 @@ from services import crypto
 from services.documents import MUST_OBTAIN_HINTS, assess_claim, office_for
 from services.gemini import gemini_service
 from services.rag import scheme_rag
+from services import eligibility
+from services.eligibility import FACTS as ENGINE_FACTS
 
 FULL_LANGS = ("hi", "te", "en")  # spoken templates written by hand
 LLM_LANGS = {"ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}  # translated when an AI key is set
 
 # Facts discovery needs, in the order we ask for them.
-REQUIRED = ["state", "husband_occupation", "age", "children_count", "daughter", "name"]
+REQUIRED = ["state", "husband_occupation", "age", "children_count", "name"]
+MAX_QUESTIONS = 4  # deciding questions after her story, most valuable first
 
 DOC_TYPES = ["death_certificate", "aadhaar", "bank_passbook", "ration_card"]
 
@@ -86,6 +89,45 @@ SAY: dict[str, dict[str, str]] = {
         "te": "{name} గారు, మీకు {n} పథకాలు వర్తిస్తాయి — మొత్తం సుమారు ₹{total}. ముఖ్యమైనవి: {top}.",
         "en": "{name}, you qualify for {n} schemes — about ₹{total} in total. The biggest: {top}.",
     },
+    "consent": {
+        "hi": "नमस्ते बहन, मैं साथी हूँ। मैं आपकी सरकारी योजनाएँ ढूँढने में मदद करूँगी। इसके लिए आपकी बातें और कागज़ सिर्फ़ आवेदन के लिए इस्तेमाल होंगे, किसी और को नहीं दिए जाएँगे। क्या आप सहमत हैं? हाँ या ना बोलिए।",
+        "te": "నమస్తే అక్కా, నేను సాథీని. మీకు ప్రభుత్వ పథకాలు వెతకడంలో సహాయం చేస్తాను. మీ మాటలు, కాగితాలు దరఖాస్తుకు మాత్రమే వాడతాం, ఇంకెవరికీ ఇవ్వం. మీరు అంగీకరిస్తారా? అవును లేదా లేదు చెప్పండి.",
+        "en": "Hello sister, I am Saathi. I will help you find your government schemes. What you tell me and your papers will be used only for your applications and not shared with anyone else. Do you agree? Please say yes or no.",
+    },
+    "no_consent": {
+        "hi": "कोई बात नहीं। जब आप तैयार हों, 'हाँ' बोलिए, मैं यहीं हूँ।",
+        "te": "పర్వాలేదు. మీరు సిద్ధమైనప్పుడు 'అవును' అని చెప్పండి, నేను ఇక్కడే ఉన్నాను.",
+        "en": "That's alright. Whenever you are ready, say 'yes' — I am right here.",
+    },
+    "duplicate": {
+        "hi": "ध्यान दीजिए: इनमें से एक कागज़ किसी और आवेदन में भी इस्तेमाल हुआ है। काउंटर पर इसकी जाँच होगी।",
+        "te": "గమనించండి: ఈ కాగితాల్లో ఒకటి వేరే దరఖాస్తులో కూడా వాడారు. కౌంటర్‌లో దీన్ని తనిఖీ చేస్తారు.",
+        "en": "Please note: one of these papers is also used in another application. It will be checked at the counter.",
+    },
+    "again": {"hi": "माफ़ कीजिए, मैं समझ नहीं पाई।", "te": "క్షమించండి, నాకు అర్థం కాలేదు.", "en": "Sorry, I didn't catch that."},
+    "result2": {
+        "hi": "{name} जी, आपको {n} योजनाओं का पक्का हक़ है — {money}। सबसे बड़ी: {top}।",
+        "te": "{name} గారు, మీకు {n} పథకాలు ఖచ్చితంగా వర్తిస్తాయి — {money}. ముఖ్యమైనవి: {top}.",
+        "en": "{name}, you are surely entitled to {n} schemes — {money}. The biggest: {top}.",
+    },
+    "per_year": {"hi": "हर साल ₹{amount}", "te": "ప్రతి సంవత్సరం ₹{amount}", "en": "₹{amount} every year"},
+    "one_time": {"hi": "एक बार में ₹{amount}", "te": "ఒకేసారి ₹{amount}", "en": "₹{amount} as a one-time payment"},
+    "and": {"hi": " और ", "te": " మరియు ", "en": " and "},
+    "no_confirmed": {
+        "hi": "{name} जी, अभी कोई योजना पक्की नहीं हुई, पर कुछ कागज़ जाँचने पर मिल सकती हैं।",
+        "te": "{name} గారు, ఇప్పటికి ఏ పథకం ఖచ్చితం కాలేదు, కానీ కొన్ని కాగితాలు చూస్తే రావచ్చు.",
+        "en": "{name}, no scheme is certain yet, but some may be possible once a few papers are checked.",
+    },
+    "possible": {
+        "hi": "{m} और योजनाएँ कागज़ जाँचने के बाद मिल सकती हैं।",
+        "te": "మరో {m} పథకాలు కాగితాలు చూసిన తర్వాత రావచ్చు.",
+        "en": "{m} more schemes may be possible after checking some papers.",
+    },
+    "kids": {
+        "hi": "आपके बच्चों के लिए भी योजनाएँ हैं।",
+        "te": "మీ పిల్లల కోసం కూడా పథకాలు ఉన్నాయి.",
+        "en": "There are schemes for your children too.",
+    },
     "no_result": {
         "hi": "अभी मुझे कोई पक्की योजना नहीं मिली। अपने पति के काम या अपनी उम्र के बारे में थोड़ा और बताइए।",
         "te": "ఇప్పటికి ఖచ్చితమైన పథకం దొరకలేదు. మీ భర్త పని లేదా మీ వయస్సు గురించి ఇంకొంచెం చెప్పండి.",
@@ -110,6 +152,16 @@ SAY: dict[str, dict[str, str]] = {
         "hi": "ठीक है, अपने कागज़ की फ़ोटो दिखाइए।",
         "te": "సరే, మీ కాగితం ఫోటో చూపించండి.",
         "en": "Okay, show me a photo of your paper.",
+    },
+    "overdue": {
+        "hi": "समय निकल गया है, शिकायत का पत्र तैयार है",
+        "te": "గడువు దాటింది, ఫిర్యాదు లేఖ సిద్ధంగా ఉంది",
+        "en": "it is late, a complaint letter is ready",
+    },
+    "expected": {
+        "hi": "{date} तक आने की उम्मीद",
+        "te": "{date} లోపు రావచ్చు",
+        "en": "expected by {date}",
     },
     "status": {
         "hi": "{n} योजनाओं में से {received} में पैसा आ चुका है, {filed} के आवेदन जमा हैं, और {waiting} के लिए अभी कागज़ चाहिए।",
@@ -213,7 +265,8 @@ _NAME_DIFF = re.compile(
 
 _STATUS = re.compile(
     r"(paisa kab|paise kab|kab aayega|kab ayega|kab milega|status|पैसा कब|पैसे कब|कब आएगा|कब मिलेगा|"
-    r"money come|when will|డబ్బు ఎప్పుడు|ఎప్పుడు వస్తుంది)", re.I)
+    r"money come|when will|where is my|पैसा कहाँ|पैसे कहाँ|कहाँ तक|क्या हुआ|मेरा आवेदन|paisa kaha|kaha tak|"
+    r"డబ్బు ఎప్పుడు|ఎప్పుడు వస్తుంది|డబ్బు ఎక్కడ|ఏమైంది)", re.I)
 _PACKET = re.compile(r"(packet|paket|पैकेट|print|प्रिंट|ప్యాకెట్|ప్రింట్|claim form|form bana)", re.I)
 _PAPERS = re.compile(r"(photo|फ़ोटो|फोटो|kagaz dikha|कागज़ दिखा|कागज दिखा|documents? check|ఫోటో|కాగితాలు చూపి)", re.I)
 _RESTART = re.compile(r"(shuru se|start again|restart|फिर से शुरू|మళ్ళీ మొదలు)", re.I)
@@ -364,7 +417,9 @@ def find_husband_name(text: str) -> str | None:
         return None
     cand = m.group(1)
     low = cand.lower()
-    blocked = {"ka", "ki", "ke", "the", "was", "is", "driver", "kisan", "farmer", "mazdoor", "ki", "ne", "का",
+    blocked = {"mar", "mare", "mar gaye", "gaye", "gye", "guzre", "guzar", "gujar", "expired", "died", "dead",
+               "chal", "nahi", "nahin", "bimar", "beemar", "accident", "मर", "गुज़र", "गुजर", "नहीं", "बीमार",
+               "ka", "ki", "ke", "the", "was", "is", "driver", "kisan", "farmer", "mazdoor", "ki", "ne", "का",
                "की", "थे", "a", "an", "and", "died", "passed", "ड्राइवर", "किसान", "मज़दूर", "मजदूर", "पिछले", "pichle", "guzar", "nahi", "sarkari"}
     if low in blocked or len(low) < 3 or find_occupation(cand):
         return None
@@ -423,7 +478,10 @@ daughter_under_10 (true/false/null), monthly_income (rupees per month, number or
 husband_occupation (one of: farmer, laborer, driver, government job, private job, shopkeeper, or null),
 docs_have (list from: death_certificate, aadhaar, bank_passbook, ration_card),
 docs_missing (list from the same), in_laws_holding_docs (true/false),
-name_mismatch_mentioned (true/false). JSON only, no prose.
+name_mismatch_mentioned (true/false), bpl (has a BPL/Antyodaya ration card: true/false/null),
+husband_accident (died in an accident: true/false/null), husband_age (number or null),
+husband_pf (PF was deducted from his salary: true/false/null), husband_land (farm land in his name: true/false/null),
+children (list of {"age": number, "girl": true/false} or null). JSON only, no prose.
 
 She said: """
 
@@ -451,12 +509,20 @@ def extract_llm(text: str) -> dict:
                 continue
         if k == "husband_occupation" and v not in scheme_rag.KNOWN_OCCUPATIONS:
             continue
+        if k == "children":
+            if not isinstance(v, list):
+                continue
+            v = [{"age": int(c["age"]), "girl": c.get("girl")} for c in v
+                 if isinstance(c, dict) and str(c.get("age", "")).isdigit()]
+            if not v:
+                continue
         out[k] = v
     return out
 
 
 def extract_facts(text: str) -> dict:
     facts = extract_rules(text)
+    facts.update(story_facts(text))
     for k, v in extract_llm(text).items():
         if k in ("docs_have", "docs_missing"):
             facts[k] = sorted(set(facts.get(k) or []) | {d for d in v if d in DOC_TYPES})
@@ -508,6 +574,104 @@ def parse_focused(field: str, text: str) -> dict:
     return {}
 
 
+
+# ───────────────────────────────────────── facts the eligibility engine asks
+ENGINE_FACT_KEYS = ("bpl", "annual_income", "husband_pmjjby", "husband_pmsby", "husband_accident",
+                    "husband_bocw", "husband_pf", "husband_land", "husband_age", "children",
+                    "children_in_school")
+
+_DONT_KNOW = re.compile(r"(pata nahi|pata nahin|nahi pata|नहीं पता|पता नहीं|मालूम नहीं|don'?t know|not sure|"
+                        r"maloom nahi|తెలియదు|తెలీదు|gottu ledu)", re.I)
+_NOTHING = re.compile(r"(kuch nahi|kuchh nahi|कुछ नहीं|कोई नहीं|koi nahi|nothing|no income|zero|ఏమీ లేదు|ఏం లేదు)", re.I)
+_THOUSAND = r"(hazaar|hazar|हज़ार|हजार|thousand|వేలు|వేల)"
+_SON = r"(beta|bete|ladka|son|boy|बेटा|बेटे|लड़का|abbayi|koduku|అబ్బాయి|కొడుకు)"
+_GIRL = r"(beti|bitiya|ladki|daughter|girl|बेटी|बिटिया|लड़की|ammayi|kuthuru|అమ్మాయి|కూతురు)"
+
+
+def parse_number(text: str) -> int | None:
+    """'3000', 'teen hazaar', '3 हज़ार', '45' → int; 'kuch nahi' → 0."""
+    t = _digits(text).replace(",", "").lower()
+    if _NOTHING.search(t):
+        return 0
+    m = re.search(rf"(\d+(?:\.\d+)?)\s*{_THOUSAND}", t)
+    if m:
+        return int(float(m.group(1)) * 1000)
+    for w, n in sorted(_NUM_WORDS.items(), key=lambda kv: -len(kv[0])):
+        if re.search(rf"(?<!\w){re.escape(w)}\s*{_THOUSAND}", t):
+            return n * 1000
+    m = re.search(r"\d+", t)
+    if m:
+        return int(m.group(0))
+    for w in re.findall(r"[\wऀ-ॿఀ-౿]+", t):
+        if _to_int(w):
+            return _to_int(w)
+    return None
+
+
+def parse_children(text: str) -> list[dict]:
+    """'बेटा 8 साल, बेटी 5 साल' / 'son 8, daughter 5' / '8 aur 5 saal' → [{age, girl}]."""
+    t = _digits(text)
+    kids = []
+    for m in re.finditer(rf"({_SON}|{_GIRL})\D{{0,14}}?(\d{{1,2}})", t, re.I):
+        word, age = m.group(1), int(m.group(m.lastindex))
+        if age <= 25:
+            kids.append({"age": age, "girl": bool(re.fullmatch(_GIRL, word, re.I))})
+    if not kids:
+        nums = [int(n) for n in re.findall(r"\d{1,2}", t) if int(n) <= 25]
+        kids = [{"age": n, "girl": None} for n in nums]
+    return kids
+
+
+def parse_fact(fact: str, text: str) -> tuple[bool, object]:
+    """Her answer to a deciding question. Returns (understood, value);
+    'pata nahi' is understood as 'unknown' so Saathi moves on."""
+    if _DONT_KNOW.search(text):
+        return True, None
+    kind = ENGINE_FACTS.get(fact, {}).get("type")
+    if kind == "yes_no":
+        yn = parse_yes_no(text)
+        return (yn is not None), yn
+    if kind == "number":
+        n = parse_number(text)
+        if n is None and fact == "annual_income" and parse_yes_no(text) is False:
+            n = 0  # "नहीं" to "how much does the house earn?" = no income
+        if n is None:
+            return False, None
+        return True, n * ENGINE_FACTS[fact].get("scale", 1)
+    if kind == "children":
+        kids = parse_children(text)
+        return bool(kids), kids or None
+    return False, None
+
+
+def story_facts(text: str) -> dict:
+    """Engine facts she often mentions on her own in the story."""
+    t = _digits(text)
+    out: dict = {}
+    if re.search(r"(\bBPL\b|बीपीएल|antyodaya|अंत्योदय|అంత్యోదయ|గరీబీ)", t, re.I):
+        out["bpl"] = True
+    if re.search(r"(accident|durghatna|दुर्घटना|हादसा|हादसे|ప్రమాదం|ప్రమాదంలో)", t, re.I):
+        out["husband_accident"] = True
+    if re.search(r"(labou?r card|shram card|श्रम कार्ड|लेबर कार्ड|लेबर कार्ड|లేబర్ కార్డు)", t, re.I):
+        out["husband_bocw"] = True
+    m = re.search(r"(\bPF\b|पीएफ|provident)", t, re.I)
+    if m:
+        out["husband_pf"] = not bool(_MISSING.search(t[m.end():m.end() + 25]))
+    if re.search(r"(zameen|zamin|ज़मीन|जमीन|khet apna|अपना खेत|భూమి|పొలం)", t, re.I):
+        out["husband_land"] = True
+    m = re.search(r"(?:pati|husband|पति|భర్త)\D{0,25}?(\d{2})\s*" + _AGE_UNIT, t, re.I)
+    if m and 18 <= int(m.group(1)) <= 100:
+        out["husband_age"] = int(m.group(1))
+    if re.search(rf"{_SON}|{_GIRL}", t, re.I) and re.search(rf"({_SON}|{_GIRL})\D{{0,14}}\d{{1,2}}", t, re.I):
+        kids = parse_children(t)
+        if kids:
+            out["children"] = kids
+    m = re.search(r"(school|skool|स्कूल|पढ़ते|पढ़ती|పాఠశాల|స్కూల్|చదువు)", t, re.I)
+    if m:
+        out["children_in_school"] = not bool(_MISSING.search(t[m.end():m.end() + 25]))
+    return out
+
+
 # ───────────────────────────────────────────────────────────── persistence
 def _load(db, widow_id: str) -> tuple[Widow, VoiceProfile]:
     widow = db.get(Widow, widow_id)
@@ -545,6 +709,16 @@ def _merge(widow: Widow, vp: VoiceProfile, facts: dict) -> list[str]:
     for k in ("in_laws_holding_docs", "name_mismatch_mentioned"):
         if facts.get(k):
             extra[k] = True
+    ef = extra.get("facts", {})
+    for k in ENGINE_FACT_KEYS:
+        if facts.get(k) is not None and ef.get(k) != facts[k]:
+            ef[k] = facts[k]
+            changed.append(k)
+    if facts.get("children"):
+        widow.children_count = max(widow.children_count or 0, len(facts["children"]))
+    if facts.get("monthly_income") is not None and ef.get("annual_income") is None:
+        ef["annual_income"] = int(facts["monthly_income"]) * 12
+    extra["facts"] = ef
     vp.data = json.dumps(extra, ensure_ascii=False)
     vp.updated_at = utcnow()
     return changed
@@ -552,10 +726,6 @@ def _merge(widow: Widow, vp: VoiceProfile, facts: dict) -> list[str]:
 
 def _missing_field(widow: Widow) -> str | None:
     for f in REQUIRED:
-        if f == "daughter":
-            if (widow.children_count or 0) > 0 and widow.has_daughter_under_10 is None:
-                return "daughter"
-            continue
         if getattr(widow, f) in (None, ""):
             return f
     return None
@@ -594,15 +764,20 @@ def start(lang: str) -> dict:
     with SessionLocal() as db:
         import uuid
 
-        widow = Widow(id=str(uuid.uuid4())[:8], language=f"{lang}-IN", onboarding_step=0)
+        from agents import case_agent
+
+        widow = Widow(id=str(uuid.uuid4())[:12], language=f"{lang}-IN", onboarding_step=0)
+        case_agent.new_credentials(widow)
+        widow.pending_question = "consent"
         db.add(widow)
         db.add(VoiceProfile(widow_id=widow.id, data=json.dumps({"lang": lang})))
         db.commit()
-        widow_id = widow.id
-    reply = say("greeting", lang)
-    log_action(widow_id, "voice", "🎙️ Voice session started — listening for her story", {"lang": lang})
+        widow_id, secret, code = widow.id, widow.secret, widow.case_code
+    reply = say("consent", lang)
+    log_action(widow_id, "voice", "🎙️ Voice session started — asking for her consent first", {"lang": lang})
     _save_turn(widow_id, "agent", reply)
-    return {"widow_id": widow_id, "reply": reply, "stage": "story", "profile": None, "action": None}
+    return {"widow_id": widow_id, "key": secret, "case_code": code, "reply": reply, "stage": "consent",
+            "profile": None, "action": None, "expect": "yes_no"}
 
 
 def _save_turn(widow_id: str, role: str, text: str) -> None:
@@ -617,8 +792,12 @@ def _profile_view(widow: Widow, vp: VoiceProfile) -> dict:
     return p
 
 
-def handle(widow_id: str, text: str, lang: str) -> dict:
+def handle(widow_id: str, text: str, lang: str | None) -> dict:
     """One spoken turn. Returns {reply, stage, profile, claims?, action?}."""
+    if not lang:
+        with SessionLocal() as db:
+            w = db.get(Widow, widow_id)
+            lang = (w.language if w else None) or "hi"
     lang = _short_lang(lang)
     text = (text or "").strip()
     if not text:
@@ -629,7 +808,23 @@ def handle(widow_id: str, text: str, lang: str) -> dict:
         widow, vp = _load(db, widow_id)
         widow.language = f"{lang}-IN"
         results_ready = bool(vp.facts().get("results_ready"))
+        awaiting_consent = widow.pending_question == "consent"
         db.commit()
+
+    if awaiting_consent:
+        from agents import case_agent
+
+        yn = parse_yes_no(text)
+        if yn is True:
+            case_agent.record_consent(widow_id, lang, text)
+            with SessionLocal() as db:
+                widow, _ = _load(db, widow_id)
+                widow.pending_question = None
+                db.commit()
+            return _reply(widow_id, say("greeting", lang), "story", None)
+        if yn is False:
+            return _reply(widow_id, say("no_consent", lang), "consent", None)
+        return _reply(widow_id, say("again", lang) + " " + say("consent", lang), "consent", None)
 
     # Commands once she has her results.
     if results_ready:
@@ -650,13 +845,26 @@ def handle(widow_id: str, text: str, lang: str) -> dict:
             for k, v in parse_focused(pending.split(":", 1)[1], text).items():
                 if facts.get(k) in (None, ""):
                     facts[k] = v
+        understood = True
+        if pending.startswith("fact:"):
+            fact = pending.split(":", 1)[1]
+            # A short answer ("40", "हाँ") answers only the question asked —
+            # it must not be read as her own age or number of children.
+            if len(text.split()) <= 4:
+                facts = {}
+            elif fact in ("husband_age", "annual_income"):
+                facts.pop("age", None)
+            understood, value = parse_fact(fact, text)
+            if understood and value is not None:
+                facts[fact] = value
         changed = _merge(widow, vp, facts)
         missing = _missing_field(widow)
         widow.pending_question = f"story:{missing}" if missing else None
         profile = _profile_view(widow, vp)
         db.commit()
 
-    got = [k for k in ("state", "husband_occupation", "age", "children_count", "name") if facts.get(k)]
+    got = [k for k in ("state", "husband_occupation", "age", "children_count", "name") + ENGINE_FACT_KEYS
+           if facts.get(k) is not None]
     if got:
         log_action(widow_id, "voice", f"🎙️ Understood from her words: {', '.join(got)}",
                    {k: facts.get(k) for k in got})
@@ -665,9 +873,19 @@ def handle(widow_id: str, text: str, lang: str) -> dict:
         lead = say("ack", lang) + " " if changed else ""
         return _reply(widow_id, lead + say(f"ask_{missing}", lang), "story", None, profile)
 
+    if pending.startswith("fact:") and not understood and not _retried(widow_id, pending):
+        # Didn't catch it: ask the same question once more, simply.
+        fact = pending.split(":", 1)[1]
+        _mark_retry(widow_id, pending)
+        with SessionLocal() as db:
+            widow, _ = _load(db, widow_id)
+            widow.pending_question = pending
+            db.commit()
+        return _reply(widow_id, say("again", lang) + " " + _question(fact, lang), "story", None, profile)
+
     if results_ready and not changed:
         return _reply(widow_id, say("next", lang), "results", None, profile)
-    return _run_discovery(widow_id, lang, rerun=results_ready)
+    return _engine_step(widow_id, lang)
 
 
 def _reply(widow_id: str, reply: str, stage: str, action: str | None, profile: dict | None = None,
@@ -678,53 +896,196 @@ def _reply(widow_id: str, reply: str, stage: str, action: str | None, profile: d
             widow, vp = _load(db, widow_id)
             profile = _profile_view(widow, vp)
             db.commit()
-    out = {"widow_id": widow_id, "reply": reply, "stage": stage, "profile": profile, "action": action}
+    out = {"widow_id": widow_id, "reply": reply, "stage": stage, "profile": profile, "action": action,
+           "expect": _expect(widow_id)}
     if extra:
         out.update(extra)
     return out
 
 
-def _run_discovery(widow_id: str, lang: str, rerun: bool = False) -> dict:
+def _expect(widow_id: str) -> str:
+    """What kind of answer Saathi is waiting for, so the screen can offer
+    big yes / no buttons instead of making her speak every time."""
     with SessionLocal() as db:
-        widow = db.get(Widow, widow_id)
-        widow.onboarding_step = 5  # intake complete — the classic /chat agrees
-        if rerun:  # her facts changed: recompute from scratch
-            db.query(Claim).filter_by(widow_id=widow_id, status="discovered").delete()
-        db.commit()
-    log_action(widow_id, "voice", "🎙️ Story complete — handing over to the discovery agent")
-    result = discovery_agent.run_discovery(widow_id)
+        w = db.get(Widow, widow_id)
+        pq = (w.pending_question if w else None) or ""
+    if pq == "consent":
+        return "yes_no"
+    if pq.startswith("fact:"):
+        return ENGINE_FACTS.get(pq[5:], {}).get("type", "free")
+    if pq.startswith("story:"):
+        return "number" if pq[6:] in ("age", "children_count") else "free"
+    return "free"
 
+
+def _retried(widow_id: str, pending: str) -> bool:
+    with SessionLocal() as db:
+        _, vp = _load(db, widow_id)
+        return pending in (vp.facts().get("retried") or [])
+
+
+def _mark_retry(widow_id: str, pending: str) -> None:
+    with SessionLocal() as db:
+        _, vp = _load(db, widow_id)
+        d = vp.facts()
+        d["retried"] = sorted(set(d.get("retried") or []) | {pending})
+        vp.data = json.dumps(d, ensure_ascii=False)
+        db.commit()
+
+
+def _question(fact: str, lang: str) -> str:
+    q = ENGINE_FACTS[fact]["q"]
+    if lang in q:
+        return q[lang]
+    return say_text(q["en"], lang)
+
+
+def say_text(text: str, lang: str) -> str:
+    """Translate an English line for Tamil / Kannada / Marathi when AI is on."""
+    if lang in LLM_LANGS and not gemini_service.mock:
+        out, ok = translate_many([text], lang)
+        return out[0]
+    return text
+
+
+def engine_facts(widow: Widow, vp: VoiceProfile) -> dict:
+    ef = dict(vp.facts().get("facts", {}))
+    ef.update({
+        "state": widow.state, "age": widow.age, "children_count": widow.children_count,
+        "husband_occupation": widow.husband_occupation,
+    })
+    if ef.get("annual_income") is None and widow.monthly_income is not None:
+        ef["annual_income"] = widow.monthly_income * 12
+    if widow.children_count == 0:
+        ef["children"] = []
+    return ef
+
+
+def _engine_step(widow_id: str, lang: str) -> dict:
+    """Evaluate the catalogue; ask the most valuable unknown fact, or publish."""
     with SessionLocal() as db:
         widow, vp = _load(db, widow_id)
+        widow.onboarding_step = 5
+        extra = vp.facts()
+        asked = extra.get("asked", [])
+        facts = engine_facts(widow, vp)
+        results = eligibility.evaluate(eligibility.catalog(), facts)
+        q = eligibility.next_question(results, asked) if len(asked) < MAX_QUESTIONS else None
+        if q:
+            asked.append(q)
+            extra["asked"] = asked
+            vp.data = json.dumps(extra, ensure_ascii=False)
+            widow.pending_question = f"fact:{q}"
+            profile = _profile_view(widow, vp)
+            db.commit()
+            n_possible = sum(1 for r in results if r.status != "excluded")
+            log_action(widow_id, "discovery",
+                       f"🔎 {n_possible} schemes may fit from {len(eligibility.catalog())} in the catalogue — "
+                       f"asking about '{q}' because it decides the most money")
+            lead = (say("ack", lang) + " ") if len(asked) == 1 else ""
+            return _reply(widow_id, lead + _question(q, lang), "story", None, profile)
+        db.commit()
+    return _publish(widow_id, lang, results)
+
+
+def _publish(widow_id: str, lang: str, results: list) -> dict:
+    summ = eligibility.summary(results)
+    conf, poss = summ["confirmed"], summ["possible"]
+    names = _scheme_names([r.scheme for r in conf + poss], lang)
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        db.query(Claim).filter(Claim.widow_id == widow_id, Claim.status.in_(["discovered", "possible"])).delete(
+            synchronize_session=False)
+        for r in conf + poss:
+            d = r.to_dict(lang)
+            db.add(Claim(
+                widow_id=widow_id, scheme_id=r.scheme["id"], scheme_name=r.scheme["name"],
+                status="discovered" if r.status == "confirmed" else "possible",
+                estimated_annual_value=r.value,
+                reasoning="; ".join(d["to_check"]) if d["to_check"] else None,
+                notes=json.dumps({"tier": r.status, "children": r.children, "period": r.scheme.get("period"),
+                                  "source_url": r.scheme.get("source_url")}, ensure_ascii=False),
+            ))
         extra = vp.facts()
         extra["results_ready"] = True
         vp.data = json.dumps(extra, ensure_ascii=False)
+        widow.pending_question = None
         profile = _profile_view(widow, vp)
         name = widow.name or FALLBACK_NAME.get(lang, FALLBACK_NAME["en"])
         db.commit()
+    log_action(widow_id, "discovery",
+               f"✅ {len(conf)} confirmed (₹{_inr(summ['confirmed_yearly'])}/year + ₹{_inr(summ['confirmed_one_time'])} one-time), "
+               f"{len(poss)} possible after checks — from {len(eligibility.catalog())} schemes")
 
-    claims = result["claims"]
-    if not claims:
-        return _reply(widow_id, say("no_result", lang), "results", None, profile,
-                      {"claims": [], "total": 0})
-    top = ", ".join(
-        f"{_spoken_scheme_name(c['scheme_name'], lang)} ₹{_inr(c['estimated_annual_value'])}" for c in claims[:3]
-    )
-    parts = [say("result", lang, name=name, n=len(claims), total=_inr(result["total_annual_value"]), top=top)]
-    if extra.get("docs_missing") or extra.get("in_laws_holding_docs"):
+    parts = []
+    if conf:
+        top = ", ".join(names.get(r.scheme["id"], r.scheme["name"]) for r in conf[:3])
+        money = []
+        if summ["confirmed_yearly"]:
+            money.append(say("per_year", lang, amount=_inr(summ["confirmed_yearly"])))
+        if summ["confirmed_one_time"]:
+            money.append(say("one_time", lang, amount=_inr(summ["confirmed_one_time"])))
+        parts.append(say("result2", lang, name=name, n=len(conf), money=say("and", lang).join(money) or "", top=top))
+    else:
+        parts.append(say("no_confirmed", lang, name=name))
+    if poss:
+        parts.append(say("possible", lang, m=len(poss)))
+    if any(r.scheme.get("beneficiary") == "child" for r in conf + poss):
+        parts.append(say("kids", lang))
+    with SessionLocal() as db:
+        _, vp = _load(db, widow_id)
+        ex = vp.facts()
+        db.commit()
+    if ex.get("docs_missing") or ex.get("in_laws_holding_docs"):
         parts.append(say("papers_plan", lang))
     parts.append(say("next", lang))
-    return _reply(widow_id, " ".join(parts), "results", None, profile,
-                  {"claims": claims, "total": result["total_annual_value"]})
+    claims = [dict(r.to_dict(lang), display_name=names.get(r.scheme["id"], r.scheme["name"])) for r in conf + poss]
+    return _reply(widow_id, " ".join(parts), "results", None, profile, {
+        "claims": claims, "total": summ["confirmed_yearly"] + summ["confirmed_one_time"],
+        "confirmed_yearly": summ["confirmed_yearly"], "confirmed_one_time": summ["confirmed_one_time"],
+        "possible_value": summ["possible_value"],
+    })
+
+
+def _scheme_names(schemes: list[dict], lang: str) -> dict[str, str]:
+    """Scheme names in her language: hand-written where we have them, else AI."""
+    out = {}
+    todo = []
+    for s in schemes:
+        local = (s.get("names") or {}).get(lang)
+        if local:
+            out[s["id"]] = local
+        elif lang != "en":
+            todo.append(s)
+        else:
+            out[s["id"]] = s["name"]
+    if todo:
+        translated, _ = translate_many([s["name"] for s in todo], lang)
+        for s, t in zip(todo, translated):
+            out[s["id"]] = t
+    return out
 
 
 def status_reply(widow_id: str, lang: str) -> str:
     with SessionLocal() as db:
         claims = db.query(Claim).filter_by(widow_id=widow_id).all()
     received = sum(1 for c in claims if c.status == "received")
-    filed = sum(1 for c in claims if c.status in ("filed", "tracking"))
+    filed = sum(1 for c in claims if c.status in ("filed", "tracking", "pending_office", "approved"))
     waiting = len(claims) - received - filed
-    return say("status", lang, n=len(claims), received=received, filed=filed, waiting=waiting)
+    out = say("status", lang, n=len(claims), received=received, filed=filed, waiting=waiting)
+    # Then each filed application: its status in her words and when to expect it.
+    from agents import case_agent
+    cat = eligibility.by_id()
+    names = _scheme_names([cat.get(c.scheme_id) or {"id": c.scheme_id, "name": c.scheme_name} for c in claims], lang)
+    for row in case_agent.track(widow_id, lang)["claims"]:
+        if row["ack_number"] and row["status"] != "received":
+            line = f"{names.get(row['scheme_id'], row['name'])}: {row['status_label']}"
+            if row["overdue"]:
+                line += " — " + say("overdue", lang)
+            elif row["expected_by"]:
+                line += " — " + say("expected", lang, date=row["expected_by"])
+            out += " " + line + "."
+    return out
 
 
 # ───────────────────────────────────────────────────────── papers & names
@@ -862,14 +1223,15 @@ def add_sample_documents(widow_id: str) -> list[str]:
         if db.get(Widow, widow_id) is None:
             raise ValueError("unknown widow")
         have = {d.doc_type for d in db.query(Document).filter_by(widow_id=widow_id).all()}
-        added = []
-        for dtype, data in SAMPLE_DOCS.items():
-            if dtype in have:
-                continue
-            db.add(Document(widow_id=widow_id, doc_type=dtype, storage_path=None,
-                            extracted_data=crypto.encrypt(json.dumps(data, ensure_ascii=False))))
-            added.append(dtype)
+        added = [t for t in SAMPLE_DOCS if t not in have]
         db.commit()
+    from agents import case_agent
+
+    for dtype in added:
+        data = dict(SAMPLE_DOCS[dtype])
+        if dtype == "death_certificate":  # unique per demo case, so the duplicate check stays quiet
+            data["certificate_number"] = f"{data['certificate_number']}-{widow_id[:6]}"
+        case_agent.save_document(widow_id, dtype, data, source="sample")
     if added:
         log_action(widow_id, "document", f"📄 Loaded sample papers for the demo: {', '.join(added)}")
     return added
@@ -957,6 +1319,34 @@ def translate_many(texts: list[str], lang: str) -> tuple[list[str], bool]:
     return done, any((lang, t) in _TRANSLATION_CACHE for t in texts if t)
 
 
+OFFICE_BY_WHERE = {
+    "bank": "the bank branch where your husband had his account",
+    "epfo": "the EPFO regional office (or your husband's former employer)",
+    "employer": "your husband's former department office (Head of Office)",
+    "labour": "the district labour office / construction workers' welfare board",
+    "agriculture": "the block / mandal agriculture office",
+    "school": "the child's school or the scholarship portal",
+    "child_welfare": "the District Child Protection Unit / Women & Child Development office",
+}
+
+DEFAULT_DOCS = {
+    "pension": ["Husband's death certificate", "Aadhaar", "Bank passbook", "Age proof", "Ration card / income certificate"],
+    "insurance": ["Husband's death certificate", "Claim form (from the bank)", "Nominee's Aadhaar", "Nominee's bank passbook"],
+    "family_benefit": ["Husband's death certificate", "Aadhaar", "Bank passbook", "BPL / income proof"],
+    "worker_death_benefit": ["Husband's death certificate", "Husband's labour (BOCW) card", "Aadhaar", "Bank passbook"],
+    "children": ["Child's birth certificate / Aadhaar", "School / anganwadi enrolment proof", "Husband's death certificate", "Bank passbook"],
+}
+
+
+def office_text(scheme: dict, state: str | None) -> str:
+    where = scheme.get("where") or "csc"
+    if where in OFFICE_BY_WHERE:
+        return OFFICE_BY_WHERE[where]
+    from services.documents import DEFAULT_OFFICE, STATE_OFFICE
+
+    return STATE_OFFICE.get(state or "", DEFAULT_OFFICE)
+
+
 def build_packet(widow_id: str, lang: str | None = None) -> dict:
     with SessionLocal() as db:
         widow, vp = _load(db, widow_id)
@@ -966,33 +1356,37 @@ def build_packet(widow_id: str, lang: str | None = None) -> dict:
         profile = _profile_view(widow, vp)
         db.commit()
 
-    schemes_by_id = {s["id"]: s for s in scheme_rag.schemes}
+    cat = eligibility.by_id()
     items, offices = [], {}
     for c in claims:
-        scheme = schemes_by_id.get(c.scheme_id)
+        scheme = cat.get(c.scheme_id)
         if not scheme:
             continue
-        plan = assess_claim(scheme, docs_on_file, widow.state)
-        office = office_for(scheme["id"], widow.state)
-        offices.setdefault(office, []).append(scheme["name"].split(" / ")[-1])
-        obtain = []
-        for d in scheme.get("documents_required", []):
-            hint = next((h for k, h in MUST_OBTAIN_HINTS.items() if k in d.lower()), None)
-            obtain.append({"doc": d, "hint": hint})
+        meta = json.loads(c.notes) if (c.notes or "").startswith("{") else {}
+        office = office_text(scheme, widow.state)
+        if c.status != "possible":
+            offices.setdefault(office, []).append(scheme["name"])
+        docs = scheme.get("documents") or DEFAULT_DOCS.get(scheme.get("category"), DEFAULT_DOCS["pension"])
         items.append({
             "scheme_id": scheme["id"],
             "name": scheme["name"],
-            "authority": scheme.get("authority"),
-            "benefit": scheme.get("benefit_amount"),
+            "authority": None,
+            "benefit": scheme.get("benefit"),
             "amount": c.estimated_annual_value,
+            "period": scheme.get("period"),
+            "tier": meta.get("tier", "confirmed"),
+            "children": meta.get("children", 0),
+            "to_check": c.reasoning,
             "status": c.status,
-            "tracking_id": c.tracking_id,
-            "where_to_apply": scheme.get("where_to_apply"),
+            "tracking_id": c.ack_number,
+            "where_to_apply": scheme.get("how_to_apply"),
             "office": office,
-            "documents": obtain,
-            "readiness": plan["status"],
-            "missing_uploads": plan["missing_uploads"],
-            "watch_out": scheme.get("common_rejection_reasons", [])[:2],
+            "documents": [{"doc": d, "hint": None} for d in docs],
+            "readiness": "action_needed" if c.status == "possible" else "ready",
+            "missing_uploads": [],
+            "watch_out": [],
+            "source_url": scheme.get("source_url"),
+            "checked": scheme.get("checked"),
         })
 
     issues = facts.get("name_issues") or []
@@ -1002,7 +1396,9 @@ def build_packet(widow_id: str, lang: str | None = None) -> dict:
         "lang": lang,
         "profile": profile,
         "generated_at": utcnow(),
-        "total": sum(i["amount"] for i in items),
+        "total": sum(i["amount"] for i in items if i["tier"] == "confirmed"),
+        "possible_total": sum(i["amount"] for i in items if i["tier"] != "confirmed"),
+        "case_code": widow.case_code,
         "schemes": items,
         "offices": [{"office": o, "schemes": s} for o, s in offices.items()],
         "documents_on_file": sorted(docs_on_file),
@@ -1020,9 +1416,11 @@ def build_packet(widow_id: str, lang: str | None = None) -> dict:
 def _localise_packet(packet: dict, lang: str) -> None:
     """Put the packet in her language: scheme names from the bilingual data,
     hand-written recovery steps, and everything else through one AI call."""
+    names = _scheme_names([eligibility.by_id()[it["scheme_id"]] for it in packet["schemes"]
+                           if it["scheme_id"] in eligibility.by_id()], lang)
     for it in packet["schemes"]:
         it["name_en"] = it["name"]
-        it["name"] = _spoken_scheme_name(it["name"], lang)
+        it["name"] = names.get(it["scheme_id"], it["name"])
     if packet["recovery_steps"] and lang in RECOVERY_STEPS_LOCAL:
         packet["recovery_steps"] = RECOVERY_STEPS_LOCAL[lang]
     slots: list[tuple[dict, str]] = []
@@ -1034,12 +1432,11 @@ def _localise_packet(packet: dict, lang: str) -> None:
             slots.append((d, "hint"))
         for i in range(len(it["watch_out"])):
             slots.append((it["watch_out"], i))
-        if not re.search(r"[\u0900-\u097F\u0C00-\u0C7F]", it["name"]):
-            slots.append((it, "name"))
     for o in packet["offices"]:
         slots.append((o, "office"))
-        for i in range(len(o["schemes"])):
-            slots.append((o["schemes"], i))
+        o["schemes"] = [names.get(sid, n) for sid, n in
+                        ((next((x["scheme_id"] for x in packet["schemes"] if x["name_en"] == n), None), n)
+                         for n in o["schemes"])]
     if packet["recovery_steps"] and lang not in RECOVERY_STEPS_LOCAL:
         for r in packet["recovery_steps"]:
             for k in ("doc", "where", "bring"):

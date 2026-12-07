@@ -1,0 +1,787 @@
+{
+ "_comment": "Hand corrections to records copied from myScheme. 'drop' removes a scheme that does not fit a widow or her children (orphans of both parents, ex-servicemen, organisations). Dicts replace fields. Entries with add:true are schemes added by hand with their myScheme link.",
+ "pmjjby": {
+  "period": "one_time",
+  "where": "bank",
+  "category": "insurance",
+  "beneficiary": "widow",
+  "conditions": [
+   {
+    "fact": "husband_pmjjby",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "benefit": "₹2,00,000 life cover paid to the nominee if the husband was enrolled (₹436 a year auto-debited from his bank account).",
+  "how_to_apply": "Submit the claim form with the death certificate at the bank branch where the husband held the account linked to PMJJBY.",
+  "documents": [
+   "Husband's death certificate",
+   "Claim form (from the bank)",
+   "Nominee's Aadhaar",
+   "Nominee's bank passbook",
+   "Husband's passbook showing the PMJJBY deduction"
+  ],
+  "names": {
+   "hi": "प्रधानमंत्री जीवन ज्योति बीमा",
+   "te": "ప్రధానమంత్రి జీవన్ జ్యోతి బీమా"
+  }
+ },
+ "pmsby": {
+  "add": true,
+  "name": "Pradhan Mantri Suraksha Bima Yojana",
+  "state": "Central",
+  "category": "insurance",
+  "beneficiary": "widow",
+  "amount": 200000,
+  "period": "one_time",
+  "where": "bank",
+  "benefit": "₹2,00,000 accident cover paid to the nominee if the husband was enrolled (₹20 a year auto-debited) and died in an accident.",
+  "conditions": [
+   {
+    "fact": "husband_pmsby",
+    "op": "is",
+    "value": true
+   },
+   {
+    "fact": "husband_accident",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "FIR / post-mortem report",
+   "Claim form (from the bank)",
+   "Nominee's Aadhaar",
+   "Nominee's bank passbook"
+  ],
+  "how_to_apply": "Submit the claim form with the FIR, post-mortem report and death certificate at the husband's bank branch.",
+  "source_url": "https://www.myscheme.gov.in/schemes/pmsby",
+  "names": {
+   "hi": "प्रधानमंत्री सुरक्षा बीमा",
+   "te": "ప్రధానమంత్రి సురక్ష బీమా"
+  }
+ },
+ "ignwps": {
+  "add": true,
+  "name": "Indira Gandhi National Widow Pension Scheme",
+  "state": "Central",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 300,
+  "period": "month",
+  "where": "csc",
+  "benefit": "₹300 a month for BPL widows aged 40–79 (₹500 from age 80); most states add their own top-up or pay it through the state widow pension.",
+  "conditions": [
+   {
+    "fact": "age",
+    "op": "between",
+    "value": [
+     40,
+     79
+    ]
+   },
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "documents": [
+   "Husband's death certificate (with the widow's name)",
+   "BPL card",
+   "Age proof",
+   "Aadhaar",
+   "Bank passbook"
+  ],
+  "how_to_apply": "Apply on the UMANG app (NSAP) or through the Gram Panchayat / block office / CSC.",
+  "source_url": "https://www.myscheme.gov.in/schemes/ignwps",
+  "names": {
+   "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन",
+   "te": "ఇందిరా గాంధీ జాతీయ వితంతు పింఛను"
+  }
+ },
+ "nfbs": {
+  "add": true,
+  "name": "National Family Benefit Scheme",
+  "state": "Central",
+  "category": "family_benefit",
+  "beneficiary": "widow",
+  "amount": 20000,
+  "period": "one_time",
+  "where": "csc",
+  "benefit": "₹20,000 once to a BPL family when its main earner dies aged 18–59.",
+  "conditions": [
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   },
+   {
+    "fact": "husband_age",
+    "op": "between",
+    "value": [
+     18,
+     59
+    ]
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "BPL card",
+   "Proof the husband was the main earner",
+   "Aadhaar",
+   "Bank passbook"
+  ],
+  "how_to_apply": "Apply through the Gram Panchayat / block office / CSC under the National Social Assistance Programme.",
+  "source_url": "https://nsap.nic.in",
+  "names": {
+   "hi": "राष्ट्रीय परिवार लाभ योजना",
+   "te": "జాతీయ కుటుంబ ప్రయోజన పథకం"
+  }
+ },
+ "nfbs-bf": "drop",
+ "eps": {
+  "name": "EPFO Widow Pension (Employees' Pension Scheme)",
+  "beneficiary": "widow",
+  "category": "pension",
+  "amount": 1000,
+  "period": "month",
+  "where": "epfo",
+  "child": null,
+  "benefit": "Widow pension of 50% of the member's pension or at least ₹1,000 a month, plus 25% for each of up to two children under 25.",
+  "conditions": [
+   {
+    "fact": "husband_pf",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Form 10D",
+   "Husband's UAN / PF number",
+   "Aadhaar",
+   "Bank passbook",
+   "Relationship proof"
+  ],
+  "how_to_apply": "Submit Form 10D on the EPFO member portal or at the EPFO regional office (or through the husband's employer).",
+  "names": {
+   "hi": "EPFO विधवा पेंशन (EPS)",
+   "te": "EPFO వితంతు పింఛను (EPS)"
+  },
+  "group": null
+ },
+ "rythu-bima": {
+  "add": true,
+  "name": "Rythu Bima (Farmers' Group Life Insurance)",
+  "state": "Telangana",
+  "category": "insurance",
+  "beneficiary": "widow",
+  "amount": 500000,
+  "period": "one_time",
+  "where": "agriculture",
+  "benefit": "₹5,00,000 to the nominee when a farmer with land (pattadar) aged 18–59 dies of any cause.",
+  "conditions": [
+   {
+    "fact": "husband_land",
+    "op": "is",
+    "value": true
+   },
+   {
+    "fact": "husband_age",
+    "op": "between",
+    "value": [
+     18,
+     59
+    ]
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Pattadar passbook",
+   "Nominee's Aadhaar",
+   "Nominee's bank passbook"
+  ],
+  "how_to_apply": "Inform the Agriculture Extension Officer / Mandal Agriculture Officer, who files the claim.",
+  "source_url": "https://www.myscheme.gov.in/schemes/rythu-bima",
+  "names": {
+   "te": "రైతు బీమా",
+   "hi": "रायथु बीमा (तेलंगाना)"
+  }
+ },
+ "baepsicodouldwact": {
+  "conditions": [
+   {
+    "fact": "husband_occupation",
+    "op": "in",
+    "value": [
+     "laborer"
+    ]
+   },
+   {
+    "fact": "husband_accident",
+    "op": "is",
+    "value": true
+   }
+  ]
+ },
+ "adasgbocwwb": {
+  "conditions": [
+   {
+    "fact": "husband_occupation",
+    "op": "in",
+    "value": [
+     "laborer"
+    ]
+   },
+   {
+    "fact": "husband_accident",
+    "op": "is",
+    "value": true
+   }
+  ]
+ },
+ "rgkssy": {
+  "conditions": [
+   {
+    "fact": "husband_occupation",
+    "op": "in",
+    "value": [
+     "farmer",
+     "laborer"
+    ]
+   },
+   {
+    "fact": "husband_accident",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "where": "agriculture"
+ },
+ "kdky": {
+  "conditions": [
+   {
+    "fact": "husband_occupation",
+    "op": "in",
+    "value": [
+     "farmer"
+    ]
+   },
+   {
+    "fact": "husband_accident",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "where": "agriculture"
+ },
+ "mmvenay": {
+  "category": "housing",
+  "conditions": [
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   }
+  ]
+ },
+ "cmfbs": {
+  "conditions": [
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   }
+  ]
+ },
+ "fseg": "drop",
+ "ibhrs": "drop",
+ "fpdbocwwb": "drop",
+ "fpmbocwwb": "drop",
+ "haryana-building-and-other-construction-workers-welfare-board": "drop",
+ "pbwb": "drop",
+ "wbtwssfp": "drop",
+ "adwb": "drop",
+ "disastergrantuk": "drop",
+ "mgmdwesmww": "drop",
+ "faocesm": "drop",
+ "rmewf-faocesm": "drop",
+ "dbsheo": "drop",
+ "swcncp": "drop",
+ "wsfc": "drop",
+ "srcs": "drop",
+ "sseces": "drop",
+ "pmsswwcpfp": "drop",
+ "mbay": "drop",
+ "pmpy": "drop",
+ "ps": "drop",
+ "famdpwog": "drop",
+ "mgodesm": "drop",
+ "fsdcwdw": {
+  "child": {
+   "age_min": 0,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": false,
+   "max_children": 2
+  }
+ },
+ "eacw": {
+  "amount": 125,
+  "period": "year",
+  "child": {
+   "age_min": 5,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": true
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 24000
+   }
+  ]
+ },
+ "pyr": {
+  "name": "Palanhaar Yojana (children 6–18)",
+  "amount": 1000,
+  "period": "month",
+  "child": {
+   "age_min": 6,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": true
+  },
+  "names": {
+   "hi": "पालनहार योजना (6–18 साल के बच्चे)"
+  },
+  "benefit": "₹1,000 a month per child aged 6–18 (school enrolment proof every July), plus ₹2,000 a year; family income up to ₹1,20,000."
+ },
+ "pyr-young": {
+  "add": true,
+  "name": "Palanhaar Yojana (children under 6)",
+  "state": "Rajasthan",
+  "category": "children",
+  "beneficiary": "child",
+  "amount": 500,
+  "period": "month",
+  "where": "csc",
+  "child": {
+   "age_min": 0,
+   "age_max": 5,
+   "girls_only": false,
+   "in_school": false
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 120000
+   }
+  ],
+  "benefit": "₹500 a month per child under 6 (anganwadi registration needed from age 3).",
+  "documents": [
+   "Child's Aadhaar",
+   "Husband's death certificate",
+   "Income proof",
+   "Anganwadi registration (age 3–6)"
+  ],
+  "how_to_apply": "Apply at the nearest e-Mitra centre.",
+  "source_url": "https://www.myscheme.gov.in/schemes/pyr",
+  "names": {
+   "hi": "पालनहार योजना (6 साल से छोटे बच्चे)"
+  }
+ },
+ "fadcs": {
+  "child": {
+   "age_min": 0,
+   "age_max": 21,
+   "girls_only": false,
+   "in_school": false,
+   "max_children": 2
+  }
+ },
+ "gssy": {
+  "child": {
+   "age_min": 17,
+   "age_max": 25,
+   "girls_only": false,
+   "in_school": true
+  }
+ },
+ "sfg": {
+  "amount": 400,
+  "period": "year",
+  "child": {
+   "age_min": 5,
+   "age_max": 18,
+   "girls_only": true,
+   "in_school": true
+  }
+ },
+ "fsnbcpw": {
+  "child": {
+   "age_min": 5,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": true
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 24000
+   }
+  ]
+ },
+ "mtamsy": {
+  "beneficiary": "child",
+  "category": "children",
+  "child": {
+   "age_min": 0,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": false,
+   "max_children": 2
+  }
+ },
+ "sgngs": {
+  "beneficiary": "widow",
+  "category": "pension",
+  "amount": 600,
+  "period": "month",
+  "child": null,
+  "conditions": [
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "benefit": "₹600 a month (₹900 for a family with more than one beneficiary) for destitute widows and others."
+ },
+ "tv": {
+  "child": {
+   "age_min": 5,
+   "age_max": 18,
+   "girls_only": false,
+   "in_school": true
+  }
+ },
+ "fawdsddaw": {
+  "child": {
+   "age_min": 18,
+   "age_max": null,
+   "girls_only": true,
+   "in_school": false,
+   "max_children": 2
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 100000
+   }
+  ]
+ },
+ "gmawd": {
+  "state": "Puducherry",
+  "child": {
+   "age_min": 18,
+   "age_max": null,
+   "girls_only": true,
+   "in_school": false,
+   "max_children": 1
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 75000
+   }
+  ]
+ },
+ "gsfmoddw": {
+  "child": {
+   "age_min": 18,
+   "age_max": null,
+   "girls_only": true,
+   "in_school": false,
+   "max_children": 2
+  }
+ },
+ "dcps": {
+  "child": {
+   "age_min": 0,
+   "age_max": 21,
+   "girls_only": false,
+   "in_school": false
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 60000
+   }
+  ]
+ },
+ "up-widow-pension": {
+  "add": true,
+  "name": "UP Destitute Women (Widow) Pension",
+  "state": "Uttar Pradesh",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 1000,
+  "period": "month",
+  "where": "csc",
+  "benefit": "₹1,000 a month for widows aged 18+ in Uttar Pradesh with family income up to ₹2,00,000 a year.",
+  "conditions": [
+   {
+    "fact": "age",
+    "op": "between",
+    "value": [
+     18,
+     null
+    ]
+   },
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 200000
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Aadhaar",
+   "Income certificate",
+   "Bank passbook",
+   "Age proof"
+  ],
+  "how_to_apply": "Apply online at sspy-up.gov.in or through a Jan Seva Kendra.",
+  "source_url": "https://sspy-up.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "hi": "उत्तर प्रदेश निराश्रित महिला (विधवा) पेंशन"
+  }
+ },
+ "bihar-lsspy": {
+  "add": true,
+  "name": "Laxmibai Social Security Pension (Bihar)",
+  "state": "Bihar",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 400,
+  "period": "month",
+  "where": "csc",
+  "benefit": "₹400 a month for widows aged 18–39 in Bihar with family income below ₹60,000 a year (from 40, the national widow pension with state top-up applies).",
+  "conditions": [
+   {
+    "fact": "age",
+    "op": "between",
+    "value": [
+     18,
+     39
+    ]
+   },
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 60000
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Aadhaar",
+   "Income certificate",
+   "Bank passbook",
+   "Age proof"
+  ],
+  "how_to_apply": "Apply at the block RTPS counter or on serviceonline.bihar.gov.in.",
+  "source_url": "https://serviceonline.bihar.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "hi": "लक्ष्मीबाई सामाजिक सुरक्षा पेंशन (बिहार)"
+  }
+ },
+ "ap-ntr-bharosa": {
+  "add": true,
+  "name": "NTR Bharosa Widow Pension (Andhra Pradesh)",
+  "state": "Andhra Pradesh",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 4000,
+  "period": "month",
+  "where": "csc",
+  "benefit": "₹4,000 a month for widows aged 18+ in Andhra Pradesh (family income up to ₹10,000 a month rural / ₹12,000 urban).",
+  "conditions": [
+   {
+    "fact": "age",
+    "op": "between",
+    "value": [
+     18,
+     null
+    ]
+   },
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 144000
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Aadhaar",
+   "Rice card",
+   "Bank passbook"
+  ],
+  "how_to_apply": "Apply at the Village / Ward Secretariat.",
+  "source_url": "https://sspensions.ap.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "te": "ఎన్టీఆర్ భరోసా వితంతు పింఛను",
+   "hi": "एनटीआर भरोसा विधवा पेंशन (आंध्र प्रदेश)"
+  }
+ },
+ "iwp-andhra": "drop",
+ "ka-vidhava-vetana": {
+  "add": true,
+  "name": "Vidhava Vetana (Karnataka Widow Pension)",
+  "state": "Karnataka",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 800,
+  "period": "month",
+  "where": "csc",
+  "benefit": "₹800 a month for widows aged 18+ in Karnataka with family income below ₹32,000 a year.",
+  "conditions": [
+   {
+    "fact": "age",
+    "op": "between",
+    "value": [
+     18,
+     null
+    ]
+   },
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 32000
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Aadhaar",
+   "Income certificate",
+   "Bank passbook"
+  ],
+  "how_to_apply": "Apply at a Nadakacheri / Atalji Janasnehi Kendra or on Seva Sindhu.",
+  "source_url": "https://sevasindhu.karnataka.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "hi": "विधवा वेतन (कर्नाटक)"
+  }
+ },
+ "central-family-pension": {
+  "add": true,
+  "name": "Family Pension for Government Employees",
+  "state": "Central",
+  "category": "pension",
+  "beneficiary": "widow",
+  "amount": 9000,
+  "period": "month",
+  "where": "employer",
+  "group": null,
+  "benefit": "30% of the husband's last pay (enhanced rate for the first years), at least ₹9,000 a month plus dearness relief, for widows of central/state government employees or pensioners.",
+  "conditions": [
+   {
+    "fact": "husband_govt",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Form 14",
+   "PPO / service book details",
+   "Marriage proof",
+   "Aadhaar",
+   "Bank passbook"
+  ],
+  "how_to_apply": "Apply to the husband's department (Head of Office); status for central employees on bhavishya.nic.in.",
+  "source_url": "https://pensionersportal.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "hi": "सरकारी कर्मचारी परिवार पेंशन",
+   "te": "ప్రభుత్వ ఉద్యోగుల కుటుంబ పింఛను"
+  }
+ },
+ "compassionate-appointment": {
+  "add": true,
+  "name": "Compassionate Appointment",
+  "state": "Central",
+  "category": "livelihood",
+  "beneficiary": "widow",
+  "amount": null,
+  "period": null,
+  "where": "employer",
+  "benefit": "A government job (Group C/D) for the widow or one dependent child when a government employee dies in service.",
+  "conditions": [
+   {
+    "fact": "husband_govt",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "documents": [
+   "Husband's death certificate",
+   "Service certificate",
+   "Educational certificates",
+   "Dependency certificate"
+  ],
+  "how_to_apply": "Apply to the husband's department (Head of Office) within the time limit.",
+  "source_url": "https://dopt.gov.in",
+  "checked": "earlier research, Nov 2026 (official portal)",
+  "names": {
+   "hi": "अनुकंपा नियुक्ति",
+   "te": "కారుణ్య నియామకం"
+  }
+ },
+ "cmenspy": {
+  "amount": 500,
+  "benefit": "₹500 a month (18–55), ₹750 (55–60), ₹1,000 (60–75), ₹1,500 (75+) for widows / single women with income up to ₹48,000 a year.",
+  "names": {
+   "hi": "मुख्यमंत्री एकल नारी सम्मान पेंशन (राजस्थान)"
+  }
+ },
+ "oadp": {
+  "benefit": "₹1,500 a month under 60, ₹2,000 at 60–79, ₹3,000 at 80+, for widows with income up to ₹75,000 a year."
+ },
+ "ignvpyrr": {
+  "names": {
+   "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन (राजस्थान)"
+  }
+ },
+ "mkkpy": {
+  "names": {
+   "hi": "मुख्यमंत्री कल्याणी पेंशन (मध्य प्रदेश)"
+  }
+ },
+ "dpswdwp": {
+  "names": {
+   "hi": "दिल्ली विधवा पेंशन"
+  }
+ },
+ "gspsg": {
+  "names": {
+   "hi": "गंगा स्वरूपा पेंशन (गुजरात)"
+  }
+ },
+ "mbpy": {
+  "names": {
+   "hi": "मधु बाबू पेंशन योजना (ओडिशा)"
+  }
+ }
+}

@@ -23,6 +23,32 @@ interface SpeechRecognitionEventLike {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
 
+// Audio Saathi has already fetched, by language + text, so a repeated line or
+// a pre-loaded scheme plays instantly.
+const audioCache = new Map<string, Promise<Blob | null>>();
+
+function fetchAudioBlob(text: string, shortLang: string): Promise<Blob | null> {
+  const key = `${shortLang}|${text}`;
+  const hit = audioCache.get(key);
+  if (hit) return hit;
+  const p = fetch(`${API_URL}/voice/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang: shortLang }),
+  })
+    .then((r) => {
+      if (r.status === 503) serverTtsUnavailable = true; // key not set
+      return r.ok ? r.blob() : null;
+    })
+    .catch(() => null);
+  p.then((b) => {
+    if (!b) audioCache.delete(key); // don't cache failures
+  });
+  audioCache.set(key, p);
+  return p;
+}
+let serverTtsUnavailable = false;
+
 export function useVoice(initialLang: VoiceLang = "hi-IN") {
   const [supported, setSupported] = useState(true);
   const [listening, setListening] = useState(false);
@@ -212,40 +238,38 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
    *  30-second Telugu delays. */
   const fetchServerAudio = useCallback(
     (text: string, effLang: VoiceLang): Promise<HTMLAudioElement | null> => {
-      const apiBase = API_URL;
+      if (serverTtsOffRef.current || serverTtsUnavailable) return Promise.resolve(null);
       const shortLang = effLang.split("-")[0]; // 'te-IN' → 'te'
-      if (serverTtsOffRef.current) return Promise.resolve(null);
-      const attempt = (): Promise<HTMLAudioElement | null> =>
-        fetch(`${apiBase}/voice/tts`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text, lang: shortLang }),
-        })
-          .then((r) => {
-            if (r.status === 503) serverTtsOffRef.current = true; // key not set
-            return r.ok ? r.blob() : null;
-          })
-          .then((blob) => {
-            if (!blob) return null;
-            const audio = new Audio(URL.createObjectURL(blob));
-            audio.preload = "auto";
-            return new Promise<HTMLAudioElement>((resolve) => {
-              if (audio.readyState >= 3) resolve(audio);
-              else {
-                audio.oncanplay = () => resolve(audio);
-                setTimeout(() => resolve(audio), 500); // safety net
-              }
-            });
-          })
-          .catch(() => null);
-      // One retry after a short wait: covers the free-tier backend waking up
-      // from sleep mid-conversation (fetch fails → message went silent).
-      return attempt().then((audio) =>
-        audio || serverTtsOffRef.current ? audio : new Promise((r) => setTimeout(r, 1500)).then(attempt)
-      );
+      const toAudio = (blob: Blob | null): Promise<HTMLAudioElement | null> => {
+        if (!blob) return Promise.resolve(null);
+        const audio = new Audio(URL.createObjectURL(blob));
+        audio.preload = "auto";
+        return new Promise<HTMLAudioElement>((resolve) => {
+          if (audio.readyState >= 3) resolve(audio);
+          else {
+            audio.oncanplay = () => resolve(audio);
+            setTimeout(() => resolve(audio), 500); // safety net
+          }
+        });
+      };
+      // One retry after a short wait: covers the free-tier backend waking up.
+      return fetchAudioBlob(text, shortLang)
+        .then((b) => (b || serverTtsUnavailable ? b : new Promise((r) => setTimeout(r, 1500)).then(() => fetchAudioBlob(text, shortLang))))
+        .then((b) => {
+          if (serverTtsUnavailable) serverTtsOffRef.current = true;
+          return toAudio(b as Blob | null);
+        });
     },
     []
   );
+
+  /** Start downloading Saathi's voice for lines she will probably hear next
+   *  (scheme names on the results screen), so tapping 🔊 plays at once. */
+  const prefetch = useCallback((texts: string[], effLang?: VoiceLang) => {
+    if (!preferServerRef.current || serverTtsUnavailable) return;
+    const shortLang = (effLang || lang).split("-")[0];
+    texts.slice(0, 12).forEach((t) => fetchAudioBlob(t, shortLang));
+  }, [lang]);
 
   const speak = useCallback(
     (text: string, force = false) => {
@@ -309,5 +333,6 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     onDoneSpeakingRef,
     unlockAudio,
     setPreferServer,
+    prefetch,
   };
 }

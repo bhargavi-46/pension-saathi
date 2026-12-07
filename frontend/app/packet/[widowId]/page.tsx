@@ -113,7 +113,7 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
   const load = useCallback(
     (lang?: string) => {
       setError(false);
-      fetch(`${API_URL}/widow/${widowId}/packet${lang ? `?lang=${lang}` : ""}`)
+      fetch(`${API_URL}/widow/${widowId}/packet?k=${encodeURIComponent(new URLSearchParams(window.location.search).get("k") || "")}${lang ? `&lang=${lang}` : ""}`)
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((p: Packet) => {
           setPackets((old) => ({ ...old, [p.lang]: p }));

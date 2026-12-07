@@ -93,8 +93,15 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return res.json();
 }
 
+/** The case's private key travels in her links (?k=…); case routes need it. */
+export function caseKey(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("k") || "";
+}
+
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
+  const k = caseKey();
+  const res = await fetch(`${API_URL}${path}${k ? (path.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(k) : ""}`);
   if (!res.ok) throw new Error(`${path} failed: ${res.status}`);
   return res.json();
 }
@@ -168,5 +175,6 @@ export const api = {
 
   getSchemes: () => get<{ schemes: Scheme[] }>("/schemes"),
 
-  streamUrl: (widowId: string) => `${API_URL}/agent/stream/${widowId}`,
+  streamUrl: (widowId: string) =>
+    `${API_URL}/agent/stream/${widowId}?k=${encodeURIComponent(typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("k") || "" : "")}`,
 };

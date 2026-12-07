@@ -1,0 +1,139 @@
+{
+ "schemes": [
+  {
+   "name": "Ganga Swarupa Pension Scheme",
+   "myscheme_url": "https://www.myscheme.gov.in/schemes/gspsg",
+   "state": "Gujarat",
+   "beneficiary": "widow",
+   "amount_period": "month",
+   "amount_rupees": 1250,
+   "annual_income_limit": 120000,
+   "applicant_age_min": 18,
+   "applicant_age_max": null,
+   "requires_bpl": false,
+   "benefit_summary": "Monthly financial assistance of ₹1,250 deposited into the beneficiary's Post Office account.",
+   "documents": [
+    "Photo of the applicant",
+    "Ration card",
+    "School leaving certificate",
+    "Income proof",
+    "Husband's death certificate",
+    "Election card or Aadhaar card",
+    "Electricity bill",
+    "Birth certificate",
+    "Proof of being a widow"
+   ],
+   "how_to_apply": "Get the form from the Taluka Mamlatdar's office, attach documents and submit it to the Taluka Mamlatdar.",
+   "other_conditions": [
+    "Resident of Gujarat",
+    "Annual income up to ₹1,20,000 rural / ₹1,50,000 urban"
+   ]
+  },
+  {
+   "name": "Madhu Babu Pension Yojana",
+   "myscheme_url": "https://www.myscheme.gov.in/schemes/mbpy",
+   "state": "Odisha",
+   "beneficiary": "widow",
+   "amount_period": "month",
+   "amount_rupees": null,
+   "annual_income_limit": 24000,
+   "applicant_age_min": null,
+   "applicant_age_max": null,
+   "requires_bpl": null,
+   "benefit_summary": "Monthly pension for widows in Odisha, paid on the 15th of every month (amount by age slab, set by the state).",
+   "documents": [
+    "Aadhaar",
+    "3 passport photos",
+    "Income certificate from the Tahasildar",
+    "Proof of age",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply online on the Social Security & Empowerment of Persons with Disabilities department site or at the block office.",
+   "other_conditions": [
+    "Resident of Odisha for 20 years",
+    "Family income up to ₹24,000 a year",
+    "Not receiving another government pension"
+   ]
+  },
+  {
+   "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)",
+   "myscheme_url": "https://www.myscheme.gov.in/schemes/dpswdwp",
+   "state": "Delhi",
+   "beneficiary": "widow",
+   "amount_period": "month",
+   "amount_rupees": 2500,
+   "annual_income_limit": 100000,
+   "applicant_age_min": 18,
+   "applicant_age_max": null,
+   "requires_bpl": false,
+   "benefit_summary": "₹2,500 a month for widows and women in distress aged 18+ in Delhi.",
+   "documents": [
+    "Aadhaar",
+    "Age proof",
+    "Husband's death certificate",
+    "5-year Delhi residence proof",
+    "Aadhaar-linked single bank account in Delhi",
+    "Bank passbook / statement",
+    "Photo",
+    "Income self-declaration"
+   ],
+   "how_to_apply": "Apply online on the Delhi e-District portal (Department of Women & Child Development).",
+   "other_conditions": [
+    "Lived in Delhi for 5 years",
+    "Not receiving another pension"
+   ]
+  },
+  {
+   "name": "Indira Gandhi National Widow Pension Scheme (J&K)",
+   "myscheme_url": "https://www.myscheme.gov.in/schemes/ignwpsjak",
+   "state": "Jammu and Kashmir",
+   "beneficiary": "widow",
+   "amount_period": "month",
+   "amount_rupees": 1000,
+   "annual_income_limit": null,
+   "applicant_age_min": 40,
+   "applicant_age_max": null,
+   "requires_bpl": true,
+   "benefit_summary": "₹1,000 a month widow pension (70% Centre, 30% UT).",
+   "documents": [
+    "Aadhaar",
+    "Photo",
+    "Proof of age",
+    "BPL / ration card",
+    "Husband's death certificate",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Submit the form to the Tehsil Social Welfare Officer.",
+   "other_conditions": [
+    "Resident of J&K",
+    "BPL family"
+   ]
+  },
+  {
+   "name": "IMA Nongthangleima Yaipha Tengbang Scheme",
+   "myscheme_url": "https://www.myscheme.gov.in/schemes/inyts",
+   "state": "Manipur",
+   "beneficiary": "widow",
+   "amount_period": "month",
+   "amount_rupees": 500,
+   "annual_income_limit": null,
+   "applicant_age_min": 40,
+   "applicant_age_max": null,
+   "requires_bpl": null,
+   "benefit_summary": "₹500 a month for women above 40 without income, including widows.",
+   "documents": [
+    "Photo",
+    "Aadhaar",
+    "Income certificate",
+    "Proof of age",
+    "Residence certificate",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Submit the form to the District Social Welfare Officer and keep the receipt.",
+   "other_conditions": [
+    "Resident of Manipur",
+    "No other individual government scheme"
+   ]
+  }
+ ]
+}

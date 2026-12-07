@@ -119,10 +119,21 @@ class TTSIn(BaseModel):
     lang: str = "hi"  # 'hi' | 'te' | 'en' | 'ta' | 'bn'
 
 
+# Same sentence, same voice: reuse the audio instead of calling Sarvam again.
+_TTS_CACHE: dict[tuple[str, str], bytes] = {}
+
+
 @app.post("/voice/tts")
 def voice_tts(body: TTSIn) -> Response:
     lang = (body.lang or "hi").split("-")[0].lower()
-    audio = voice_service.text_to_speech(body.text, lang=lang)
+    key = (lang, body.text)
+    audio = _TTS_CACHE.get(key)
+    if audio is None:
+        audio = voice_service.text_to_speech(body.text, lang=lang)
+        if audio:
+            _TTS_CACHE[key] = audio
+            while len(_TTS_CACHE) > 300:  # keep the most recent lines
+                _TTS_CACHE.pop(next(iter(_TTS_CACHE)))
     if not audio:
         raise HTTPException(503, "Server-side TTS not configured (set SARVAM_API_KEY).")
     # Sarvam returns WAV, ElevenLabs returns MP3. audio/mpeg is a safe superset
@@ -153,7 +164,8 @@ def create_widow(body: WidowIn) -> dict:
 
 
 @app.get("/widow/{widow_id}")
-def get_widow(widow_id: str) -> dict:
+def get_widow(widow_id: str, k: str | None = None) -> dict:
+    _case(widow_id, k)
     with SessionLocal() as db:
         widow = db.get(Widow, widow_id)
         if widow is None:
@@ -176,7 +188,8 @@ def append_message(widow_id: str, body: MessageIn) -> dict:
 
 
 @app.get("/widow/{widow_id}/messages")
-def list_messages(widow_id: str) -> dict:
+def list_messages(widow_id: str, k: str | None = None) -> dict:
+    _case(widow_id, k)
     with SessionLocal() as db:
         rows = (
             db.query(Conversation)
@@ -188,7 +201,8 @@ def list_messages(widow_id: str) -> dict:
 
 
 @app.get("/widow/{widow_id}/claims")
-def list_claims(widow_id: str) -> dict:
+def list_claims(widow_id: str, k: str | None = None) -> dict:
+    _case(widow_id, k)
     with SessionLocal() as db:
         rows = db.query(Claim).filter_by(widow_id=widow_id).order_by(Claim.id).all()
         claims = [r.to_dict() for r in rows]
@@ -215,10 +229,14 @@ async def document_upload(
     widow_id: str = Form(...),
     doc_type: str = Form(...),
     file: UploadFile = File(...),
+    k: str | None = Form(None),
 ) -> dict:
+    _case(widow_id, k)
     file_bytes = await file.read()
     try:
-        return document_agent.process_document(widow_id, doc_type, file_bytes, file.filename or "upload.jpg")
+        doc = document_agent.process_document(widow_id, doc_type, file_bytes, file.filename or "upload.jpg")
+        case_agent.tag_document(doc["id"], "photo")
+        return doc
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:
@@ -252,7 +270,16 @@ async def prepare_run(body: WidowRef, background_tasks: BackgroundTasks) -> dict
 
 # ─────────────────────────────────────────────── voice-first conversation
 # The main way in: she speaks, Saathi answers out loud. See agents/voice_agent.py.
-from agents import voice_agent
+from agents import case_agent, voice_agent
+
+
+def _case(widow_id: str, key: str | None) -> None:
+    """Every case route needs the case's private key (from her own links)."""
+    try:
+        case_agent.check_key(widow_id, key)
+    except case_agent.AccessDenied as e:
+        raise HTTPException(403, str(e))
+
 
 
 class VoiceStartIn(BaseModel):
@@ -267,11 +294,13 @@ def voice_start(body: VoiceStartIn) -> dict:
 class VoiceTurnIn(BaseModel):
     widow_id: str
     text: str
-    lang: str = "hi"
+    lang: str | None = None  # omitted → the language she started in
+    k: str | None = None
 
 
 @app.post("/voice/turn")
 def voice_turn(body: VoiceTurnIn) -> dict:
+    _case(body.widow_id, body.k)
     try:
         return voice_agent.handle(body.widow_id, body.text, body.lang)
     except ValueError as e:
@@ -311,36 +340,161 @@ async def voice_stt(lang: str = Form("hi"), file: UploadFile = File(...)) -> dic
 class PapersIn(BaseModel):
     widow_id: str
     lang: str = "hi"
+    k: str | None = None
+
+
+def _papers_reply(widow_id: str, lang: str) -> dict:
+    out = voice_agent.check_names(widow_id, lang)
+    out["documents"] = case_agent.documents_view(widow_id)
+    out["duplicates"] = case_agent.duplicates(widow_id)
+    if out["duplicates"]:
+        out["reply"] = voice_agent.say("duplicate", voice_agent._short_lang(lang)) + " " + out["reply"]
+    return out
 
 
 @app.post("/voice/papers/sample")
 def voice_sample_papers(body: PapersIn) -> dict:
+    _case(body.widow_id, body.k)
     try:
         added = voice_agent.add_sample_documents(body.widow_id)
     except ValueError as e:
         raise HTTPException(404, str(e))
-    return {"added": added, **voice_agent.check_names(body.widow_id, body.lang)}
+    return {"added": added, **_papers_reply(body.widow_id, body.lang)}
 
 
 @app.post("/voice/papers/check")
 def voice_check_papers(body: PapersIn) -> dict:
-    return voice_agent.check_names(body.widow_id, body.lang)
+    _case(body.widow_id, body.k)
+    return _papers_reply(body.widow_id, body.lang)
+
+
+@app.post("/voice/papers/digilocker")
+def voice_digilocker(body: PapersIn) -> dict:
+    """SIMULATED DigiLocker pull (consent given in the app)."""
+    _case(body.widow_id, body.k)
+    pulled = case_agent.digilocker_pull(body.widow_id)
+    return {**pulled, **_papers_reply(body.widow_id, body.lang)}
+
+
+class CertIn(BaseModel):
+    number: str
+
+
+@app.post("/trust/certificate-check")
+def certificate_check(body: CertIn) -> dict:
+    return case_agent.certificate_check(body.number)
 
 
 @app.get("/widow/{widow_id}/packet")
-def claim_packet(widow_id: str, lang: str | None = None) -> dict:
+def claim_packet(widow_id: str, lang: str | None = None, k: str | None = None) -> dict:
     """lang: 'hi', 'te', 'en'… defaults to the language she spoke in."""
+    _case(widow_id, k)
     try:
         return voice_agent.build_packet(widow_id, lang)
     except ValueError as e:
         raise HTTPException(404, str(e))
 
 
+# ─────────────────────────────────────────────── her case: tracking
+@app.get("/case/{widow_id}/track")
+def case_track(widow_id: str, k: str | None = None, lang: str = "hi") -> dict:
+    _case(widow_id, k)
+    return case_agent.track(widow_id, lang)
+
+
+class CheckinIn(BaseModel):
+    k: str | None = None
+    claim_id: int
+    received: bool
+
+
+@app.post("/case/{widow_id}/checkin")
+def case_checkin(widow_id: str, body: CheckinIn) -> dict:
+    _case(widow_id, body.k)
+    try:
+        return case_agent.checkin(widow_id, body.claim_id, body.received)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+# ─────────────────────────────────────────────── the CSC / office counter
+def _pin(request: Request) -> str:
+    pin = request.headers.get("x-counter-pin")
+    try:
+        case_agent.check_pin(pin)
+    except case_agent.AccessDenied as e:
+        raise HTTPException(401, str(e))
+    return request.headers.get("x-counter-operator") or "operator"
+
+
+def _counter(fn):
+    try:
+        return fn()
+    except case_agent.AccessDenied as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/counter/case/{code}")
+def counter_case(code: str, request: Request) -> dict:
+    _pin(request)
+    return _counter(lambda: case_agent.counter_view(code))
+
+
+class OriginalsIn(BaseModel):
+    doc_types: list[str]
+
+
+@app.post("/counter/case/{code}/originals")
+def counter_originals(code: str, body: OriginalsIn, request: Request) -> dict:
+    op = _pin(request)
+    return _counter(lambda: case_agent.originals_seen(code, body.doc_types, op))
+
+
+class FileIn(BaseModel):
+    claim_id: int
+    ack_number: str
+    office: str
+
+
+@app.post("/counter/case/{code}/file")
+def counter_file(code: str, body: FileIn, request: Request) -> dict:
+    op = _pin(request)
+    if not body.ack_number.strip():
+        raise HTTPException(400, "Enter the acknowledgement number from the portal or office receipt.")
+    return _counter(lambda: case_agent.file_claim(code, body.claim_id, body.ack_number, body.office, op))
+
+
+class StatusIn(BaseModel):
+    claim_id: int
+    status: str
+    note: str = ""
+
+
+@app.post("/counter/case/{code}/status")
+def counter_status(code: str, body: StatusIn, request: Request) -> dict:
+    op = _pin(request)
+    return _counter(lambda: case_agent.update_status(code, body.claim_id, body.status, body.note, op))
+
+
+@app.get("/catalog")
+def scheme_catalog(state: str | None = None) -> dict:
+    """The scheme catalogue (from myScheme), optionally for one state + central."""
+    from services import eligibility
+
+    items = eligibility.catalog()
+    if state:
+        items = [s for s in items if s["state"] in ("Central", state)]
+    return {"count": len(items), "schemes": items}
+
+
 # ---------------------------------------------------------------------- SSE
 @app.get("/agent/stream/{widow_id}")
-async def agent_stream(widow_id: str) -> StreamingResponse:
+async def agent_stream(widow_id: str, k: str | None = None) -> StreamingResponse:
     """Server-Sent Events: stream agent_actions rows for this widow as they
     appear (simple 1s poll on the table — plenty for a demo)."""
+    _case(widow_id, k)
 
     async def event_source():
         with SessionLocal() as db:

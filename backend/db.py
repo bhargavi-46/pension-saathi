@@ -55,6 +55,11 @@ class Widow(Base):
     # Which clarifying question the agent is currently waiting on (e.g.
     # "daughter_under_10") — the conversation is halted until she answers.
     pending_question: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Privacy: her case opens only with this secret key (in her links).
+    secret: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Short code she reads out / shows at the CSC counter.
+    case_code: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    consent_at: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[str] = mapped_column(String, default=utcnow)
 
     def to_dict(self) -> dict:
@@ -110,6 +115,10 @@ class Claim(Base):
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     estimated_annual_value: Mapped[int] = mapped_column(Integer, default=0)
     reasoning: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Real tracking: filled in at the counter when the application is lodged.
+    ack_number: Mapped[str | None] = mapped_column(String, nullable=True)
+    office: Mapped[str | None] = mapped_column(String, nullable=True)
+    expected_by: Mapped[str | None] = mapped_column(String, nullable=True)
     created_at: Mapped[str] = mapped_column(String, default=utcnow)
 
     def to_dict(self) -> dict:
@@ -117,6 +126,9 @@ class Claim(Base):
             "id": self.id,
             "widow_id": self.widow_id,
             "scheme_id": self.scheme_id,
+            "ack_number": self.ack_number,
+            "office": self.office,
+            "expected_by": self.expected_by,
             "scheme_name": self.scheme_name,
             "status": self.status,
             "tracking_id": self.tracking_id,
@@ -136,6 +148,11 @@ class Document(Base):
     doc_type: Mapped[str] = mapped_column(String)  # death_certificate | aadhaar | bank_passbook
     storage_path: Mapped[str | None] = mapped_column(String, nullable=True)
     extracted_data: Mapped[str | None] = mapped_column(Text, nullable=True)  # JSON string
+    # photo | digilocker | sample — and whether an issuing authority vouches for it
+    source: Mapped[str | None] = mapped_column(String, nullable=True)
+    verified: Mapped[int] = mapped_column(Integer, default=0)
+    # Certificate number / masked Aadhaar, hashed — used to catch the same paper in two cases.
+    doc_key: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
     uploaded_at: Mapped[str] = mapped_column(String, default=utcnow)
 
     def to_dict(self) -> dict:
@@ -184,6 +201,25 @@ class AgentAction(Base):
         }
 
 
+class ClaimEvent(Base):
+    """One step in a claim's life, with WHO reported it. Tracking shows only
+    real events — nothing moves on a timer."""
+
+    __tablename__ = "claim_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    claim_id: Mapped[int] = mapped_column(Integer, ForeignKey("claims.id"), index=True)
+    widow_id: Mapped[str] = mapped_column(String, ForeignKey("widows.id"), index=True)
+    status: Mapped[str] = mapped_column(String)  # filed | pending_office | approved | rejected | received
+    source: Mapped[str] = mapped_column(String)  # counter | widow | system
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    at: Mapped[str] = mapped_column(String, default=utcnow)
+
+    def to_dict(self) -> dict:
+        return {"id": self.id, "claim_id": self.claim_id, "status": self.status, "source": self.source,
+                "note": self.note, "at": self.at}
+
+
 class VoiceProfile(Base):
     """Facts from her spoken story that don't fit the Widow columns: which
     papers she has, which are missing or kept by her in-laws, her husband's
@@ -212,6 +248,20 @@ def init_db() -> None:
             conn.execute(text("ALTER TABLE widows ADD COLUMN has_daughter_under_10 INTEGER"))
         if "pending_question" not in cols:
             conn.execute(text("ALTER TABLE widows ADD COLUMN pending_question VARCHAR"))
+        for col in ("secret", "case_code", "consent_at"):
+            if col not in cols:
+                conn.execute(text(f"ALTER TABLE widows ADD COLUMN {col} VARCHAR"))
+        ccols = {row[1] for row in conn.execute(text("PRAGMA table_info(claims)"))}
+        for col in ("ack_number", "office", "expected_by"):
+            if col not in ccols:
+                conn.execute(text(f"ALTER TABLE claims ADD COLUMN {col} VARCHAR"))
+        dcols = {row[1] for row in conn.execute(text("PRAGMA table_info(documents)"))}
+        if "source" not in dcols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN source VARCHAR"))
+        if "verified" not in dcols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN verified INTEGER DEFAULT 0"))
+        if "doc_key" not in dcols:
+            conn.execute(text("ALTER TABLE documents ADD COLUMN doc_key VARCHAR"))
         conn.commit()
 
 

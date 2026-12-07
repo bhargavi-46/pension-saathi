@@ -1,0 +1,2232 @@
+{
+ "generated": "2026-12-07",
+ "source": "myscheme.gov.in",
+ "count": 66,
+ "schemes": [
+  {
+   "name": "National Family Benefit Scheme",
+   "state": "Central",
+   "category": "family_benefit",
+   "beneficiary": "widow",
+   "amount": 20000,
+   "period": "one_time",
+   "where": "csc",
+   "benefit": "₹20,000 once to a BPL family when its main earner dies aged 18–59.",
+   "conditions": [
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    },
+    {
+     "fact": "husband_age",
+     "op": "between",
+     "value": [
+      18,
+      59
+     ]
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "BPL card",
+    "Proof the husband was the main earner",
+    "Aadhaar",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply through the Gram Panchayat / block office / CSC under the National Social Assistance Programme.",
+   "source_url": "https://nsap.nic.in",
+   "names": {
+    "hi": "राष्ट्रीय परिवार लाभ योजना",
+    "te": "జాతీయ కుటుంబ ప్రయోజన పథకం"
+   },
+   "id": "nfbs",
+   "checked": "2026-12-07",
+   "child": null,
+   "group": null
+  },
+  {
+   "id": "pmjjby",
+   "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana",
+   "state": "Central",
+   "category": "insurance",
+   "beneficiary": "widow",
+   "amount": 200000,
+   "period": "one_time",
+   "benefit": "₹2,00,000 life cover paid to the nominee if the husband was enrolled (₹436 a year auto-debited from his bank account).",
+   "conditions": [
+    {
+     "fact": "husband_pmjjby",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Death due to any reason is covered."
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Claim form (from the bank)",
+    "Nominee's Aadhaar",
+    "Nominee's bank passbook",
+    "Husband's passbook showing the PMJJBY deduction"
+   ],
+   "how_to_apply": "Submit the claim form with the death certificate at the bank branch where the husband held the account linked to PMJJBY.",
+   "where": "bank",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/pmjjby",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "प्रधानमंत्री जीवन ज्योति बीमा",
+    "te": "ప్రధానమంత్రి జీవన్ జ్యోతి బీమా"
+   },
+   "group": null
+  },
+  {
+   "name": "Pradhan Mantri Suraksha Bima Yojana",
+   "state": "Central",
+   "category": "insurance",
+   "beneficiary": "widow",
+   "amount": 200000,
+   "period": "one_time",
+   "where": "bank",
+   "benefit": "₹2,00,000 accident cover paid to the nominee if the husband was enrolled (₹20 a year auto-debited) and died in an accident.",
+   "conditions": [
+    {
+     "fact": "husband_pmsby",
+     "op": "is",
+     "value": true
+    },
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "FIR / post-mortem report",
+    "Claim form (from the bank)",
+    "Nominee's Aadhaar",
+    "Nominee's bank passbook"
+   ],
+   "how_to_apply": "Submit the claim form with the FIR, post-mortem report and death certificate at the husband's bank branch.",
+   "source_url": "https://www.myscheme.gov.in/schemes/pmsby",
+   "names": {
+    "hi": "प्रधानमंत्री सुरक्षा बीमा",
+    "te": "ప్రధానమంత్రి సురక్ష బీమా"
+   },
+   "id": "pmsby",
+   "checked": "2026-12-07",
+   "child": null,
+   "group": null
+  },
+  {
+   "name": "Compassionate Appointment",
+   "state": "Central",
+   "category": "livelihood",
+   "beneficiary": "widow",
+   "amount": null,
+   "period": null,
+   "where": "employer",
+   "benefit": "A government job (Group C/D) for the widow or one dependent child when a government employee dies in service.",
+   "conditions": [
+    {
+     "fact": "husband_govt",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Service certificate",
+    "Educational certificates",
+    "Dependency certificate"
+   ],
+   "how_to_apply": "Apply to the husband's department (Head of Office) within the time limit.",
+   "source_url": "https://dopt.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "hi": "अनुकंपा नियुक्ति",
+    "te": "కారుణ్య నియామకం"
+   },
+   "id": "compassionate-appointment",
+   "child": null,
+   "group": null
+  },
+  {
+   "id": "eps",
+   "name": "EPFO Widow Pension (Employees' Pension Scheme)",
+   "state": "Central",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "Widow pension of 50% of the member's pension or at least ₹1,000 a month, plus 25% for each of up to two children under 25.",
+   "conditions": [
+    {
+     "fact": "husband_pf",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Family pension applies on death of the member, subject to scheme conditions."
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Form 10D",
+    "Husband's UAN / PF number",
+    "Aadhaar",
+    "Bank passbook",
+    "Relationship proof"
+   ],
+   "how_to_apply": "Submit Form 10D on the EPFO member portal or at the EPFO regional office (or through the husband's employer).",
+   "where": "epfo",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/eps",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "EPFO विधवा पेंशन (EPS)",
+    "te": "EPFO వితంతు పింఛను (EPS)"
+   },
+   "group": null
+  },
+  {
+   "name": "Family Pension for Government Employees",
+   "state": "Central",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 9000,
+   "period": "month",
+   "where": "employer",
+   "group": null,
+   "benefit": "30% of the husband's last pay (enhanced rate for the first years), at least ₹9,000 a month plus dearness relief, for widows of central/state government employees or pensioners.",
+   "conditions": [
+    {
+     "fact": "husband_govt",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Form 14",
+    "PPO / service book details",
+    "Marriage proof",
+    "Aadhaar",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply to the husband's department (Head of Office); status for central employees on bhavishya.nic.in.",
+   "source_url": "https://pensionersportal.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "hi": "सरकारी कर्मचारी परिवार पेंशन",
+    "te": "ప్రభుత్వ ఉద్యోగుల కుటుంబ పింఛను"
+   },
+   "id": "central-family-pension",
+   "child": null
+  },
+  {
+   "name": "Indira Gandhi National Widow Pension Scheme",
+   "state": "Central",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 300,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹300 a month for BPL widows aged 40–79 (₹500 from age 80); most states add their own top-up or pay it through the state widow pension.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      79
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "documents": [
+    "Husband's death certificate (with the widow's name)",
+    "BPL card",
+    "Age proof",
+    "Aadhaar",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply on the UMANG app (NSAP) or through the Gram Panchayat / block office / CSC.",
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwps",
+   "names": {
+    "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन",
+    "te": "ఇందిరా గాంధీ జాతీయ వితంతు పింఛను"
+   },
+   "id": "ignwps",
+   "checked": "2026-12-07",
+   "child": null,
+   "group": "widow_pension"
+  },
+  {
+   "id": "aniwps",
+   "name": "The Andaman & Nicobar Islands Widow Pension Scheme",
+   "state": "Andaman and Nicobar",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2500,
+   "period": "month",
+   "benefit": "Widow Allowance of ₹2500/- per month, paid through the bank account monthly.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 48000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Permanent resident or resident for over 10 years; poor widow; not availing other financial assistance"
+   ],
+   "documents": [
+    "Proof of income issued by the competent authority"
+   ],
+   "how_to_apply": "Forms are available free at the Directorate of Social Welfare, CDPO offices, or may be downloaded from the official website.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/aniwps",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "tv",
+   "name": "THALLIKI VANDANAM",
+   "state": "Andhra Pradesh",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 15000,
+   "period": "year",
+   "benefit": "Mother/guardian receives ₹15,000 per annum per child for Classes 1–12 including Intermediate.",
+   "conditions": [],
+   "child": {
+    "age_min": 5,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Mother or recognized guardian of a child studying in Classes 1–12."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/tv",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "sftfe",
+   "name": "Scheme for the Funeral Expenses",
+   "state": "Andhra Pradesh",
+   "category": "insurance",
+   "beneficiary": "family",
+   "amount": 20000,
+   "period": "one_time",
+   "benefit": "Financial assistance of ₹20,000/- for funeral expenses; the scheme supports the family of a registered building and construction worker after natural or accidental death.",
+   "conditions": [
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    },
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Death may be due to natural causes or an accident."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/sftfe",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "name": "NTR Bharosa Widow Pension (Andhra Pradesh)",
+   "state": "Andhra Pradesh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 4000,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹4,000 a month for widows aged 18+ in Andhra Pradesh (family income up to ₹10,000 a month rural / ₹12,000 urban).",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 144000
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Aadhaar",
+    "Rice card",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply at the Village / Ward Secretariat.",
+   "source_url": "https://sspensions.ap.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "te": "ఎన్టీఆర్ భరోసా వితంతు పింఛను",
+    "hi": "एनटीआर भरोसा विधवा पेंशन (आंध्र प्रदेश)"
+   },
+   "id": "ap-ntr-bharosa",
+   "child": null,
+   "group": "widow_pension"
+  },
+  {
+   "id": "dbsapbandocwwb",
+   "name": "Death Benefit Scheme (APB&OCWWB)",
+   "state": "Andhra Pradesh",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": null,
+   "period": null,
+   "benefit": "The state government has proposed and implemented this scheme to provide a death benefit to the family of a registered construction worker.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/dbsapbandocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "name": "Laxmibai Social Security Pension (Bihar)",
+   "state": "Bihar",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 400,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹400 a month for widows aged 18–39 in Bihar with family income below ₹60,000 a year (from 40, the national widow pension with state top-up applies).",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      39
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 60000
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Aadhaar",
+    "Income certificate",
+    "Bank passbook",
+    "Age proof"
+   ],
+   "how_to_apply": "Apply at the block RTPS counter or on serviceonline.bihar.gov.in.",
+   "source_url": "https://serviceonline.bihar.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "hi": "लक्ष्मीबाई सामाजिक सुरक्षा पेंशन (बिहार)"
+   },
+   "id": "bihar-lsspy",
+   "child": null,
+   "group": "widow_pension"
+  },
+  {
+   "id": "fpbbocwwb",
+   "name": "Family Pension (BBOCWWB)",
+   "state": "Bihar",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": null,
+   "period": "month",
+   "benefit": "The surviving family can claim family pension; documents include the registered worker Identity Card, proof of membership and death certificate.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [
+    "Registered worker identity card",
+    "Proof of membership",
+    "Death certificate"
+   ],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fpbbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "fsdcwdw",
+   "name": "Financial Assistance To Dependent Children Of Widows And Destitute Women",
+   "state": "Chandigarh",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "₹ 1000/- per month per child for up to two children to meet maintenance and education costs.",
+   "conditions": [],
+   "child": {
+    "age_min": 0,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": false,
+    "max_children": 2
+   },
+   "eligibility_text": [
+    "Child is fatherless or both parents have died.",
+    "Resident of UT Chandigarh for more than 3 years."
+   ],
+   "documents": [],
+   "how_to_apply": "Online: register and apply on ServicePlus.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fsdcwdw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ptwadwc",
+   "name": "Pension To Widows And Destitute Women-Chandigarh",
+   "state": "Chandigarh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "Financial assistance of ₹1,000/- per month to widows and destitute women.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      60
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 150000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "Apply through the Chandigarh e-District citizen login/registration portal.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ptwadwc",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "vdrry",
+   "name": "Vishvakarma Durghatana Mrtyu par Antyeshti Evan Anugrah Raashi Bhugataan Yojana",
+   "state": "Chhattisgarh",
+   "category": "family_benefit",
+   "beneficiary": "family",
+   "amount": 25000,
+   "period": "one_time",
+   "benefit": "In the case of normal death ₹25,000/- and funeral assistance of ₹5,000/-.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Normal death benefit and funeral assistance are stated separately."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/vdrry",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ignwpschh",
+   "name": "Indira Gandhi National Widow Pension Scheme- Chhattisgarh",
+   "state": "Chhattisgarh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 500,
+   "period": "month",
+   "benefit": "Financial assistance of ₹500/- per month (Central contribution ₹300/-, State contribution ₹200/-) to BPL widows aged 40 to 79.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      79
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [
+    "Proof of age",
+    "BPL Card/related documents"
+   ],
+   "how_to_apply": "Click Apply Online and fill in details, upload documents, and submit.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwpschh",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "nsmedsy",
+   "name": "Nirmaan Shramik Mrtyu Evan Divyaang Sahaayata Yojana",
+   "state": "Chhattisgarh",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": null,
+   "period": null,
+   "benefit": "The family can get financial benefits after the death or disability of the construction worker.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Construction worker covered by the scheme."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/nsmedsy",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "fawdsddaw",
+   "name": "Widow Daughter Marriage Scheme",
+   "state": "Delhi",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 30000,
+   "period": "one_time",
+   "benefit": "One-time grant ₹30,000 for marriage of up to two daughters of poor widows or an orphan girl.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 100000
+    }
+   ],
+   "child": {
+    "age_min": 18,
+    "age_max": null,
+    "girls_only": true,
+    "in_school": false,
+    "max_children": 2
+   },
+   "eligibility_text": [
+    "Delhi residence at least 5 years; income below Rs 1,00,000 per year."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fawdsddaw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "dpswdwp",
+   "name": "Delhi Pension Scheme To Women In Distress (Widow Pension)",
+   "state": "Delhi",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2500,
+   "period": "month",
+   "benefit": "₹2,500 a month for widows and women in distress aged 18+ in Delhi.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 100000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Lived in Delhi for 5 years",
+    "Not receiving another pension"
+   ],
+   "documents": [
+    "Aadhaar",
+    "Age proof",
+    "Husband's death certificate",
+    "5-year Delhi residence proof",
+    "Aadhaar-linked single bank account in Delhi",
+    "Bank passbook / statement",
+    "Photo",
+    "Income self-declaration"
+   ],
+   "how_to_apply": "Apply online on the Delhi e-District portal (Department of Women & Child Development).",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/dpswdwp",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "दिल्ली विधवा पेंशन"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "adasgbocwwb",
+   "name": "Accidental Death Assistance Scheme (GBOCWWB)",
+   "state": "Gujarat",
+   "category": "insurance",
+   "beneficiary": "family",
+   "amount": 300000,
+   "period": "one_time",
+   "benefit": "Financial assistance of ₹3,00,000/- shall be given to the legal heirs of deceased construction workers.",
+   "conditions": [
+    {
+     "fact": "husband_occupation",
+     "op": "in",
+     "value": [
+      "laborer"
+     ]
+    },
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Accidental death during ongoing work at the construction site."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/adasgbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "gaisguj1",
+   "name": "Group Accident Insurance Scheme under PMMSY: Accidental death or Permanent Total Disability Gujarat",
+   "state": "Gujarat",
+   "category": "insurance",
+   "beneficiary": "family",
+   "amount": 500000,
+   "period": "one_time",
+   "benefit": "Accidental death or Permanent Total Disability: ₹5,00,000/- once to the legal heir after death; premium cost is shared by Central and State Governments, with no contribution from the beneficiary.",
+   "conditions": [
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    },
+    {
+     "fact": "husband_land",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Accidental death coverage."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "bank",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/gaisguj1",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "gspsg",
+   "name": "Ganga Swarupa Pension Scheme",
+   "state": "Gujarat",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1250,
+   "period": "month",
+   "benefit": "Monthly financial assistance of ₹1,250 deposited into the beneficiary's Post Office account.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 120000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Resident of Gujarat",
+    "Annual income up to ₹1,20,000 rural / ₹1,50,000 urban"
+   ],
+   "documents": [
+    "Photo of the applicant",
+    "Ration card",
+    "School leaving certificate",
+    "Income proof",
+    "Husband's death certificate",
+    "Election card or Aadhaar card",
+    "Electricity bill",
+    "Birth certificate",
+    "Proof of being a widow"
+   ],
+   "how_to_apply": "Get the form from the Taluka Mamlatdar's office, attach documents and submit it to the Taluka Mamlatdar.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/gspsg",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "गंगा स्वरूपा पेंशन (गुजरात)"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "fasgbocwwb",
+   "name": "Funeral Assistance Scheme (GBOCWWB)",
+   "state": "Gujarat",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 10000,
+   "period": "one_time",
+   "benefit": "Financial assistance of ₹10,000/- shall be given to the legal heirs of deceased construction workers.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Death during ongoing membership."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fasgbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "fadcs",
+   "name": "Financial Assistance To Destitute Children Scheme",
+   "state": "Haryana",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 1850,
+   "period": "month",
+   "benefit": "₹1850/- per month per child, maximum two children of one family.",
+   "conditions": [],
+   "child": {
+    "age_min": 0,
+    "age_max": 21,
+    "girls_only": false,
+    "in_school": false,
+    "max_children": 2
+   },
+   "eligibility_text": [
+    "Parental support deprived due to death, father absent, imprisonment or parental incapacity."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fadcs",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "gsfmoddw",
+   "name": "Grant for the Marriage of Daughter of Destitute Widow",
+   "state": "Haryana",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 50000,
+   "period": "one_time",
+   "benefit": "Grant amount: ₹50,000/- per daughter, for the marriage of up to two daughters.",
+   "conditions": [],
+   "child": {
+    "age_min": 18,
+    "age_max": null,
+    "girls_only": true,
+    "in_school": false,
+    "max_children": 2
+   },
+   "eligibility_text": [
+    "Up to two daughters."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/gsfmoddw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "cmfbs",
+   "name": "Chief Minister Family Benefit Scheme",
+   "state": "Haryana",
+   "category": "family_benefit",
+   "beneficiary": "family",
+   "amount": 20000,
+   "period": "one_time",
+   "benefit": "Under this scheme, a one-time grant of ₹20,000/- is provided to the family or dependents on the death of a member of a poor family in the state.",
+   "conditions": [
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Death of a member of a poor family in the state."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/cmfbs",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ptwadw",
+   "name": "Pension to Widows and Destitute Women",
+   "state": "Haryana",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2500,
+   "period": "month",
+   "benefit": "Pension of ₹2,500/- per month to widows and destitute women.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 200000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Haryana domicile; resident in Haryana at least one year; remarried widows are not eligible"
+   ],
+   "documents": [
+    "Application Form in Prescribed format",
+    "Age Proof Certificate – Birth Certificate or Mark sheet",
+    "Address Proof – BPL Ration Card"
+   ],
+   "how_to_apply": "Apply through the Haryana scheme process.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ptwadw",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "mtamsy",
+   "name": "Mother Teresa Asahay Matri Sambal Yojana",
+   "state": "Himachal Pradesh",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 5000,
+   "period": "year",
+   "benefit": "₹5,000 per child per year for up to two children, supporting education, nutrition and healthcare.",
+   "conditions": [],
+   "child": {
+    "age_min": 0,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": false,
+    "max_children": 2
+   },
+   "eligibility_text": [
+    "Designed for widows and destitute women unable to raise children."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mtamsy",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "mmvenay",
+   "name": "Mukhyamantri Vidwa Evam Ekal Naari Awas Yojana",
+   "state": "Himachal Pradesh",
+   "category": "housing",
+   "beneficiary": "widow",
+   "amount": 150000,
+   "period": "one_time",
+   "benefit": "Assistance amount of ₹1,50,000/- will be given for construction of a house to eligible economically weak widows and single women.",
+   "conditions": [
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Permanent resident of Himachal Pradesh."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mmvenay",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "wdenp",
+   "name": "Widow/Abandoned/Single Woman Pension Scheme",
+   "state": "Himachal Pradesh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1150,
+   "period": "month",
+   "benefit": "Financial help of Rs.1,150/- per month to eligible widows, deserted women and unmarried women.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      45,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 35000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Applicant above 45 years; annual income less than Rs.35,000"
+   ],
+   "documents": [
+    "Income certificate",
+    "Identity proof",
+    "Age proof",
+    "Bank account details"
+   ],
+   "how_to_apply": "Fill out the application form with personal and income details and attach the required documents.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/wdenp",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "ignwpsjak",
+   "name": "Indira Gandhi National Widow Pension Scheme (J&K)",
+   "state": "Jammu and Kashmir",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "₹1,000 a month widow pension (70% Centre, 30% UT).",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      null
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Resident of J&K",
+    "BPL family"
+   ],
+   "documents": [
+    "Aadhaar",
+    "Photo",
+    "Proof of age",
+    "BPL / ration card",
+    "Husband's death certificate",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Submit the form to the Tehsil Social Welfare Officer.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwpsjak",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "fafejkbocwwb",
+   "name": "Financial Assistance for Funeral Expenses (JKBOCWWB)",
+   "state": "Jammu and Kashmir",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 5000,
+   "period": "one_time",
+   "benefit": "₹5,000/- is provided as funeral assistance to the nominee or legal heir upon the death of the registered worker.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fafejkbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "fatdicodorw",
+   "name": "Financial Assistance to dependents in Case of Death of Registered Workers(JKBOCWWB)",
+   "state": "Jammu and Kashmir",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 200000,
+   "period": "one_time",
+   "benefit": "A financial assistance of ₹2,00,000/- is provided to the dependents in case of death of the worker registered with the Board.",
+   "conditions": [],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fatdicodorw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "name": "Vidhava Vetana (Karnataka Widow Pension)",
+   "state": "Karnataka",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 800,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹800 a month for widows aged 18+ in Karnataka with family income below ₹32,000 a year.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 32000
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Aadhaar",
+    "Income certificate",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply at a Nadakacheri / Atalji Janasnehi Kendra or on Seva Sindhu.",
+   "source_url": "https://sevasindhu.karnataka.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "hi": "विधवा वेतन (कर्नाटक)"
+   },
+   "id": "ka-vidhava-vetana",
+   "child": null,
+   "group": "widow_pension"
+  },
+  {
+   "id": "faexgkbocwwb",
+   "name": "Funeral and Ex-Gratia (K.B.O.C.W.W.B)",
+   "state": "Karnataka",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 4000,
+   "period": "one_time",
+   "benefit": "Funeral assistance of ₹4,000/- to cover funeral expenses, plus an ex-gratia payment to help mitigate the financial burden caused by the sudden demise of the worker.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/faexgkbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ignwpsl",
+   "name": "Indira Gandhi National Widow Pension Scheme (Ladakh)",
+   "state": "Ladakh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": null,
+   "period": "month",
+   "benefit": "Indira Gandhi National Widow Pension Scheme (Ladakh) for eligible widows.",
+   "conditions": [],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "Apply through the application process on the page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwpsl",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "sfg",
+   "name": "Scholarship for Fatherless Girls",
+   "state": "Madhya Pradesh",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 400,
+   "period": "year",
+   "benefit": "₹350/year Classes 1–5; ₹400/year Classes 6–8; ₹450/year Classes 9–12.",
+   "conditions": [],
+   "child": {
+    "age_min": 5,
+    "age_max": 18,
+    "girls_only": true,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Girl student must have lost her father and study in a government school."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "school",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/sfg",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "mkkpy",
+   "name": "Mukhyamantri Kalyani Pension Yojana",
+   "state": "Madhya Pradesh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 600,
+   "period": "month",
+   "benefit": "Pension amount of Rs.600/- per month for widow women; applicant age should be 18 years or older.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Only widows can take the benefits"
+   ],
+   "documents": [],
+   "how_to_apply": "Apply through the scheme process on the page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mkkpy",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "मुख्यमंत्री कल्याणी पेंशन (मध्य प्रदेश)"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "baepsicodouldwact",
+   "name": "Burial and Ex-gratia Payment Scheme in Case of Death of Unregistered Laborer During Work at Construction Site",
+   "state": "Madhya Pradesh",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 3000,
+   "period": "one_time",
+   "benefit": "Funeral assistance of ₹3,000 payable in case of death of a construction laborer; the scheme also provides ex-gratia payments in the event of death or permanent disability.",
+   "conditions": [
+    {
+     "fact": "husband_occupation",
+     "op": "in",
+     "value": [
+      "laborer"
+     ]
+    },
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Worker is not registered under the Board and lacks a valid identity card."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/baepsicodouldwact",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "sgngs",
+   "name": "Sanjay Gandhi Niradhar Grant Scheme",
+   "state": "Maharashtra",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 600,
+   "period": "month",
+   "benefit": "₹600 a month (₹900 for a family with more than one beneficiary) for destitute widows and others.",
+   "conditions": [
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Eligible categories include destitute women and orphan children."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/sgngs",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "inyts",
+   "name": "IMA Nongthangleima Yaipha Tengbang Scheme",
+   "state": "Manipur",
+   "category": "other",
+   "beneficiary": "widow",
+   "amount": 500,
+   "period": "month",
+   "benefit": "₹500 a month for women above 40 without income, including widows.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      null
+     ]
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Resident of Manipur",
+    "No other individual government scheme"
+   ],
+   "documents": [
+    "Photo",
+    "Aadhaar",
+    "Income certificate",
+    "Proof of age",
+    "Residence certificate",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Submit the form to the District Social Welfare Officer and keep the receipt.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/inyts",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ignwpsn",
+   "name": "Indira Gandhi National Widow Pension Scheme (Nagaland)",
+   "state": "Nagaland",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": null,
+   "period": "month",
+   "benefit": "Indira Gandhi National Widow Pension Scheme for eligible widows in Nagaland.",
+   "conditions": [],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "Apply through the application process on the page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwpsn",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "gssy",
+   "name": "Gopabandhu Sikhya Sahayata Yojana",
+   "state": "Odisha",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 20000,
+   "period": "year",
+   "benefit": "Annual financial assistance ₹20,000 for Graduate and Post Graduate courses.",
+   "conditions": [],
+   "child": {
+    "age_min": 17,
+    "age_max": 25,
+    "girls_only": false,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Eligibility includes a Single Mother Family: widowed, divorced or unmarried mother with dependent children."
+   ],
+   "documents": [],
+   "how_to_apply": "Online: apply on Odisha State Scholarship Portal.",
+   "where": "school",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/gssy",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "affeobocwwb",
+   "name": "Assistance for Funeral Expenses (O.B.O.C.W.W.B)",
+   "state": "Odisha",
+   "category": "family_benefit",
+   "beneficiary": "family",
+   "amount": 5000,
+   "period": "one_time",
+   "benefit": "Quantum of assistance: ₹5,000/-.",
+   "conditions": [],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/affeobocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "mbpy",
+   "name": "Madhu Babu Pension Yojana",
+   "state": "Odisha",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": null,
+   "period": "month",
+   "benefit": "Monthly pension for widows in Odisha, paid on the 15th of every month (amount by age slab, set by the state).",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 24000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Resident of Odisha for 20 years",
+    "Family income up to ₹24,000 a year",
+    "Not receiving another government pension"
+   ],
+   "documents": [
+    "Aadhaar",
+    "3 passport photos",
+    "Income certificate from the Tahasildar",
+    "Proof of age",
+    "Bank passbook"
+   ],
+   "how_to_apply": "Apply online on the Social Security & Empowerment of Persons with Disabilities department site or at the block office.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mbpy",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "मधु बाबू पेंशन योजना (ओडिशा)"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "eacw",
+   "name": "Educational Allowances to the Children of Widows",
+   "state": "Puducherry",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 125,
+   "period": "year",
+   "benefit": "Financial assistance ranging from ₹25 to ₹125 for textbooks, notebooks, etc.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 24000
+    }
+   ],
+   "child": {
+    "age_min": 5,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Education up to higher secondary or equivalent.",
+    "Applicant income should not exceed ₹24,000."
+   ],
+   "documents": [],
+   "how_to_apply": "Offline/Online: visit the Office/Sub-Office of the Department of Women and Child Development.",
+   "where": "child_welfare",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/eacw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "gmawd",
+   "name": "Grant of Marriage Allowance to the Widow's Daughter",
+   "state": "Puducherry",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 25000,
+   "period": "one_time",
+   "benefit": "Financial assistance ₹25,000 for marriage expenses.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 75000
+    }
+   ],
+   "child": {
+    "age_min": 18,
+    "age_max": null,
+    "girls_only": true,
+    "in_school": false,
+    "max_children": 1
+   },
+   "eligibility_text": [
+    "Widow income not exceeding ₹75,000; one daughter’s first marriage."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/gmawd",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "oadp",
+   "name": "Old Age And Destitute Pension",
+   "state": "Puducherry",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1500,
+   "period": "month",
+   "benefit": "₹1,500 a month under 60, ₹2,000 at 60–79, ₹3,000 at 80+, for widows with income up to ₹75,000 a year.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 75000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Widows above 18 years"
+   ],
+   "documents": [
+    "Income certificate (Not Exceeding ₹75,000/-)",
+    "Birth Certificate or documentary proof of age"
+   ],
+   "how_to_apply": "Apply to the Deputy Director (Social Defence), Old Age Pension Section, Department of Women and Child Development, Puducherry.",
+   "where": "child_welfare",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/oadp",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "dcps",
+   "name": "Dependent Children Pension Scheme - Punjab",
+   "state": "Punjab",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 1500,
+   "period": "month",
+   "benefit": "₹1,500 per month paid directly to the eligible beneficiary’s bank account.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 60000
+    }
+   ],
+   "child": {
+    "age_min": 0,
+    "age_max": 21,
+    "girls_only": false,
+    "in_school": false
+   },
+   "eligibility_text": [
+    "Parent/guardian income not more than Rs.60,000/year; parent(s) died, absent or incapacitated."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/dcps",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "wdwps",
+   "name": "Widow / Destitute Women Pension Scheme - Punjab",
+   "state": "Punjab",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1500,
+   "period": "month",
+   "benefit": "Monthly pension of ₹1,500/- to women without any sustainable income source.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 60000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Eligible categories include widows and destitute women"
+   ],
+   "documents": [
+    "First page of Passbook"
+   ],
+   "how_to_apply": "Get the free offline form, complete it, and submit it with documents at the same office/centre.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/wdwps",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "pyr",
+   "name": "Palanhaar Yojana (children 6–18)",
+   "state": "Rajasthan",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "₹1,000 a month per child aged 6–18 (school enrolment proof every July), plus ₹2,000 a year; family income up to ₹1,20,000.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 120000
+    }
+   ],
+   "child": {
+    "age_min": 6,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Children of widowed/abandoned or remarried widowed mothers and orphan guardians are eligible."
+   ],
+   "documents": [],
+   "how_to_apply": "Online via CSCs: contact the nearest e-Mitra center.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/pyr",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "पालनहार योजना (6–18 साल के बच्चे)"
+   },
+   "group": null
+  },
+  {
+   "name": "Palanhaar Yojana (children under 6)",
+   "state": "Rajasthan",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 500,
+   "period": "month",
+   "where": "csc",
+   "child": {
+    "age_min": 0,
+    "age_max": 5,
+    "girls_only": false,
+    "in_school": false
+   },
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 120000
+    }
+   ],
+   "benefit": "₹500 a month per child under 6 (anganwadi registration needed from age 3).",
+   "documents": [
+    "Child's Aadhaar",
+    "Husband's death certificate",
+    "Income proof",
+    "Anganwadi registration (age 3–6)"
+   ],
+   "how_to_apply": "Apply at the nearest e-Mitra centre.",
+   "source_url": "https://www.myscheme.gov.in/schemes/pyr",
+   "names": {
+    "hi": "पालनहार योजना (6 साल से छोटे बच्चे)"
+   },
+   "id": "pyr-young",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "rgkssy",
+   "name": "Rajiv Gandhi Krishak Sathi Sahayta Yojana",
+   "state": "Rajasthan",
+   "category": "insurance",
+   "beneficiary": "family",
+   "amount": 200000,
+   "period": "one_time",
+   "benefit": "In case of death in an accident, assistance of ₹2,00,000/- is provided to farmers and agricultural workers.",
+   "conditions": [
+    {
+     "fact": "husband_occupation",
+     "op": "in",
+     "value": [
+      "farmer",
+      "laborer"
+     ]
+    },
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Accidental death while engaged in agricultural activities."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "agriculture",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/rgkssy",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "cmenspy",
+   "name": "Chief Minister Ekal Nari Samman Pension Yojana",
+   "state": "Rajasthan",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 500,
+   "period": "month",
+   "benefit": "₹500 a month (18–55), ₹750 (55–60), ₹1,000 (60–75), ₹1,500 (75+) for widows / single women with income up to ₹48,000 a year.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 48000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Widow/abandoned/divorced woman without regular income"
+   ],
+   "documents": [],
+   "how_to_apply": "Click Apply; the application form opens on the new page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/cmenspy",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "मुख्यमंत्री एकल नारी सम्मान पेंशन (राजस्थान)"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "ignvpyrr",
+   "name": "Indira Gandhi National Vidhva Pension yojana",
+   "state": "Rajasthan",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "Financial support to widows of Rajasthan: ₹1000/- monthly for women more than 40 to less than 75 years old, and ₹1500/- monthly for women more than 75 years old.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      null
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Household below the poverty line; applicant age 40 years"
+   ],
+   "documents": [
+    "Certificate to confirm age"
+   ],
+   "how_to_apply": "Register on SSO and use Apply for Scheme.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignvpyrr",
+   "checked": "2026-12-07",
+   "names": {
+    "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन (राजस्थान)"
+   },
+   "group": "widow_pension"
+  },
+  {
+   "id": "ignwps-sikkim",
+   "name": "Indira Gandhi National Widow Pension Scheme - Sikkim",
+   "state": "Sikkim",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2000,
+   "period": "month",
+   "benefit": "Monthly pension of ₹2000/- to poor widows of Sikkim; pension consists of Central and State shares.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      21,
+      null
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "No salary, pension or family pension from Central/other State Governments; remarriage ends pension"
+   ],
+   "documents": [
+    "Birth Certificate or Electoral photo Identity Card or other age proof",
+    "First page of Bank/Post Office Passbook and latest updated account",
+    "Non-marriage Certificate"
+   ],
+   "how_to_apply": "Follow the application process described on the page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwps-sikkim",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "fsnbcpw",
+   "name": "Free Supply of Note Books to the Children of Poor Widows",
+   "state": "Tamil Nadu",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": null,
+   "period": "year",
+   "benefit": "Free notebooks worth ₹50 to ₹600 per child per annum, according to standard.",
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 24000
+    }
+   ],
+   "child": {
+    "age_min": 5,
+    "age_max": 18,
+    "girls_only": false,
+    "in_school": true
+   },
+   "eligibility_text": [
+    "Child of a poor widow; family income must not exceed ₹24,000 per annum."
+   ],
+   "documents": [],
+   "how_to_apply": "See Application Process on the myScheme page.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/fsnbcpw",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "ignwpstn",
+   "name": "Indira Gandhi National Widow Pension Scheme - Tamil Nadu",
+   "state": "Tamil Nadu",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "benefit": "Pension of ₹1,000/- per month to destitute widows aged 40 years and above in BPL households; also one free saree during Pongal and Deepavali and free rice in Anganwadi Centres.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      40,
+      null
+     ]
+    },
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Destitute widow; household below poverty line"
+   ],
+   "documents": [
+    "Proof of age",
+    "BPL Card Number"
+   ],
+   "how_to_apply": "Apply through the scheme's application process.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/ignwpstn",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "name": "Rythu Bima (Farmers' Group Life Insurance)",
+   "state": "Telangana",
+   "category": "insurance",
+   "beneficiary": "widow",
+   "amount": 500000,
+   "period": "one_time",
+   "where": "agriculture",
+   "benefit": "₹5,00,000 to the nominee when a farmer with land (pattadar) aged 18–59 dies of any cause.",
+   "conditions": [
+    {
+     "fact": "husband_land",
+     "op": "is",
+     "value": true
+    },
+    {
+     "fact": "husband_age",
+     "op": "between",
+     "value": [
+      18,
+      59
+     ]
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Pattadar passbook",
+    "Nominee's Aadhaar",
+    "Nominee's bank passbook"
+   ],
+   "how_to_apply": "Inform the Agriculture Extension Officer / Mandal Agriculture Officer, who files the claim.",
+   "source_url": "https://www.myscheme.gov.in/schemes/rythu-bima",
+   "names": {
+    "te": "రైతు బీమా",
+    "hi": "रायथु बीमा (तेलंगाना)"
+   },
+   "id": "rythu-bima",
+   "checked": "2026-12-07",
+   "child": null,
+   "group": null
+  },
+  {
+   "id": "mssp-vm",
+   "name": "Mukhyamantri Samajik Sahayata Prakalpa - Vulnerable Women",
+   "state": "Tripura",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2000,
+   "period": "month",
+   "benefit": "Monthly pension of ₹2,000/- to vulnerable women including widows, deserted and unmarried women and women needing special care/support/protection.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      59
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 100000
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Remarriage of a widow is excluded; family income must not exceed ₹1,00,000/-"
+   ],
+   "documents": [
+    "Age Proof Certificate"
+   ],
+   "how_to_apply": "Apply through the Directorate of Social Welfare and Social Education process.",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mssp-vm",
+   "checked": "2026-12-07",
+   "group": "widow_pension"
+  },
+  {
+   "id": "kdky",
+   "name": "Krishak Durghatna Kalyan Yojana",
+   "state": "Uttar Pradesh",
+   "category": "insurance",
+   "beneficiary": "family",
+   "amount": 500000,
+   "period": "one_time",
+   "benefit": "In case of the death of a farmer in an accident, a compensation amount of up to Rs.5 lakh will be given.",
+   "conditions": [
+    {
+     "fact": "husband_occupation",
+     "op": "in",
+     "value": [
+      "farmer"
+     ]
+    },
+    {
+     "fact": "husband_accident",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [
+    "Accidental death."
+   ],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "agriculture",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/kdky",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "name": "UP Destitute Women (Widow) Pension",
+   "state": "Uttar Pradesh",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 1000,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹1,000 a month for widows aged 18+ in Uttar Pradesh with family income up to ₹2,00,000 a year.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 200000
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Aadhaar",
+    "Income certificate",
+    "Bank passbook",
+    "Age proof"
+   ],
+   "how_to_apply": "Apply online at sspy-up.gov.in or through a Jan Seva Kendra.",
+   "source_url": "https://sspy-up.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "hi": "उत्तर प्रदेश निराश्रित महिला (विधवा) पेंशन"
+   },
+   "id": "up-widow-pension",
+   "child": null,
+   "group": "widow_pension"
+  },
+  {
+   "id": "feftcwwb",
+   "name": "Funeral Expenses for the Construction Workers",
+   "state": "West Bengal",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 3000,
+   "period": "one_time",
+   "benefit": "Quantum of assistance: ₹3,000/- for each deceased beneficiary payable to the nominee.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "labour",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/feftcwwb",
+   "checked": "2026-12-07",
+   "group": null
+  },
+  {
+   "id": "mmssydfahbocwwb",
+   "name": "Mukhya Mantri Samajik Suraksha Yojana: Death & Funeral Assistance",
+   "state": "West Bengal",
+   "category": "worker_death_benefit",
+   "beneficiary": "family",
+   "amount": 15000,
+   "period": "one_time",
+   "benefit": "The Board provides financial assistance of ₹15,000/- to the nominee/legal heir of registered construction workers for funeral expenses.",
+   "conditions": [
+    {
+     "fact": "husband_bocw",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "child": null,
+   "eligibility_text": [],
+   "documents": [],
+   "how_to_apply": "",
+   "where": "csc",
+   "claim_deadline": null,
+   "source_url": "https://www.myscheme.gov.in/schemes/mmssydfahbocwwb",
+   "checked": "2026-12-07",
+   "group": null
+  }
+ ]
+}
