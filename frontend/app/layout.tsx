@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import { Mukta, Noto_Sans_Telugu } from "next/font/google";
 import "./globals.css";
+
+// Mukta: clean Devanagari + Latin UI font. Noto Sans Telugu for తెలుగు.
+const mukta = Mukta({ subsets: ["devanagari", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-mukta", display: "swap" });
+const telugu = Noto_Sans_Telugu({ subsets: ["telugu"], weight: ["400", "500", "600", "700"], variable: "--font-telugu", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Pension Saathi — Every rupee she is owed",
@@ -18,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${mukta.variable} ${telugu.variable}`}>
       <body className="antialiased">
         {children}
       </body>

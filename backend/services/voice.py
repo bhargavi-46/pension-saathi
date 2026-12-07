@@ -93,11 +93,15 @@ class VoiceService:
                 "target_language_code": SARVAM_LANG.get(lang, "hi-IN"),
                 "speaker": SARVAM_SPEAKER,
                 "model": SARVAM_TTS_MODEL,
+                # MP3 at 22 kHz: ~2x faster to generate and ~60% smaller than
+                # the default WAV, so Saathi starts speaking sooner on 3G/4G.
+                "speech_sample_rate": 22050,
+                "output_audio_codec": "mp3",
             },
             timeout=60,
         )
         r.raise_for_status()
-        return base64.b64decode(r.json()["audios"][0])  # wav
+        return base64.b64decode(r.json()["audios"][0])  # mp3
 
     # ---------------------------------------------------------- Speech -> Text
     def speech_to_text(self, audio_bytes: bytes, lang: str = "hi",

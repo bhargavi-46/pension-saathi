@@ -137,8 +137,8 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
   }, [load]);
 
   useEffect(() => {
-    if (!voice.speaking) setSpeakingKey(null);
-  }, [voice.speaking]);
+    if (!voice.speaking && !voice.loading) setSpeakingKey(null);
+  }, [voice.speaking, voice.loading]);
 
   const packet = view ? packets[view] : null;
   const ui = T[(view && view in T ? view : "en") as L];

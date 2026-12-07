@@ -76,6 +76,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   // Indian languages are missing on many PCs or stay silent without an error.
   const preferServerRef = useRef(false);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  // Every stop bumps the generation. Anything still downloading or finishing
+  // from an older generation is dropped, so two voices can never overlap.
+  const genRef = useRef(0);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const w = window as unknown as {
@@ -130,8 +134,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   }, []);
 
   const processSpeechQueue = useCallback(async () => {
+    const gen = genRef.current;
     const queue = speechQueueRef.current;
     if (queue.length === 0) {
+      setLoading(false);
       const wasSpeaking = isSpeakingRef.current;
       isSpeakingRef.current = false;
       currentUtteranceRef.current = null;
@@ -155,7 +161,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       }, 10000);
       const done = () => {
         clearInterval(keepAlive);
-        processSpeechQueue();
+        if (gen === genRef.current) processSpeechQueue();
       };
       task.utterance.onend = done;
       task.utterance.onerror = done;
@@ -164,7 +170,10 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       // Server TTS: audio was pre-fetched when speak() was called, so by
       // the time we get here the blob is (usually) already downloaded —
       // playback starts immediately. Guarantees no gap-then-clip.
+      setLoading(true);
       const audio = await task.audioPromise;
+      if (gen !== genRef.current) return; // stopped while it was downloading
+      setLoading(false);
       if (!audio) {
         // No server voice (e.g. SARVAM_API_KEY not set): let the browser try
         // with its default voice rather than staying silent.
@@ -178,7 +187,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
       const cleanup = () => {
         if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
         if (currentAudioRef.current === audio) currentAudioRef.current = null;
-        processSpeechQueue();
+        if (gen === genRef.current) processSpeechQueue();
       };
       audio.onended = cleanup;
       audio.onerror = cleanup;
@@ -198,6 +207,8 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   /** Stop everything currently spoken or queued (used when auto-speak is
    *  switched off, or before speaking something the user explicitly tapped). */
   const stopSpeaking = useCallback(() => {
+    genRef.current += 1;
+    setLoading(false);
     speechQueueRef.current = [];
     isSpeakingRef.current = false;
     currentUtteranceRef.current = null;
@@ -268,7 +279,7 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
   const prefetch = useCallback((texts: string[], effLang?: VoiceLang) => {
     if (!preferServerRef.current || serverTtsUnavailable) return;
     const shortLang = (effLang || lang).split("-")[0];
-    texts.slice(0, 12).forEach((t) => fetchAudioBlob(t, shortLang));
+    texts.slice(0, 24).forEach((t) => fetchAudioBlob(t, shortLang));
   }, [lang]);
 
   const speak = useCallback(
@@ -316,8 +327,19 @@ export function useVoice(initialLang: VoiceLang = "hi-IN") {
     [lang, autoSpeak, processSpeechQueue, fetchServerAudio]
   );
 
+  /** Stop whatever is playing and say this instead (for tap-to-hear buttons). */
+  const speakNow = useCallback(
+    (text: string) => {
+      stopSpeaking();
+      speak(text, true);
+    },
+    [stopSpeaking, speak]
+  );
+
   return {
     supported,
+    loading,
+    speakNow,
     listening,
     transcript,
     setTranscript,

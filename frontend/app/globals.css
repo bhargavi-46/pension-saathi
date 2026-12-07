@@ -24,14 +24,55 @@
   --color-soft-pink: var(--soft-pink);
   --color-wa-green: var(--wa-green);
   --color-wa-bubble: var(--wa-bubble);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+  --font-sans: var(--font-mukta), var(--font-telugu), ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --color-ink: #2a1320;
+  --color-muted: #7a6670;
+  --color-line: #efe3e6;
+  --color-cream: #fbf7f3;
+  --color-leaf: #1f8a5b;
+  --color-leaf-soft: #e6f4ec;
+  --color-amber-soft: #fdf3e2;
   --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
 }
+
+/* Saathi speaking: three bars */
+.eq-bar {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  animation: eq 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* Mic listening: soft rings */
+@keyframes ring {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.mic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  animation: ring 1.6s ease-out infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fade-up 0.3s ease-out both; }
 
 /* Dashboard feed entry animation */
 @keyframes slide-in {
@@ -71,13 +112,12 @@ a,
 }
 button:hover:not(:disabled),
 .btn:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 3px 10px rgba(59, 20, 41, 0.18);
+  filter: brightness(1.04);
 }
 button:active:not(:disabled),
 .btn:active,
 a:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
   filter: brightness(0.95);
 }
 button:focus-visible,
