@@ -37,7 +37,7 @@ The screen has four steps — **1 बताइए (tell) → 2 कागज़ (
 
 * `backend/data/catalog_raw/` — records copied from **myScheme.gov.in** pages (and official state portals) for widow pensions, after-death benefits and children's schemes.
 * `backend/data/catalog_overrides.json` — hand corrections, each traceable to its source.
-* `python -m scripts.build_catalog` → `backend/data/catalog.json` (**66 schemes across 26 states/UTs + central**, each with `source_url` and `checked` date).
+* `python -m scripts.build_catalog` → `backend/data/catalog.json` (**67 schemes across 26 states/UTs + central**, each with `source_url` and `checked` date).
 * `backend/services/eligibility.py` — every condition is pass / fail / unknown → **confirmed / possible / excluded**; children are checked one by one; a widow gets **one** social widow pension (the best one counts).
 * When the myScheme Search API key is granted, the raw records can be refreshed from the API instead of research.
 

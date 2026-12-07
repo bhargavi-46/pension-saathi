@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-07",
  "source": "myscheme.gov.in",
- "count": 66,
+ "count": 67,
  "schemes": [
   {
    "name": "National Family Benefit Scheme",
@@ -2061,6 +2061,47 @@
    "checked": "2026-12-07",
    "child": null,
    "group": null
+  },
+  {
+   "name": "Aasara Widow Pension (Telangana)",
+   "state": "Telangana",
+   "category": "pension",
+   "beneficiary": "widow",
+   "amount": 2016,
+   "period": "month",
+   "where": "csc",
+   "benefit": "₹2,016 a month for widows in Telangana from poor families (rural income up to ₹1.5 lakh, urban up to ₹2 lakh a year). Amount as last notified — confirm at MeeSeva.",
+   "conditions": [
+    {
+     "fact": "age",
+     "op": "between",
+     "value": [
+      18,
+      null
+     ]
+    },
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 150000
+    }
+   ],
+   "documents": [
+    "Husband's death certificate",
+    "Aadhaar",
+    "Food security (ration) card",
+    "Bank / post office passbook"
+   ],
+   "how_to_apply": "Apply at MeeSeva or the Gram Panchayat / municipal office.",
+   "source_url": "https://www.aasara.telangana.gov.in",
+   "checked": "earlier research, Nov 2026 (official portal)",
+   "names": {
+    "te": "ఆసరా వితంతు పింఛను",
+    "hi": "आसरा विधवा पेंशन (तेलंगाना)"
+   },
+   "id": "tg-aasara-widow",
+   "child": null,
+   "group": "widow_pension"
   },
   {
    "id": "mssp-vm",
