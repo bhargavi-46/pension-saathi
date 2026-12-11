@@ -1,0 +1,63 @@
+{
+  "base": "http://localhost:3000",
+  "at": "2026-12-11T17:05:38.051Z",
+  "results": [
+    {
+      "name": "1. /dashboard/demo-widow loads with no console errors and no 500s",
+      "ok": true,
+      "ms": 3225
+    },
+    {
+      "name": "2. hi: speak-or-type story → consent → plan in हिंदी",
+      "ok": true,
+      "ms": 14930
+    },
+    {
+      "name": "2. te: speak-or-type story → consent → plan in తెలుగు",
+      "ok": true,
+      "ms": 19304
+    },
+    {
+      "name": "2. en: speak-or-type story → consent → plan in English",
+      "ok": true,
+      "ms": 9397
+    },
+    {
+      "name": "3. Persona Sunita: one click → money plan with schemes",
+      "ok": true,
+      "ms": 2097
+    },
+    {
+      "name": "3. Persona Lakshmi: one click → money plan with schemes",
+      "ok": true,
+      "ms": 2114
+    },
+    {
+      "name": "4. Kavita (graduate, ex-private): EPF pension + insurance, govt age relaxation, private jobs, resume",
+      "ok": true,
+      "ms": 12473
+    },
+    {
+      "name": "5. Missing facts: Saathi pauses to ask, then resumes to the plan",
+      "ok": true,
+      "ms": 90889
+    },
+    {
+      "name": "6. Junk/blurry upload handled (no 500) and Anita vs Sunita mismatch → affidavit",
+      "ok": true,
+      "ms": 25879
+    },
+    {
+      "name": "7. Papers are encrypted in the database (no plaintext names or Aadhaar numbers)",
+      "ok": true,
+      "ms": 30
+    },
+    {
+      "name": "8. Whole run: zero browser console errors and zero server 500s",
+      "ok": true,
+      "ms": 1143
+    }
+  ],
+  "consoleErrors": [],
+  "serverErrors": []
+}

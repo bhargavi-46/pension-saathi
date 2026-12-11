@@ -43,6 +43,10 @@ app.add_middleware(
 async def startup() -> None:
     init_db()
     seed_if_needed()
+    from db import encrypt_legacy_documents
+
+    if (n := encrypt_legacy_documents()):
+        print(f"[crypto] encrypted {n} legacy plain-text document row(s)")
     asyncio.create_task(tracking_loop())
 
 

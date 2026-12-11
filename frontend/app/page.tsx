@@ -852,7 +852,7 @@ export default function SaathiApp() {
   );
 
   const DeclModal = showDecl && declaration && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowDecl(false)}>
+    <div className="decl-modal fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 print:static print:bg-white print:p-0" onClick={() => setShowDecl(false)}>
       <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 font-serif text-xl font-semibold text-plum"><Icon name="scroll" className="h-5 w-5 text-marigold" />{t.affidavit}</div>
         <pre className="mt-4 whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-ink">{declaration}</pre>
@@ -940,7 +940,7 @@ export default function SaathiApp() {
 
   // ───────────────────────────────────────────────────────── FLOW
   return (
-    <main className="min-h-dvh bg-ivory pb-24 text-ink">
+    <main className={`min-h-dvh bg-ivory pb-24 text-ink ${showDecl ? "print:[&>*:not(.decl-modal)]:hidden" : ""}`}>
       {Header}
       {BrainDrawer}
       {DeclModal}

@@ -16,7 +16,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 os.makedirs(DATA_DIR, exist_ok=True)
-DB_PATH = os.path.join(DATA_DIR, "pension_saathi.db")
+DB_PATH = os.getenv("PENSION_DB_PATH") or os.path.join(DATA_DIR, "pension_saathi.db")
 
 # check_same_thread=False + a single engine keeps SQLite happy on Render's
 # single-worker free tier (see playbook troubleshooting notes).
@@ -290,3 +290,19 @@ def log_action(widow_id: str, agent_name: str, action: str, details: dict | None
         db.add(row)
         db.commit()
         return row.to_dict()
+
+
+def encrypt_legacy_documents() -> int:
+    """Encrypt any document rows still stored as plain JSON (older demo seeds)."""
+    from services import crypto as _crypto
+
+    n = 0
+    with SessionLocal() as db:
+        for d in db.query(Document).all():
+            if d.extracted_data and not _crypto.is_encrypted(d.extracted_data):
+                enc = _crypto.encrypt(d.extracted_data)
+                if _crypto.is_encrypted(enc):
+                    d.extracted_data = enc
+                    n += 1
+        db.commit()
+    return n

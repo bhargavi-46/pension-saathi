@@ -363,6 +363,10 @@ def find_age(text: str) -> int | None:
         before = re.split(r"[,.।|;]", t[max(0, m.start() - 25):m.start()])[-1].lower()
         if 18 <= n <= 100 and not re.search(_DAUGHTER, before, re.I) and not re.search(r"(pati|husband|पति|భర్త)", before):
             return n
+    # "I am 45" / "main 45 ki hoon" / "मैं 45 की हूँ" (no unit word)
+    m = re.search(r"\b(i am|i'm|main|mai|मैं|నేను)\s+(\d{2})(?!\s*(rupe|rs|₹|रुप|రూపా|%))\b", t, re.I)
+    if m and 18 <= int(m.group(2)) <= 100:
+        return int(m.group(2))
     return None
 
 

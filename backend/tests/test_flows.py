@@ -1,0 +1,232 @@
+"""End-to-end API tests for Pension Saathi (backend)."""
+import io
+import json
+import os
+import sqlite3
+
+from PIL import Image, ImageFilter
+
+from conftest import FIXTURES
+from db import DB_PATH
+from services import career
+
+SUNITA = ("मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में "
+          "रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल। मैं आठवीं तक पढ़ी हूँ, सिलाई आती है।")
+KAVITA = ("मेरा नाम कविता है, मैं उत्तर प्रदेश के लखनऊ से हूँ, 33 साल की हूँ। मेरे पति एक प्राइवेट कंपनी में अकाउंटेंट थे, "
+          "उनका PF कटता था, सड़क दुर्घटना में उनकी मौत हो गई। मेरी 6 साल की एक बेटी है। मैंने B.Com किया है और शादी से "
+          "पहले 4 साल Tally पर अकाउंट्स का काम किया। मैं घर से काम करना चाहती हूँ।")
+PERSONAS = {
+    # folder: (lang, story, scheme ids we must find, state)
+    "bihar-rural-laborer": ("hi", "मेरा नाम रानी देवी है। मैं बिहार के गया ज़िले में रहती हूँ, उम्र 38 साल। मेरे पति मज़दूर थे, "
+                            "बिल्डिंग में काम करते थे, गुज़र गए। तीन बच्चे हैं। महीने की कमाई 3000 रुपये है।",
+                            {"nfbs"}, "Bihar"),
+    "telangana-farmer": ("te", "నా పేరు అనిత. నా భర్త రైతు, గత నెల చనిపోయారు. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. "
+                         "ఇద్దరు పిల్లలు ఉన్నారు.", {"tg-aasara-widow", "rythu-bima"}, "Telangana"),
+    "ap-govt-teacher": ("en", "My name is Padma. I live in Guntur district, Andhra Pradesh. I am 40 years old. My husband was a "
+                        "government school teacher and he died last month. I have two children.",
+                        {"central-family-pension"}, "Andhra Pradesh"),
+    "karnataka-private-driver": ("en", "My name is Lakshmi Bai. I live in Mysuru district, Karnataka, I am 45. My husband was "
+                                 "a driver in a private company, PF was deducted from his salary. He died in an accident. "
+                                 "I have two children.", {"eps"}, "Karnataka"),
+}
+
+
+# ── 1. health, catalogue and key protection ───────────────────────────────
+def test_health_and_catalogue(client):
+    assert client.get("/health").json()["status"] == "ok"
+    cat = client.get("/catalog").json()
+    assert cat["count"] >= 60
+    assert client.get("/widow/demo-widow").status_code in (200, 404)
+
+
+def test_case_routes_need_the_private_key(client, case):
+    c = case()
+    assert client.get(f"/widow/{c.id}/claims").status_code == 403
+    assert client.get(f"/career/{c.id}").status_code == 403
+    assert client.get(f"/agent/actions/{c.id}").status_code == 403
+    assert c.get(f"/widow/{c.id}/claims").status_code == 200
+
+
+# ── 2. hi / te / en voice intake, one-breath extraction ────────────────────
+def test_hindi_one_breath_story(case):
+    c = case("hi")
+    assert c.first["stage"] == "consent"
+    r = c.story(SUNITA)
+    p = r["profile"]
+    assert p["state"] == "Bihar" and p["age"] == 38 and p["husband_occupation"] == "laborer"
+    assert {x["scheme_id"] for x in r["claims"]} >= {"nfbs"}
+    assert r["career"]["profile"]["education_level"] == "below_10"
+    assert r["career"]["profile"]["past_experience"] == "tailoring_business"
+
+
+def test_telugu_and_english_intake(case):
+    for lang, folder in (("te", "telangana-farmer"), ("en", "karnataka-private-driver")):
+        _, story, _, state = PERSONAS[folder]
+        r = case(lang).story(story)
+        assert r["profile"]["state"] == state
+        assert r["reply"].strip()
+
+
+def test_empty_turn_is_safe(client, case):
+    c = case()
+    r = client.post("/voice/turn", json={"widow_id": c.id, "k": c.key, "text": "", "lang": "hi"})
+    assert r.status_code == 200
+
+
+# ── 3. the four persona fixtures ───────────────────────────────────────────
+def test_four_personas(case):
+    for folder, (lang, story, must, state) in PERSONAS.items():
+        r = case(lang).story(story)
+        found = {x["scheme_id"] for x in r["claims"]}
+        assert must <= found, f"{folder}: missing {must - found} in {found}"
+        assert all(x["value"] >= 0 for x in r["claims"])
+
+
+# ── 4. graduate, ex-private sector persona (Second Innings) ────────────────
+def test_graduate_private_sector_persona(case):
+    c = case("hi")
+    r = c.story(KAVITA)
+    ids = {x["scheme_id"] for x in r["claims"]}
+    assert "eps" in ids and "pmjjby" in ids  # EPF family pension + insurance check
+    car = c.get(f"/career/{c.id}?lang=en").json()
+    assert car["profile"] == {**car["profile"], "education_level": "graduate", "past_experience": "accounting",
+                              "work_preference": "wfh"}
+    govt = {g["id"] for g in car["govt"]}
+    assert {"ssc_cgl", "bank_clerk"} <= govt
+    assert any("widow" in n for g in car["govt"] for n in g["notes"])  # age relaxation explained
+    assert "accountant" in {p["id"] for p in car["private"]}
+    res = c.post("/career/resume", text="").json()
+    assert res["education"][0]["level"] == "B.Com"
+    assert res["experience"][0]["duration"] == "4 years"
+    assert "Tally Prime" in res["skills"]
+
+
+def test_career_cards_and_matching_rules(case):
+    c = case("en")
+    c.story("My name is Meena, I live in Jaipur district, Rajasthan, I am 36. My husband was a farmer. I have one son.")
+    opts = c.c.get("/career/options?lang=te").json()
+    assert len(opts["education_level"]) == 8 and len(opts["past_experience"]) == 7 and len(opts["work_preference"]) == 4
+    r = c.post("/career/profile", education_level="bed_nursing", past_experience="teaching", work_preference="local_govt")
+    assert r.status_code == 200 and "teacher" in {g["id"] for g in r.json()["govt"]}
+    assert c.post("/career/profile", education_level="phd").status_code == 400
+    # her husband's job is never read as her own experience
+    assert career.read_background("मेरे पति अकाउंटेंट थे। मैं दसवीं पास हूँ।") == {"education_level": "10th"}
+    # compassionate appointment only when the husband had a government job
+    assert "compassionate" not in {g["id"] for g in career.match({"age": 30, "education_level": "12th"})["govt"]}
+    assert "compassionate" in {g["id"] for g in career.match({"age": 30, "education_level": "12th", "husband_govt": True})["govt"]}
+    # over every widow age limit: no age-relaxed exams offered
+    assert "ssc_mts" not in {g["id"] for g in career.match({"age": 52, "education_level": "graduate"})["govt"]}
+
+
+# ── 5. missing fact: pause and resume ──────────────────────────────────────
+def test_missing_fact_pauses_then_resumes(case):
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say("मेरे पति किसान थे, पिछले साल गुज़र गए।")  # no state, no age
+    assert r["stage"] == "story" and r.get("claims") is None
+    asked = r["reply"]
+    r = c.say("राजस्थान")
+    assert r["reply"] != asked  # moved on to the next missing fact
+    for answer in ("35", "दो", "हाँ", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं"):
+        if r.get("claims") is not None:
+            break
+        r = c.say(answer)
+    assert r.get("claims") is not None and r["profile"]["state"] == "Rajasthan"
+
+
+def test_langgraph_discovery_asks_before_guessing(client):
+    """The older LangGraph discovery pipeline halts with a follow-up question
+    when a deciding fact (daughter under 10) is unknown."""
+    from agents import discovery_agent
+    from db import SessionLocal, Widow
+    with SessionLocal() as db:
+        w = Widow(id="lg-test-1", name="Geeta", state="Bihar", district="Gaya", age=34, children_count=2,
+                  husband_occupation="laborer", language="hi-IN", monthly_income=3000)
+        db.add(w)
+        db.commit()
+    out = discovery_agent.run_discovery("lg-test-1")
+    assert out["followup_question"] and "10" in out["followup_question"]  # paused and asked
+    assert out["claims"] == []  # nothing saved on a guess
+    with SessionLocal() as db:
+        w = db.get(Widow, "lg-test-1")
+        assert w.pending_question == "daughter_under_10"
+        w.has_daughter_under_10, w.pending_question = 1, None  # her answer: yes
+        db.commit()
+    out = discovery_agent.run_discovery("lg-test-1")  # resume
+    assert not out["followup_question"]
+    assert "ssy" in {c["scheme_id"] for c in out["claims"]}
+
+
+# ── 6. blurry / invalid uploads and name mismatch ──────────────────────────
+def _upload(c, doc_type, data, name="x.jpg"):
+    return c.c.post("/agent/document/upload", data={"widow_id": c.id, "doc_type": doc_type, "k": c.key},
+                    files={"file": (name, data, "image/jpeg")})
+
+
+def test_bad_uploads_never_500(case):
+    c = case("hi")
+    c.story(SUNITA)
+    assert _upload(c, "aadhaar", b"this is not an image").status_code == 400
+    img = Image.open(os.path.join(FIXTURES, "bihar-rural-laborer", "aadhaar_widow.jpg")).convert("RGB")
+    blur = io.BytesIO()
+    img.resize((60, 40)).filter(ImageFilter.GaussianBlur(4)).save(blur, "JPEG")
+    r = _upload(c, "aadhaar", blur.getvalue())
+    assert r.status_code == 400
+    assert "फ़ोटो" in r.json()["detail"] or "photo" in r.json()["detail"].lower()
+    blank = io.BytesIO()
+    Image.new("RGB", (800, 500), "white").save(blank, "JPEG")
+    assert _upload(c, "death_certificate", blank.getvalue()).status_code == 400
+
+
+def test_name_mismatch_gives_affidavit(case):
+    from agents import case_agent
+    c = case("hi")
+    c.story(SUNITA)
+    case_agent.save_document(c.id, "aadhaar", {"name": "Anita Devi", "aadhaar_last4": "1234"}, source="photo")
+    case_agent.save_document(c.id, "bank_passbook", {"account_holder_name": "Sunita Devi", "account_number": "XX99"},
+                             source="photo")
+    r = c.post("/voice/papers/check").json()
+    assert r["issues"] and {r["issues"][0]["name_a"], r["issues"][0]["name_b"]} == {"Anita Devi", "Sunita Devi"}
+    assert r["declaration"] and "Anita" in r["declaration"] and "Sunita" in r["declaration"]
+    packet = c.get(f"/widow/{c.id}/packet?lang=en").json()
+    assert packet["declaration"]
+
+
+# ── 7. privacy: no plaintext Aadhaar / PII in the database ─────────────────
+def test_documents_are_encrypted_at_rest(case):
+    from agents import case_agent
+    c = case("hi")
+    c.story(SUNITA)
+    case_agent.save_document(c.id, "aadhaar", {"name": "Sunita Devi", "aadhaar_number": "9876 5432 1098"}, source="photo")
+    con = sqlite3.connect(DB_PATH)
+    rows = [r[0] for r in con.execute("select extracted_data from documents where widow_id=?", (c.id,))]
+    dump = "\n".join(con.iterdump())
+    con.close()
+    assert rows and all("Sunita" not in r and "9876" not in r for r in rows)
+    assert "9876 5432 1098" not in dump and "98765432" not in dump
+    con = sqlite3.connect(DB_PATH)  # every stored paper, demo seed included
+    plain = [r[0] for r in con.execute("select extracted_data from documents") if r[0] and not r[0].startswith("enc-gcm:")]
+    con.close()
+    assert plain == []
+
+
+# ── 8. counter and tracking ────────────────────────────────────────────────
+def test_counter_flow(case, client):
+    c = case("hi")
+    c.story(SUNITA)
+    assert client.get(f"/counter/case/{c.code}").status_code in (401, 403)
+    view = client.get(f"/counter/case/{c.code}", headers={"X-Counter-Pin": "4321"})
+    if view.status_code != 200:
+        view = client.get(f"/counter/case/{c.code}?pin=4321")
+    assert view.status_code == 200
+    track = c.get(f"/case/{c.id}/track?lang=hi").json()
+    assert track["claims"]
+
+
+def test_brain_actions_log(case):
+    c = case("hi")
+    c.story(KAVITA)
+    ev = c.get(f"/agent/actions/{c.id}").json()["events"]
+    agents = {e["agent_name"] for e in ev}
+    assert {"voice", "discovery", "career"} <= agents
+    assert json.dumps(ev)  # serialisable

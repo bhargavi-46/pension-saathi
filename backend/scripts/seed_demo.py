@@ -5,6 +5,8 @@ Runs on backend startup when the demo widow doesn't exist yet.
 """
 
 import json
+
+from services import crypto
 import random
 
 from db import Claim, Conversation, Document, SessionLocal, Widow, log_action, utcnow
@@ -81,7 +83,7 @@ def seed_if_needed() -> None:
                 widow_id=DEMO_ID,
                 doc_type="death_certificate",
                 storage_path=None,
-                extracted_data=json.dumps(cert_data, ensure_ascii=False),
+                extracted_data=crypto.encrypt(json.dumps(cert_data, ensure_ascii=False)),
             )
         )
 
