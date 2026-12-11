@@ -1,0 +1,168 @@
+<title>Pension Saathi test report</title>
+<meta name="claude:search" content="A plain-language end-to-end test report for the Pension Saathi voice app for widows in India. It lists every automated check with pass or fail, the bugs the tests found and fixed, how the system works explained without jargon, and the commands to run it. Looks like a printed project report in plum, marigold and ivory.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a project report the team and judges read
+   IDEA the app's own claim slip: ivory paper, plum ink, marigold stamps
+   PICTURE the journey strip: her path through Saathi, each stop stamped with the checks that prove it
+   COLOUR ivory ground, plum ink, marigold accent, emerald for pass, red only for fixed bugs
+   TYPE Fraunces display + Mukta text
+   LAYOUT title and tally across the top, journey strip full width under it; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#faf6f0,#1c0c15);--ink:light-dark(#2a1020,#f3e9ec);--mut:light-dark(#6f5d66,#bba9b2);--plum:light-dark(#3d142b,#f0c6d9);--card:light-dark(#ffffff,#2a1420);--line:light-dark(#ebe0d6,#3d2433);--mari:#d98a18;--em:light-dark(#157a5c,#5fd0a8);--emt:light-dark(#e3f2ec,#173a2e);--red:light-dark(#b8334a,#ff8fa1);--redt:light-dark(#fbe9ec,#3b1720)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;color:var(--plum);letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:19px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:19px;color:var(--mut);margin:14px 0 0;max-width:62ch}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.t b{display:block;font:600 clamp(34px,5vw,48px)/1 Fraunces,serif;color:var(--em)}
+.t span{color:var(--mut);font-size:15px}
+.journey{margin-top:28px;background:#3d142b;border-radius:28px;padding:26px 22px;color:#fff}
+.stops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;position:relative}
+.stops::before{content:"";position:absolute;left:6%;right:6%;top:27px;height:3px;background:repeating-linear-gradient(90deg,#d98a18 0 10px,transparent 10px 18px)}
+.stop{position:relative;text-align:center}
+.dot{width:56px;height:56px;margin:0 auto;border-radius:50%;background:#d98a18;display:grid;place-items:center;border:4px solid #3d142b;box-shadow:0 0 0 2px #d98a18}
+.dot svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stop h3{color:#fff;font-size:16px;margin-top:10px}
+.stop p{margin:4px 0 0;font-size:14px;line-height:1.4;color:rgba(255,255,255,.72)}
+.stamp{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#7fd6b5;border:1.5px solid #7fd6b5;border-radius:6px;padding:1px 7px;transform:rotate(-3deg)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:16px}
+th{font-size:14px;color:var(--mut);font-weight:600}
+tr:last-child td{border-bottom:0}
+.pass{display:inline-block;background:var(--emt);color:var(--em);font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card p{margin:6px 0 0;color:var(--ink)}
+.bug{border-left:4px solid var(--red)}
+.bug .was{color:var(--red);font-weight:600;font-size:14px}
+.note{background:light-dark(#fcf1de,#33240f);border-radius:18px;padding:16px 20px;margin-top:14px}
+pre{background:#1f0b17;color:#f3e9ec;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5;margin:8px 0 0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.small{font-size:15px;color:var(--mut)}
+@media(max-width:900px){.top{grid-template-columns:1fr}.stops{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.stops::before{display:none}}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.stops{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:9px 10px;font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 10px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Every check passes: 26 of 26</h1>
+      <p class="lede">We tested Pension Saathi the way a widow, a family helper and a CSC operator would use it, plus the hidden parts behind the screen. Testing found 7 real problems. All 7 are fixed, and each one now has a test so it can't quietly come back.</p>
+    </div>
+    <div class="tally">
+      <div class="t"><b>15/15</b><span>backend checks (the "brain")</span></div>
+      <div class="t"><b>11/11</b><span>browser checks (a robot clicking the real app)</span></div>
+      <div class="t"><b>7</b><span>bugs found and fixed</span></div>
+      <div class="t"><b>0</b><span>crashes or server errors in the run</span></div>
+    </div>
+  </div>
+
+  <div class="journey" aria-label="Her journey through Saathi">
+    <div class="stops">
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/></svg></div><h3>She speaks</h3><p>Hindi, Telugu or English, in one breath</p><span class="stamp">tests 2, 3</span></div>
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>Saathi listens</h3><p>picks out state, age, children, husband's work, her studies</p><span class="stamp">tests 2, 5</span></div>
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><path d="M3 21h18M3 10h18m-9-7 9 7H3zM5 10v11M19 10v11"/></svg></div><h3>Checks 67 schemes</h3><p>asks only the questions that change the money</p><span class="stamp">tests 3, 5</span></div>
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><h3>Money + jobs plan</h3><p>pensions, insurance, and a Second Innings for her</p><span class="stamp">test 4</span></div>
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Papers checked</h3><p>bad photos refused kindly, name mismatches caught</p><span class="stamp">tests 6, 7</span></div>
+      <div class="stop"><div class="dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><h3>Counter and tracking</h3><p>case code at the CSC, receipt numbers, overdue alerts</p><span class="stamp">tests 1, 8</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The 8 things we promised to test</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>#</th><th>What we checked</th><th>What happened</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>The agent dashboard (<code>/dashboard/demo-widow</code>) opens cleanly</td><td>Page loads with no errors in the browser and no failed server calls.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>2</td><td>Hindi, Telugu and English: tell the story in one go</td><td>In all three languages Saathi asked for consent, understood the story and reached a money plan.</td><td><span class="pass">PASS ×3</span></td></tr>
+      <tr><td>3</td><td>The 4 test families: Bihar labourer, Telangana farmer, AP govt teacher, Karnataka driver</td><td>Each got the right key schemes: family benefit (Bihar), Aasara pension + Rythu Bima (Telangana), family pension (AP teacher), EPF widow pension (Karnataka). The one-click Sunita and Lakshmi demos also work in the browser.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>4</td><td>Kavita: a graduate who worked in a private office</td><td>Money tab: EPF widow pension ₹12,000/yr confirmed, ₹2 lakh insurance to check. Second Innings tab: SSC, bank and railway jobs with the widow age limit (35 / 38 / 40) explained, accountant and data-entry jobs, free training and loans. Her resume shows B.Com, 4 years of Tally, her skills.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>5</td><td>She leaves something out (no state, no age)</td><td>Saathi stops and asks for the missing piece instead of guessing, moves on once she answers, then finishes. The older LangGraph pipeline also pauses to ask about a daughter under 10 and resumes correctly after the answer.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>6</td><td>Junk or blurry photos, and a name mismatch</td><td>A non-photo, a blurred photo and a blank page are all refused with “please take the photo again”, never a crash. Aadhaar saying “Rani Devi” and a passbook saying “Anitha” were caught, and a one-and-the-same-person affidavit was drafted in Hindi, ready to print.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>7</td><td>Private details are locked in the database</td><td>Every stored paper is encrypted. No names or 12-digit Aadhaar numbers appear in plain text anywhere in the database file.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>8</td><td>Nothing broke during the whole run</td><td>Zero browser errors and zero server crashes across every page, including the counter and about pages.</td><td><span class="pass">PASS</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">The backend suite also checks that private case links can't be opened without their key, that empty messages are safe, that the counter needs its PIN, and that the AI Agent Brain log records each step.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>What testing caught (all fixed)</h2>
+  <div class="grid2">
+    <div class="card bug"><div class="was">Most serious</div><h3>Blurry photos made up an Aadhaar</h3><p>A junk upload used to come back with a made-up “Sunita Devi” Aadhaar. Now Saathi says the photo isn't clear and asks for another one.</p></div>
+    <div class="card bug"><div class="was">Privacy</div><h3>One demo paper wasn't locked</h3><p>The built-in demo case stored its death certificate unencrypted. Fixed, and any old unlocked rows are now locked automatically at startup.</p></div>
+    <div class="card bug"><div class="was">Wrong data</div><h3>Impossible dates from bad scans</h3><p>A misread photo produced a birth year of 4987. Dates outside 1900 to today are now thrown away instead of being saved.</p></div>
+    <div class="card bug"><div class="was">False alarm</div><h3>Re-uploading caused a fake mismatch</h3><p>Taking a second Aadhaar photo kept both, and Saathi compared her Aadhaar with itself. Now the new photo replaces the old one.</p></div>
+    <div class="card bug"><div class="was">Understanding</div><h3>“I am 45” wasn't read as her age</h3><p>Without the AI switched on, Saathi needed the word “years”. It now understands “I am 45” and “मैं 45 की हूँ”.</p></div>
+    <div class="card bug"><div class="was">Display</div><h3>The AI Brain drawer stayed empty</h3><p>The live feed got held up by the website's relay. The drawer now asks for updates every 2 seconds and fills reliably.</p></div>
+    <div class="card bug"><div class="was">Language</div><h3>Job details were in English on a Hindi screen</h3><p>Job descriptions, pay and tips are now translated into her language.</p></div>
+    <div class="card"><div class="was" style="color:var(--em);font-weight:600;font-size:14px">Not a bug</div><h3>“Paper used in another case” warning</h3><p>This appears in testing because we reuse the same sample photos across many test cases. It's the duplicate-claim guard doing its job.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>How it works, without the jargon</h2>
+  <div class="grid2">
+    <div class="card"><h3>The ear</h3><p>She taps the big button and speaks. Her phone's browser, or Sarvam's Indian-language speech service, turns her voice into text. Saathi answers out loud in a warm Indian voice, one voice at a time.</p></div>
+    <div class="card"><h3>The listener</h3><p>Saathi reads her story and pulls out the facts that matter: where she lives, her age, her children, her husband's work, and now her own studies and past jobs. Simple rules catch the common phrases instantly. An AI model (Gemini or Groq) handles the messy ones. Her husband's job is never mistaken for hers.</p></div>
+    <div class="card"><h3>The rule book</h3><p>67 government schemes from myScheme.gov.in, each written as plain yes/no conditions. Saathi sorts them into “confirmed”, “possible after a check” and “not for you”, then asks only the 2 to 4 questions that decide the most money.</p></div>
+    <div class="card"><h3>The career counsellor</h3><p>New: from her education, past work and what kind of work she wants, Saathi suggests government exams with the widow age relaxation, private and work-from-home jobs with honest pay ranges, and free training or loans (PMKVY, Mudra, PMEGP). It writes a one-page resume from what she said, leaving blanks for anything she didn't say.</p></div>
+    <div class="card"><h3>The papers clerk</h3><p>She photographs her papers or fetches them from DigiLocker. The text is read on our own server, so the photo isn't sent to an outside AI when the server can read it. Names are compared across papers. If they differ, Saathi drafts the self-declaration offices ask for.</p></div>
+    <div class="card"><h3>The lock</h3><p>Everything read from her papers is encrypted before it is saved. Every case has a private key in its link. Without it, nobody can open her case, not even with her case ID.</p></div>
+    <div class="card"><h3>The counter</h3><p>At the CSC or office she shows a 6-letter case code. The operator, after entering a PIN, sees her filled forms, checks her original papers, files them and types in the receipt number. Saathi then tracks each claim and writes a complaint letter if one runs late.</p></div>
+    <div class="card"><h3>The AI Agent Brain</h3><p>A slide-out panel for judges and helpers that shows every step the agents took and why. It stays out of the widow's way.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Honest limits</h2>
+  <div class="grid2">
+    <div class="card"><p><b>DigiLocker is simulated.</b> The button shows the real consent step, but no live government connection exists yet. The app labels this.</p></div>
+    <div class="card"><p><b>The microphone was tested by hand, not by the robot.</b> Automated browsers can't speak, so the robot typed the same sentences into the same box the voice fills.</p></div>
+    <div class="card"><p><b>The free server sleeps.</b> The first visit after a quiet spell takes about a minute. The app now shows “Waking Saathi's AI brain…” instead of looking broken. Open the site 2 minutes before a demo.</p></div>
+    <div class="card"><p><b>Set the encryption key on Render.</b> Add <code>OCR_ENCRYPTION_KEY</code> in Render's settings. Without it, a fresh key is made at every restart, and papers saved before the restart can't be read back. Render's free disk is also wiped on each redeploy.</p></div>
+    <div class="card"><p><b>Job rules change.</b> Age limits and fees come from recent recruitment notices. Saathi tells her to confirm each one in the official notice.</p></div>
+    <div class="card"><p><b>Live AI wording varies.</b> The backend tests run with the AI switched off, so they give the same result every time. With the AI on, replies may be worded slightly differently. The browser run used the live AI and passed.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Run it yourself</h2>
+  <div class="grid2">
+    <div><h3>1 · Start the backend</h3>
+<pre>cd backend
+pip install -r requirements.txt
+uvicorn main:app --port 8000</pre>
+      <p class="small">Keys go in <code>backend/.env</code>: <code>GROQ_API_KEY</code>, <code>SARVAM_API_KEY</code>, <code>OCR_ENCRYPTION_KEY</code>. Never in the code. For photo reading, install Tesseract: <code>apt-get install tesseract-ocr tesseract-ocr-hin tesseract-ocr-tel</code>.</p></div>
+    <div><h3>2 · Start the app</h3>
+<pre>cd frontend
+npm install
+npm run build
+BACKEND_URL=http://localhost:8000 npm run start</pre>
+      <p class="small">Then open http://localhost:3000.</p></div>
+    <div><h3>3 · Backend tests (offline, about 3 seconds)</h3>
+<pre>cd backend
+pip install pytest httpx
+python -m pytest tests -v</pre></div>
+    <div><h3>4 · Browser tests (about 6 minutes)</h3>
+<pre>cd frontend
+npm install playwright
+npx playwright install chromium
+node e2e/run-e2e.js</pre>
+      <p class="small">Prints PASS or FAIL for each check and saves screenshots to <code>frontend/e2e/shots/</code>.</p></div>
+  </div>
+  <div class="note"><b>Checking the live site.</b> Open https://pension-saathi-voice-api.onrender.com/health and wait until it says <code>"status":"ok"</code>. Then open https://pension-saathi-voice.vercel.app, tap “Kavita”, and you should see the money plan, then the Second Innings tab with job matches.</div>
+</div></section>
