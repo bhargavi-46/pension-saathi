@@ -162,12 +162,60 @@ def _parse_json(raw: str) -> dict:
         raise ValueError(f"Could not parse extraction result: {raw[:200]}")
 
 
+UNREADABLE_MSG = {
+    "en": "I could not read this photo clearly. Please take it again in good light, flat, with the whole paper in the frame.",
+    "hi": "यह फ़ोटो साफ़ नहीं पढ़ी जा सकी। कृपया अच्छी रोशनी में, कागज़ को सीधा रखकर, पूरा कागज़ फ़्रेम में लेकर फिर से फ़ोटो लें।",
+    "te": "ఈ ఫోటో స్పష్టంగా చదవలేకపోయాను. దయచేసి మంచి వెలుతురులో, కాగితం మొత్తం కనిపించేలా మళ్ళీ ఫోటో తీయండి.",
+}
+
+
+class UnreadableDocument(ValueError):
+    """The photo could not be read (blurry, dark, not a document). Never guess."""
+
+
+def _clean_dates(extracted: dict) -> dict:
+    """OCR sometimes merges digits ('4987-05-20'). A date that cannot be real is
+    dropped rather than shown as a fact."""
+    import datetime as _dt
+    for k in ("dob", "date_of_death"):
+        v = extracted.get(k)
+        if not v:
+            continue
+        m = re.search(r"(\d{4})", str(v))
+        if not m or not (1900 <= int(m.group(1)) <= _dt.date.today().year):
+            extracted[k] = None
+    return extracted
+
+
+def _lang_of(widow_id: str) -> str:
+    with SessionLocal() as db:
+        widow = db.get(Widow, widow_id)
+        return ((widow.language if widow else None) or "en-IN").split("-")[0]
+
+
 def process_document(widow_id: str, doc_type: str, file_bytes: bytes, filename: str) -> dict:
     if doc_type not in VISION_PROMPTS:
         raise ValueError(f"Unsupported doc_type: {doc_type}")
 
+    lang = _lang_of(widow_id)
+
+    def unreadable(why: str) -> UnreadableDocument:
+        log_action(widow_id, "document",
+                   f"⚠ Could not read the {doc_type.replace('_', ' ')} photo ({why}) — asked her to retake it. Nothing was guessed.")
+        return UnreadableDocument(UNREADABLE_MSG.get(lang, UNREADABLE_MSG["en"]))
+
+    # ── 0. Is it an image at all? ───────────────────────────────────────────
+    try:
+        from PIL import Image
+        import io as _io
+        Image.open(_io.BytesIO(file_bytes)).verify()
+    except Exception:
+        raise unreadable("not an image")
+
     # ── 1. Local OCR ────────────────────────────────────────────────────────
     ocr_text = ocr_service.extract(file_bytes) if ocr_service.enabled else ""
+    if ocr_text and len(re.findall(r"[A-Za-z\u0900-\u097F\u0C00-\u0C7F0-9]", ocr_text)) < 25:
+        ocr_text = ""  # a few stray characters from a blurry photo is not text
 
     if ocr_text:
         log_action(
@@ -185,17 +233,21 @@ def process_document(widow_id: str, doc_type: str, file_bytes: bytes, filename: 
             f"Server-side OCR unavailable/empty for {doc_type.replace('_', ' ')} — "
             "falling back to LLM vision."
         )
-        raw = gemini_service.vision(file_bytes, VISION_PROMPTS[doc_type])
+        try:
+            # Never let a canned demo answer stand in for her real paper.
+            raw = gemini_service.vision(file_bytes, VISION_PROMPTS[doc_type], allow_mock=False)
+        except Exception:
+            raise unreadable("no readable text and no vision model available")
 
-    extracted = _parse_json(raw)
+    try:
+        extracted = _clean_dates(_parse_json(raw))
+    except ValueError:
+        raise unreadable("the reader returned nothing usable")
 
     # ── 2.5 Wrong-document gate ────────────────────────────────────────────
     # Reject before anything is saved or discovery runs: an Aadhaar sent as a
     # death certificate must produce a "please send the right document" reply,
     # not a fabricated "your husband passed away on —".
-    with SessionLocal() as db:
-        widow = db.get(Widow, widow_id)
-        lang = ((widow.language if widow else None) or "en-IN").split("-")[0]
     try:
         _validate_extraction(doc_type, extracted, ocr_text, lang)
     except ValueError:
@@ -221,6 +273,9 @@ def process_document(widow_id: str, doc_type: str, file_bytes: bytes, filename: 
     encrypted = crypto.encrypt(json.dumps(extracted, ensure_ascii=False))
 
     with SessionLocal() as db:
+        # A new photo of the same paper replaces the old one.
+        for old in db.query(Document).filter_by(widow_id=widow_id, doc_type=doc_type).all():
+            db.delete(old)
         doc = Document(
             widow_id=widow_id,
             doc_type=doc_type,

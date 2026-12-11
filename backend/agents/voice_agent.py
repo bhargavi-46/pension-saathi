@@ -37,7 +37,7 @@ from services import crypto
 from services.documents import MUST_OBTAIN_HINTS, assess_claim, office_for
 from services.gemini import gemini_service
 from services.rag import scheme_rag
-from services import eligibility
+from services import career, eligibility
 from services.eligibility import FACTS as ENGINE_FACTS
 
 FULL_LANGS = ("hi", "te", "en")  # spoken templates written by hand
@@ -137,6 +137,11 @@ SAY: dict[str, dict[str, str]] = {
         "hi": "कागज़ न हों तो भी चिंता मत कीजिए। मृत्यु प्रमाण पत्र की नई कॉपी पंचायत या नगर पालिका के रजिस्ट्रार से मिल जाती है, और आधार दिखाने पर बैंक नई पासबुक देता है। ज़रूरत हो तो 181 महिला हेल्पलाइन पर फ़ोन कीजिए।",
         "te": "కాగితాలు లేకపోయినా బాధపడకండి. మరణ ధృవీకరణ పత్రం కాపీ పంచాయతీ లేదా మునిసిపాలిటీ రిజిస్ట్రార్ దగ్గర దొరుకుతుంది, ఆధార్ చూపిస్తే బ్యాంక్ కొత్త పాస్‌బుక్ ఇస్తుంది. అవసరమైతే 181 మహిళా హెల్ప్‌లైన్‌కు ఫోన్ చేయండి.",
         "en": "Don't worry if you don't have the papers. A copy of the death certificate can be had from the panchayat or municipal registrar, and the bank gives a new passbook when you show your Aadhaar. If you need help, call the 181 women's helpline.",
+    },
+    "career": {
+        "hi": "आपकी पढ़ाई और काम के हिसाब से {n} नौकरी या कमाई के रास्ते भी मिले हैं — 'मेरी दूसरी पारी' में देखिए।",
+        "te": "మీ చదువు, పని అనుభవం ప్రకారం {n} ఉద్యోగ లేదా సంపాదన మార్గాలు కూడా దొరికాయి — 'నా రెండో ఇన్నింగ్స్'లో చూడండి.",
+        "en": "Based on your education and work, I also found {n} job or earning paths — see 'My Second Innings'.",
     },
     "next": {
         "hi": "अब अपने कागज़ दिखाइए, या 'पैकेट बनाओ' बोलिए।",
@@ -481,7 +486,10 @@ docs_missing (list from the same), in_laws_holding_docs (true/false),
 name_mismatch_mentioned (true/false), bpl (has a BPL/Antyodaya ration card: true/false/null),
 husband_accident (died in an accident: true/false/null), husband_age (number or null),
 husband_pf (PF was deducted from his salary: true/false/null), husband_land (farm land in his name: true/false/null),
-children (list of {"age": number, "girl": true/false} or null). JSON only, no prose.
+children (list of {"age": number, "girl": true/false} or null),
+education_level (HER OWN schooling, one of: none, below_10, 10th, 12th, diploma_iti, graduate, post_graduate, bed_nursing, or null),
+past_experience (HER OWN past work, not her husband's; one of: none, teaching, accounting, healthcare, office_admin, it_bpo, tailoring_business, or null),
+work_preference (one of: wfh, local_govt, part_time, self_employed, or null). JSON only, no prose.
 
 She said: """
 
@@ -509,6 +517,8 @@ def extract_llm(text: str) -> dict:
                 continue
         if k == "husband_occupation" and v not in scheme_rag.KNOWN_OCCUPATIONS:
             continue
+        if k in CAREER_CHOICES and v not in CAREER_CHOICES[k]:
+            continue
         if k == "children":
             if not isinstance(v, list):
                 continue
@@ -523,6 +533,7 @@ def extract_llm(text: str) -> dict:
 def extract_facts(text: str) -> dict:
     facts = extract_rules(text)
     facts.update(story_facts(text))
+    facts.update(career.read_background(text))
     for k, v in extract_llm(text).items():
         if k in ("docs_have", "docs_missing"):
             facts[k] = sorted(set(facts.get(k) or []) | {d for d in v if d in DOC_TYPES})
@@ -576,6 +587,9 @@ def parse_focused(field: str, text: str) -> dict:
 
 
 # ───────────────────────────────────────── facts the eligibility engine asks
+CAREER_KEYS = ("education_level", "past_experience", "experience_years", "work_preference")
+CAREER_CHOICES = {"education_level": career.EDUCATION_LEVELS, "past_experience": career.EXPERIENCES,
+                  "work_preference": career.PREFERENCES}
 ENGINE_FACT_KEYS = ("bpl", "annual_income", "husband_pmjjby", "husband_pmsby", "husband_accident",
                     "husband_bocw", "husband_pf", "husband_land", "husband_age", "children",
                     "children_in_school")
@@ -719,6 +733,17 @@ def _merge(widow: Widow, vp: VoiceProfile, facts: dict) -> list[str]:
     if facts.get("monthly_income") is not None and ef.get("annual_income") is None:
         ef["annual_income"] = int(facts["monthly_income"]) * 12
     extra["facts"] = ef
+    cr = extra.get("career", {})
+    for k in CAREER_KEYS:
+        if facts.get(k) not in (None, "") and cr.get(k) != facts[k]:
+            cr[k] = facts[k]
+            changed.append(k)
+    if (facts.get("husband_occupation") or widow.husband_occupation) == "government job":
+        cr["husband_govt"] = True
+    if cr:
+        extra["career"] = cr
+    if len(facts) >= 3:  # a real piece of her story: keep it for her resume
+        extra["story_text"] = ((extra.get("story_text") or "") + " " + facts.get("_text", "")).strip()[-2000:]
     vp.data = json.dumps(extra, ensure_ascii=False)
     vp.updated_at = utcnow()
     return changed
@@ -857,7 +882,9 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
             understood, value = parse_fact(fact, text)
             if understood and value is not None:
                 facts[fact] = value
+        facts["_text"] = text
         changed = _merge(widow, vp, facts)
+        facts.pop("_text", None)
         missing = _missing_field(widow)
         widow.pending_question = f"story:{missing}" if missing else None
         profile = _profile_view(widow, vp)
@@ -1038,13 +1065,76 @@ def _publish(widow_id: str, lang: str, results: list) -> dict:
         db.commit()
     if ex.get("docs_missing") or ex.get("in_laws_holding_docs"):
         parts.append(say("papers_plan", lang))
+    car = career_for(widow_id, lang)
+    if car["count"]:
+        parts.append(say("career", lang, n=car["count"]))
     parts.append(say("next", lang))
     claims = [dict(r.to_dict(lang), display_name=names.get(r.scheme["id"], r.scheme["name"])) for r in conf + poss]
     return _reply(widow_id, " ".join(parts), "results", None, profile, {
         "claims": claims, "total": summ["confirmed_yearly"] + summ["confirmed_one_time"],
         "confirmed_yearly": summ["confirmed_yearly"], "confirmed_one_time": summ["confirmed_one_time"],
-        "possible_value": summ["possible_value"],
+        "possible_value": summ["possible_value"], "career": car,
     })
+
+
+def career_for(widow_id: str, lang: str) -> dict:
+    """Second Innings: job and livelihood paths for her, from what she told us."""
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        ex = vp.facts()
+        prof = dict(ex.get("career") or {}, age=widow.age, state=widow.state)
+        db.commit()
+    return career.match(prof, lang)
+
+
+def set_career(widow_id: str, fields: dict, lang: str) -> dict:
+    """She tapped her education / work / preference cards (or said them)."""
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        ex = vp.facts()
+        cr = ex.get("career") or {}
+        for k in CAREER_KEYS:
+            v = fields.get(k)
+            if v in (None, ""):
+                continue
+            if k in CAREER_CHOICES and v not in CAREER_CHOICES[k]:
+                raise ValueError(f"unknown {k}: {v}")
+            cr[k] = v
+        if widow.husband_occupation == "government job":
+            cr["husband_govt"] = True
+        ex["career"] = cr
+        vp.data = json.dumps(ex, ensure_ascii=False)
+        db.commit()
+    out = career_for(widow_id, lang)
+    log_action(widow_id, "career", f"💼 Second Innings: {len(out['govt'])} govt, {len(out['private'])} private paths, "
+                                   f"{len(out['support'])} skill/loan schemes", out["profile"])
+    return out
+
+
+def resume_for(widow_id: str, lang: str, text: str = "") -> dict:
+    """Speak-to-Resume: what she said about her work, as a one-page resume."""
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        ex = vp.facts()
+        if text.strip():
+            bg = career.read_background(text)
+            cr = ex.get("career") or {}
+            cr.update({k: v for k, v in bg.items() if v not in (None, "")})
+            ex["career"] = cr
+            ex["story_text"] = ((ex.get("story_text") or "") + " " + text.strip())[-2000:]
+            vp.data = json.dumps(ex, ensure_ascii=False)
+        prof = dict(ex.get("career") or {}, name=widow.name, state=widow.state, district=widow.district,
+                    age=widow.age, spoken_lang=(widow.language or "hi")[:2])
+        story = ex.get("story_text") or ""
+        db.commit()
+    res = career.build_resume(prof, story, lang)
+    if lang == "en" and res["name"] and not re.search(r"[A-Za-z]", res["name"]):
+        try:  # an English resume needs her name in English letters
+            res["name"] = translate_many([res["name"]], "en")[0][0] or res["name"]
+        except Exception:
+            pass
+    log_action(widow_id, "career", "📝 Built her one-page resume from her own words")
+    return res
 
 
 def _scheme_names(schemes: list[dict], lang: str) -> dict[str, str]:

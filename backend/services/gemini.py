@@ -218,7 +218,7 @@ class GeminiService:
         raise RuntimeError("All AI providers unavailable (rate-limited)")
 
     # ---------------------------------------------------------------- vision
-    def vision(self, image_bytes: bytes, prompt: str) -> str:
+    def vision(self, image_bytes: bytes, prompt: str, allow_mock: bool = True) -> str:
         if self.has_gemini:
             try:
                 return self._with_rotation(
@@ -234,7 +234,7 @@ class GeminiService:
                 return self.groq.vision(image_bytes, prompt)
             except Exception as e:
                 print(f"[ai] Groq vision failed: {str(e)[:120]}")
-        if self.allow_mock_fallback:
+        if self.allow_mock_fallback and allow_mock:
             return self._mock_vision(prompt)
         raise RuntimeError("All AI providers unavailable (rate-limited)")
 

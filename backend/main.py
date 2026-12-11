@@ -490,6 +490,59 @@ def scheme_catalog(state: str | None = None) -> dict:
     return {"count": len(items), "schemes": items}
 
 
+# ─────────────────────────────────────────── Second Innings (jobs)
+class CareerIn(BaseModel):
+    widow_id: str
+    k: str | None = None
+    lang: str = "hi"
+    education_level: str | None = None
+    past_experience: str | None = None
+    experience_years: int | None = None
+    work_preference: str | None = None
+
+
+class ResumeIn(BaseModel):
+    widow_id: str
+    k: str | None = None
+    lang: str = "hi"
+    text: str = ""
+
+
+@app.get("/career/options")
+def career_options(lang: str = "hi") -> dict:
+    from services import career
+
+    return career.options(lang)
+
+
+@app.post("/career/profile")
+def career_profile(body: CareerIn) -> dict:
+    _case(body.widow_id, body.k)
+    try:
+        return voice_agent.set_career(body.widow_id, body.model_dump(), body.lang)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/career/{widow_id}")
+def career_get(widow_id: str, lang: str = "hi", k: str | None = None) -> dict:
+    _case(widow_id, k)
+    return voice_agent.career_for(widow_id, lang)
+
+
+@app.post("/career/resume")
+def career_resume(body: ResumeIn) -> dict:
+    """Speak-to-Resume: her words about her work → a one-page resume."""
+    _case(body.widow_id, body.k)
+    return voice_agent.resume_for(body.widow_id, body.lang, body.text)
+
+
+@app.get("/career/{widow_id}/resume")
+def career_resume_get(widow_id: str, lang: str = "en", k: str | None = None) -> dict:
+    _case(widow_id, k)
+    return voice_agent.resume_for(widow_id, lang)
+
+
 # ---------------------------------------------------------------------- SSE
 @app.get("/agent/stream/{widow_id}")
 async def agent_stream(widow_id: str, k: str | None = None) -> StreamingResponse:
