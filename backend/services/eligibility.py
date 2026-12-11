@@ -206,6 +206,10 @@ class Result:
             "to_check": [FACTS[f]["check"].get(lang, FACTS[f]["check"]["en"]) for f in self.unknown if f in FACTS],
             "unknown_facts": self.unknown,
             "benefit": s.get("benefit"), "source_url": s.get("source_url"), "checked": s.get("checked"),
+            "where": s.get("where"),
+            # CSC and EPFO claims are filed online (CSC is assisted online filing);
+            # bank, labour, agriculture, employer and school claims need a visit.
+            "online": s.get("where") in ("csc", "epfo"),
         }
 
 

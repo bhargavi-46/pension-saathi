@@ -543,6 +543,16 @@ def career_resume_get(widow_id: str, lang: str = "en", k: str | None = None) -> 
     return voice_agent.resume_for(widow_id, lang)
 
 
+@app.get("/agent/actions/{widow_id}")
+def agent_actions(widow_id: str, k: str | None = None, after: int = 0) -> dict:
+    """Same rows as the SSE stream, for clients behind proxies that buffer SSE."""
+    _case(widow_id, k)
+    with SessionLocal() as db:
+        rows = (db.query(AgentAction).filter(AgentAction.widow_id == widow_id, AgentAction.id > after)
+                .order_by(AgentAction.id).limit(300).all())
+        return {"events": [r.to_dict() for r in rows]}
+
+
 # ---------------------------------------------------------------------- SSE
 @app.get("/agent/stream/{widow_id}")
 async def agent_stream(widow_id: str, k: str | None = None) -> StreamingResponse:

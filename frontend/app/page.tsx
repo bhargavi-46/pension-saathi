@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Pension Saathi — the widow's app. One thing on screen at a time, voice first.
+ * Pension Saathi — voice-first companion for widows in India.
  *
- *   बताइए (tell) → कागज़ (papers) → आवेदन (apply) → पैसा (money)
+ *   1 Tell your story  →  2 Share any papers (optional)  →  3 Your money & career plan
  *
- * She speaks; her words appear with Send / Say again (or she says
- * "भेजो" / "मिटाओ"). Saathi's yes/no questions also get big buttons.
- * Results are honest: confirmed money is counted, "possible" schemes say
- * exactly what has to be checked, and children's schemes have their own part.
+ * The landing page explains the whole idea in one look: a big mic, three
+ * one-tap demo stories, and a preview of what Saathi finds. The plan is a
+ * two-tab hub: "My Money & Schemes" and "My Second Innings" (jobs).
+ * Agent logs live in a slide-over "AI Agent Brain" drawer, out of her way.
  */
 
 import Link from "next/link";
@@ -17,102 +17,142 @@ import { Bars, Icon, Spinner, type IconName } from "@/components/Icon";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
 import { API_URL } from "@/lib/api";
 
-type Lang = "hi" | "te" | "en" | "ta" | "kn" | "mr";
-type Step = "talk" | "results" | "papers" | "apply" | "money";
+type Lang = "hi" | "te" | "en";
+type Step = "home" | "talk" | "papers" | "plan";
 type Expect = "yes_no" | "number" | "children" | "free";
+type Tab = "money" | "career";
 
-const LANGS: { code: Lang; voice: VoiceLang; label: string; sub: string; needsKey?: boolean }[] = [
-  { code: "hi", voice: "hi-IN", label: "हिन्दी", sub: "Hindi / Hinglish" },
-  { code: "te", voice: "te-IN", label: "తెలుగు", sub: "Telugu" },
-  { code: "en", voice: "en-IN", label: "English", sub: "English" },
-  { code: "ta", voice: "ta-IN", label: "தமிழ்", sub: "Tamil", needsKey: true },
-  { code: "kn", voice: "kn-IN", label: "ಕನ್ನಡ", sub: "Kannada", needsKey: true },
-  { code: "mr", voice: "mr-IN", label: "मराठी", sub: "Marathi", needsKey: true },
+const LANGS: { code: Lang; voice: VoiceLang; label: string }[] = [
+  { code: "hi", voice: "hi-IN", label: "हिंदी" },
+  { code: "te", voice: "te-IN", label: "తెలుగు" },
+  { code: "en", voice: "en-IN", label: "English" },
 ];
 
-type UIKey =
-  | "s_talk" | "s_papers" | "s_apply" | "s_money" | "tap" | "listening" | "speaking" | "thinking" | "heard"
-  | "send" | "again" | "sayHint" | "yes" | "no" | "dunno" | "replay" | "owed" | "perYear" | "oneTime"
-  | "sure" | "maybe" | "check" | "kids" | "forKids" | "next" | "nextPapers" | "nextApply" | "nextMoney"
-  | "dl" | "dlSub" | "dlAsk" | "dlYes" | "dlNo" | "sim" | "photo" | "sample" | "verified" | "photoLbl"
-  | "missing" | "code" | "codeSub" | "where" | "packet" | "forms" | "counterNote" | "track" | "notFiled"
-  | "came" | "notYet" | "ack" | "expected" | "late" | "letter" | "refresh" | "helper" | "type" | "samples"
-  | "source" | "none" | "dup" | "about" | "langPick" | "intro";
-
-const UI: Record<"hi" | "te" | "en", Record<UIKey, string>> = {
+const UI = {
   hi: {
-    s_talk: "बताइए", s_papers: "कागज़", s_apply: "आवेदन", s_money: "पैसा",
-    tap: "बोलने के लिए दबाइए", listening: "सुन रही हूँ… बोलिए", speaking: "साथी बोल रही है", thinking: "सोच रही हूँ…",
+    h1a: "हर रुपया जो आपका हक़ है।", h1b: "हर दरवाज़ा जो अब भी खुला है।",
+    lede: "अपनी बात अपनी भाषा में बोलिए। साथी 67 सरकारी योजनाओं में आपकी पेंशन, बीमा और बच्चों की मदद ढूँढती है — और आपकी पढ़ाई के हिसाब से नौकरी के रास्ते भी।",
+    tapSpeak: "दबाइए और अपनी भाषा में बोलिए", self: "अपने लिए", family: "किसी की मदद (परिवार)",
+    familyHint: "आप परिवार की ओर से बोल रहे हैं — उनकी बात उनके शब्दों में बताइए।",
+    try: "या एक नमूना कहानी आज़माइए — एक क्लिक में", brain: "AI एजेंट ब्रेन",
+    s1: "अपनी बात बताइए", s2: "कागज़ दिखाइए (ज़रूरी नहीं)", s3: "आपका पैसा और करियर प्लान",
+    listening: "सुन रही हूँ… बोलिए", speaking: "साथी बोल रही है", thinking: "सोच रही हूँ…", tap: "बोलने के लिए दबाइए",
     heard: "आपने कहा", send: "भेजें", again: "फिर से बोलें", sayHint: "या बोलिए “भेजो” / “मिटाओ”",
-    yes: "हाँ", no: "नहीं", dunno: "पता नहीं", replay: "फिर से सुनें",
-    owed: "आपका पक्का हक़", perYear: "हर साल", oneTime: "एक बार", sure: "पक्का हक़", maybe: "जाँच के बाद मिल सकता है",
-    check: "जाँचना है", kids: "बच्चे", forKids: "बच्चों के लिए", next: "आगे",
-    nextPapers: "आगे: कागज़", nextApply: "आगे: आवेदन", nextMoney: "आगे: पैसा",
-    dl: "DigiLocker से कागज़ जोड़ें", dlSub: "सरकारी रिकॉर्ड — आधार, मृत्यु प्रमाण पत्र, राशन कार्ड",
-    dlAsk: "क्या आप अनुमति देती हैं कि साथी DigiLocker से आपका आधार, पति का मृत्यु प्रमाण पत्र और राशन कार्ड ले?",
-    dlYes: "हाँ, अनुमति है", dlNo: "अभी नहीं", sim: "डेमो: DigiLocker जुड़ाव अभी नकली (simulated) है",
-    photo: "फ़ोटो दिखाइए", sample: "नमूना कागज़ (डेमो)", verified: "सरकारी रिकॉर्ड", photoLbl: "फ़ोटो",
-    missing: "नहीं है", code: "आपका केस कोड", codeSub: "CSC / दफ़्तर के काउंटर पर यह कोड दिखाइए",
-    where: "कहाँ जाएँ", packet: "मेरा पैकेट", forms: "भरे हुए फ़ॉर्म",
-    counterNote: "काउंटर वाले आपके असली कागज़ देखकर आवेदन जमा करेंगे और रसीद नंबर यहाँ जोड़ देंगे।",
-    track: "आपके आवेदन", notFiled: "अभी काउंटर पर जमा नहीं हुआ", came: "पैसा आया", notYet: "अभी नहीं",
-    ack: "रसीद नंबर", expected: "उम्मीद", late: "देर हो रही है", letter: "शिकायत पत्र", refresh: "ताज़ा करें",
-    helper: "मदद करने वाले के लिए", type: "लिखकर बताएँ", samples: "नमूना कहानी",
-    source: "स्रोत", none: "अभी कुछ नहीं", dup: "यह कागज़ किसी और आवेदन में भी है — काउंटर पर जाँच होगी",
-    about: "पेंशन साथी के बारे में", langPick: "अपनी भाषा चुनें",
-    intro: "बोलिए, लिखने की ज़रूरत नहीं। अपनी बात बताइए और सुनिए कि आपको कौन-सी पेंशन, बीमा और मदद मिल सकती है।",
+    yes: "हाँ", no: "नहीं", dunno: "पता नहीं", replay: "फिर से सुनें", type: "लिखकर बताएँ",
+    yearly: "हर साल", lump: "एक बार में", paths: "करियर रास्ते", tabMoney: "मेरा पैसा और योजनाएँ", tabCareer: "मेरी दूसरी पारी",
+    sure: "पक्का हक़", maybe: "जाँच के बाद मिल सकता है", forKids: "बच्चों के लिए", check: "जाँचना है",
+    online: "ऑनलाइन (CSC)", office: "दफ़्तर जाना होगा", perYear: "हर साल", oneTime: "एक बार",
+    mismatch: "नाम मेल नहीं खाता", affidavit: "शपथ-पत्र बनाएँ", packet: "क्लेम पैकेट (PDF)", forms: "भरे हुए फ़ॉर्म",
+    code: "आपका केस कोड", codeSub: "CSC / दफ़्तर के काउंटर पर यह कोड दिखाइए", where: "कहाँ जाएँ",
+    track: "मेरे आवेदन", notFiled: "अभी काउंटर पर जमा नहीं हुआ", came: "पैसा आया", notYet: "अभी नहीं",
+    ack: "रसीद", expected: "उम्मीद", late: "देर हो रही है", letter: "शिकायत पत्र", refresh: "ताज़ा करें",
+    papersTitle: "कागज़ दिखाइए", papersSub: "नाम की गलती पहले ही पकड़ लें — ताकि दफ़्तर आवेदन न लौटाए।",
+    dl: "DigiLocker से लाएँ", dlSub: "आधार, मृत्यु प्रमाण पत्र, राशन कार्ड", dlAsk: "क्या आप अनुमति देती हैं कि साथी DigiLocker से आपके कागज़ ले?",
+    allow: "हाँ, अनुमति है", notNow: "अभी नहीं", sim: "डेमो: DigiLocker अभी नकली (simulated) है",
+    photo: "फ़ोटो लें", sample: "नमूना कागज़ (डेमो)", verified: "सरकारी रिकॉर्ड", photoLbl: "फ़ोटो", skip: "छोड़ें — मेरा प्लान दिखाएँ",
+    seePlan: "मेरा प्लान देखें", addPapers: "कागज़ जोड़ें (ज़रूरी नहीं)", papersNudge: "कागज़ जोड़ने से नाम की गलती पहले ही पकड़ में आ जाती है।",
+    eduQ: "आपने कहाँ तक पढ़ाई की?", expQ: "पहले कोई काम किया है?", prefQ: "अब कैसा काम चाहिए?", showJobs: "मेरे रास्ते दिखाएँ",
+    careerIntro: "हर विधवा की कहानी अलग है। तीन बातें बताइए — साथी सरकारी नौकरी (उम्र में छूट के साथ), प्राइवेट काम और कर्ज़/ट्रेनिंग योजनाएँ ढूँढेगी।",
+    govt: "सरकारी नौकरी — विधवाओं को उम्र में छूट", pvt: "प्राइवेट / घर से काम", support: "ट्रेनिंग और लोन मदद",
+    resume: "बोलकर बायोडाटा बनाएँ", resumeSub: "अपने काम के बारे में बोलिए — साथी एक पेज का बायोडाटा बना देगी।",
+    makeResume: "बायोडाटा बनाएँ", change: "बदलें", pay: "वेतन", tip: "सलाह", apply: "आवेदन",
+    waking: "साथी का AI दिमाग जाग रहा है…", wakingSub: "मुफ़्त सर्वर पहली बार ~1 मिनट लेता है।", down: "सर्वर अभी जवाब नहीं दे रहा।", retry: "फिर कोशिश करें",
+    brainEmpty: "बोलना शुरू कीजिए — यहाँ दिखेगा कि साथी क्या सोच रही है।", close: "बंद करें", print: "प्रिंट करें",
+    previewT: "साथी 2 मिनट में क्या ढूँढती है", previewSub: "डेमो कहानियों से उदाहरण",
+    pv1: "पेंशन और क्लेम", pv2: "कागज़ / नाम की जाँच", pv3: "दूसरी पारी — नौकरी",
+    pv1v: "₹42,000/साल + ₹2,00,000", pv2v: "नाम की गलती पकड़ी, शपथ-पत्र तैयार", pv3v: "8 नौकरी और कमाई के रास्ते",
+    trust: "आपके शब्द और कागज़ सिर्फ़ आपके आवेदन के लिए। कागज़ों का डेटा एन्क्रिप्टेड रहता है।",
+    counter: "CSC / दफ़्तर काउंटर", about: "जानकारी", startOver: "नई शुरुआत", source: "स्रोत", dup: "यह कागज़ किसी और केस में भी है — काउंटर पर जाँच होगी",
+    retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
   },
   te: {
-    s_talk: "చెప్పండి", s_papers: "కాగితాలు", s_apply: "దరఖాస్తు", s_money: "డబ్బు",
-    tap: "మాట్లాడటానికి నొక్కండి", listening: "వింటున్నాను… చెప్పండి", speaking: "సాథీ మాట్లాడుతోంది", thinking: "ఆలోచిస్తున్నాను…",
+    h1a: "మీకు రావాల్సిన ప్రతి రూపాయి.", h1b: "ఇంకా తెరిచి ఉన్న ప్రతి దారి.",
+    lede: "మీ భాషలో మీ కథ చెప్పండి. సాథీ 67 ప్రభుత్వ పథకాలలో మీ పెన్షన్, బీమా, పిల్లల సహాయం వెతుకుతుంది — మీ చదువుకు తగ్గ ఉద్యోగ మార్గాలు కూడా.",
+    tapSpeak: "నొక్కి మీ భాషలో మాట్లాడండి", self: "నా కోసం", family: "ఎవరికైనా సహాయం (కుటుంబం)",
+    familyHint: "మీరు కుటుంబం తరఫున మాట్లాడుతున్నారు — ఆమె కథను ఆమె మాటల్లో చెప్పండి.",
+    try: "లేదా ఒక నమూనా కథ ప్రయత్నించండి — ఒక్క క్లిక్‌లో", brain: "AI ఏజెంట్ బ్రెయిన్",
+    s1: "మీ కథ చెప్పండి", s2: "కాగితాలు (ఐచ్ఛికం)", s3: "మీ డబ్బు & కెరీర్ ప్లాన్",
+    listening: "వింటున్నాను… చెప్పండి", speaking: "సాథీ మాట్లాడుతోంది", thinking: "ఆలోచిస్తున్నాను…", tap: "మాట్లాడటానికి నొక్కండి",
     heard: "మీరు చెప్పింది", send: "పంపండి", again: "మళ్ళీ చెప్పండి", sayHint: "లేదా “పంపు” / “రద్దు” అనండి",
-    yes: "అవును", no: "లేదు", dunno: "తెలియదు", replay: "మళ్ళీ వినండి",
-    owed: "మీ ఖచ్చితమైన హక్కు", perYear: "ప్రతి సంవత్సరం", oneTime: "ఒకసారి", sure: "ఖచ్చితమైన హక్కు", maybe: "తనిఖీ తర్వాత రావచ్చు",
-    check: "తనిఖీ చేయాలి", kids: "పిల్లలు", forKids: "పిల్లల కోసం", next: "తర్వాత",
-    nextPapers: "తర్వాత: కాగితాలు", nextApply: "తర్వాత: దరఖాస్తు", nextMoney: "తర్వాత: డబ్బు",
-    dl: "DigiLocker నుండి కాగితాలు", dlSub: "ప్రభుత్వ రికార్డు — ఆధార్, మరణ ధృవీకరణ, రేషన్ కార్డు",
-    dlAsk: "సాథీ DigiLocker నుండి మీ ఆధార్, భర్త మరణ ధృవీకరణ పత్రం, రేషన్ కార్డు తీసుకోవడానికి అనుమతిస్తారా?",
-    dlYes: "అవును, అనుమతిస్తాను", dlNo: "ఇప్పుడు కాదు", sim: "డెమో: DigiLocker అనుసంధానం ప్రస్తుతం అనుకరణ (simulated)",
-    photo: "ఫోటో చూపించండి", sample: "నమూనా కాగితాలు (డెమో)", verified: "ప్రభుత్వ రికార్డు", photoLbl: "ఫోటో",
-    missing: "లేదు", code: "మీ కేస్ కోడ్", codeSub: "CSC / ఆఫీసు కౌంటర్‌లో ఈ కోడ్ చూపించండి",
-    where: "ఎక్కడికి వెళ్ళాలి", packet: "నా ప్యాకెట్", forms: "నింపిన ఫారాలు",
-    counterNote: "కౌంటర్ వారు మీ అసలు కాగితాలు చూసి దరఖాస్తు సమర్పించి రసీదు నంబర్ ఇక్కడ చేరుస్తారు.",
-    track: "మీ దరఖాస్తులు", notFiled: "ఇంకా కౌంటర్‌లో సమర్పించలేదు", came: "డబ్బు వచ్చింది", notYet: "ఇంకా లేదు",
-    ack: "రసీదు నంబర్", expected: "అంచనా", late: "ఆలస్యం అవుతోంది", letter: "ఫిర్యాదు లేఖ", refresh: "రిఫ్రెష్",
-    helper: "సహాయం చేసేవారి కోసం", type: "రాసి చెప్పండి", samples: "నమూనా కథ",
-    source: "మూలం", none: "ఇంకా ఏమీ లేదు", dup: "ఈ కాగితం వేరే దరఖాస్తులో కూడా ఉంది — కౌంటర్‌లో తనిఖీ చేస్తారు",
-    about: "పెన్షన్ సాథీ గురించి", langPick: "మీ భాష ఎంచుకోండి",
-    intro: "మాట్లాడండి, రాయాల్సిన పని లేదు. మీ గురించి చెప్పండి, మీకు ఏ పెన్షన్, బీమా, సహాయం వస్తాయో వినండి.",
+    yes: "అవును", no: "లేదు", dunno: "తెలియదు", replay: "మళ్ళీ వినండి", type: "రాసి చెప్పండి",
+    yearly: "ప్రతి సంవత్సరం", lump: "ఒకేసారి", paths: "కెరీర్ మార్గాలు", tabMoney: "నా డబ్బు & పథకాలు", tabCareer: "నా రెండో ఇన్నింగ్స్",
+    sure: "ఖచ్చితమైన హక్కు", maybe: "తనిఖీ తర్వాత రావచ్చు", forKids: "పిల్లల కోసం", check: "తనిఖీ చేయాలి",
+    online: "ఆన్‌లైన్ (CSC)", office: "ఆఫీసుకు వెళ్ళాలి", perYear: "ప్రతి సంవత్సరం", oneTime: "ఒకసారి",
+    mismatch: "పేరు సరిపోలలేదు", affidavit: "అఫిడవిట్ తయారు చేయి", packet: "క్లెయిమ్ ప్యాకెట్ (PDF)", forms: "నింపిన ఫారాలు",
+    code: "మీ కేస్ కోడ్", codeSub: "CSC / ఆఫీసు కౌంటర్‌లో ఈ కోడ్ చూపించండి", where: "ఎక్కడికి వెళ్ళాలి",
+    track: "నా దరఖాస్తులు", notFiled: "ఇంకా కౌంటర్‌లో సమర్పించలేదు", came: "డబ్బు వచ్చింది", notYet: "ఇంకా లేదు",
+    ack: "రసీదు", expected: "అంచనా", late: "ఆలస్యం", letter: "ఫిర్యాదు లేఖ", refresh: "రిఫ్రెష్",
+    papersTitle: "కాగితాలు చూపించండి", papersSub: "పేరు తప్పులు ముందే పట్టుకోండి — ఆఫీసు దరఖాస్తు తిరస్కరించకుండా.",
+    dl: "DigiLocker నుండి తీసుకురండి", dlSub: "ఆధార్, మరణ ధృవీకరణ, రేషన్ కార్డు", dlAsk: "సాథీ DigiLocker నుండి మీ కాగితాలు తీసుకోవడానికి అనుమతిస్తారా?",
+    allow: "అవును, అనుమతిస్తాను", notNow: "ఇప్పుడు కాదు", sim: "డెమో: DigiLocker ప్రస్తుతం అనుకరణ (simulated)",
+    photo: "ఫోటో తీయండి", sample: "నమూనా కాగితాలు (డెమో)", verified: "ప్రభుత్వ రికార్డు", photoLbl: "ఫోటో", skip: "దాటవేయి — నా ప్లాన్ చూపించు",
+    seePlan: "నా ప్లాన్ చూడండి", addPapers: "కాగితాలు జోడించండి (ఐచ్ఛికం)", papersNudge: "కాగితాలు జోడిస్తే పేరు తప్పులు ముందే తెలుస్తాయి.",
+    eduQ: "మీరు ఎంత వరకు చదివారు?", expQ: "ఇంతకు ముందు ఏదైనా పని చేశారా?", prefQ: "ఇప్పుడు ఎలాంటి పని కావాలి?", showJobs: "నా మార్గాలు చూపించు",
+    careerIntro: "ప్రతి వితంతువు కథ వేరు. మూడు విషయాలు చెప్పండి — సాథీ ప్రభుత్వ ఉద్యోగాలు (వయో సడలింపుతో), ప్రైవేట్ పని, రుణం/శిక్షణ పథకాలు వెతుకుతుంది.",
+    govt: "ప్రభుత్వ ఉద్యోగాలు — వితంతువులకు వయో సడలింపు", pvt: "ప్రైవేట్ / ఇంటి నుండి పని", support: "శిక్షణ & రుణ సహాయం",
+    resume: "మాట్లాడి రెజ్యూమ్ తయారు చేయండి", resumeSub: "మీ పని గురించి చెప్పండి — సాథీ ఒక పేజీ రెజ్యూమ్ తయారు చేస్తుంది.",
+    makeResume: "రెజ్యూమ్ తయారు చేయి", change: "మార్చు", pay: "జీతం", tip: "సలహా", apply: "దరఖాస్తు",
+    waking: "సాథీ AI మేల్కొంటోంది…", wakingSub: "ఉచిత సర్వర్ మొదటిసారి ~1 నిమిషం తీసుకుంటుంది.", down: "సర్వర్ ఇప్పుడు స్పందించడం లేదు.", retry: "మళ్ళీ ప్రయత్నించండి",
+    brainEmpty: "మాట్లాడటం మొదలుపెట్టండి — సాథీ ఏమి ఆలోచిస్తుందో ఇక్కడ కనిపిస్తుంది.", close: "మూసివేయి", print: "ప్రింట్",
+    previewT: "2 నిమిషాల్లో సాథీ ఏమి కనుగొంటుంది", previewSub: "డెమో కథల నుండి ఉదాహరణలు",
+    pv1: "పెన్షన్లు & క్లెయిమ్‌లు", pv2: "కాగితాలు / పేరు తనిఖీ", pv3: "రెండో ఇన్నింగ్స్ — ఉద్యోగాలు",
+    pv1v: "₹42,000/సం + ₹2,00,000", pv2v: "పేరు తప్పు పట్టుకుంది, అఫిడవిట్ సిద్ధం", pv3v: "8 ఉద్యోగ & సంపాదన మార్గాలు",
+    trust: "మీ మాటలు, కాగితాలు మీ దరఖాస్తుల కోసం మాత్రమే. కాగితాల డేటా ఎన్‌క్రిప్ట్ చేయబడుతుంది.",
+    counter: "CSC / ఆఫీసు కౌంటర్", about: "గురించి", startOver: "కొత్తగా మొదలు", source: "మూలం", dup: "ఈ కాగితం వేరే కేసులో కూడా ఉంది — కౌంటర్‌లో తనిఖీ",
+    retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
   },
   en: {
-    s_talk: "Tell", s_papers: "Papers", s_apply: "Apply", s_money: "Money",
-    tap: "Tap to speak", listening: "Listening… please speak", speaking: "Saathi is speaking", thinking: "Thinking…",
+    h1a: "Every rupee you're owed.", h1b: "Every door still open.",
+    lede: "Speak in your own language. Saathi checks 67 government schemes for your pension, insurance and children's support — and finds job paths that fit your education.",
+    tapSpeak: "Tap & speak in your language", self: "For myself", family: "Helping someone (family)",
+    familyHint: "You are speaking for a family member — tell her story in her words.",
+    try: "Or try a demo story — one click", brain: "AI Agent Brain",
+    s1: "Tell your story", s2: "Share any papers (optional)", s3: "Your money & career plan",
+    listening: "Listening… please speak", speaking: "Saathi is speaking", thinking: "Thinking…", tap: "Tap to speak",
     heard: "You said", send: "Send", again: "Say again", sayHint: "or say “send” / “cancel”",
-    yes: "Yes", no: "No", dunno: "Don't know", replay: "Hear again",
-    owed: "Surely yours", perYear: "every year", oneTime: "one-time", sure: "Confirmed", maybe: "Possible after a check",
-    check: "To check", kids: "children", forKids: "For your children", next: "Next",
-    nextPapers: "Next: papers", nextApply: "Next: apply", nextMoney: "Next: money",
-    dl: "Add papers from DigiLocker", dlSub: "Government records — Aadhaar, death certificate, ration card",
-    dlAsk: "Do you allow Saathi to fetch your Aadhaar, your husband's death certificate and your ration card from DigiLocker?",
-    dlYes: "Yes, I allow", dlNo: "Not now", sim: "Demo: the DigiLocker connection is simulated for now",
-    photo: "Show a photo", sample: "Sample papers (demo)", verified: "Government record", photoLbl: "Photo",
-    missing: "Missing", code: "Your case code", codeSub: "Show this code at the CSC / office counter",
-    where: "Where to go", packet: "My claim packet", forms: "Filled forms",
-    counterNote: "The counter checks your original papers, files the application and adds the receipt number here.",
-    track: "Your applications", notFiled: "Not yet filed at a counter", came: "Money came", notYet: "Not yet",
-    ack: "Receipt no.", expected: "Expected by", late: "Running late", letter: "Complaint letter", refresh: "Refresh",
-    helper: "For a helper", type: "Type instead", samples: "Sample story",
-    source: "Source", none: "Nothing yet", dup: "This paper is also used in another application — the counter will check it",
-    about: "About Pension Saathi", langPick: "Choose your language",
-    intro: "Speak, don't type. Tell your story and hear which pensions, insurance and help you can get.",
+    yes: "Yes", no: "No", dunno: "Don't know", replay: "Hear again", type: "Type instead",
+    yearly: "every year", lump: "lump sum", paths: "career pathways", tabMoney: "My Money & Schemes", tabCareer: "My Second Innings",
+    sure: "Confirmed for you", maybe: "Possible after a check", forKids: "For your children", check: "To check",
+    online: "Online ready (CSC)", office: "Visit office", perYear: "every year", oneTime: "one-time",
+    mismatch: "Name mismatch", affidavit: "Generate affidavit", packet: "Claim packet (PDF)", forms: "Filled forms",
+    code: "Your case code", codeSub: "Show this code at the CSC / office counter", where: "Where to go",
+    track: "My applications", notFiled: "Not yet filed at a counter", came: "Money came", notYet: "Not yet",
+    ack: "Receipt", expected: "Expected", late: "Running late", letter: "Complaint letter", refresh: "Refresh",
+    papersTitle: "Share your papers", papersSub: "Catch name mistakes now — before an office sends the claim back.",
+    dl: "Fetch from DigiLocker", dlSub: "Aadhaar, death certificate, ration card", dlAsk: "Do you allow Saathi to fetch your papers from DigiLocker?",
+    allow: "Yes, I allow", notNow: "Not now", sim: "Demo: DigiLocker is simulated for now",
+    photo: "Take a photo", sample: "Sample papers (demo)", verified: "Govt record", photoLbl: "Photo", skip: "Skip — show my plan",
+    seePlan: "See my plan", addPapers: "Add papers (optional)", papersNudge: "Adding papers lets Saathi catch name mistakes early.",
+    eduQ: "How far did you study?", expQ: "Have you worked before?", prefQ: "What kind of work do you want now?", showJobs: "Show my pathways",
+    careerIntro: "Not every widow's story is the same. Tell Saathi three things — it finds government jobs (with widow age relaxation), private work and loan/skill schemes.",
+    govt: "Government jobs — widow age relaxation", pvt: "Private & work-from-home", support: "Skill & loan support",
+    resume: "Speak-to-Resume", resumeSub: "Talk about your work — Saathi turns it into a one-page resume.",
+    makeResume: "Build my resume", change: "Change", pay: "Pay", tip: "Bridge tip", apply: "Apply",
+    waking: "Waking Saathi's AI brain…", wakingSub: "The free server takes about a minute the first time.", down: "The server is not answering right now.", retry: "Try again",
+    brainEmpty: "Start speaking — you'll see what Saathi is thinking here.", close: "Close", print: "Print",
+    previewT: "What Saathi finds in 2 minutes", previewSub: "Examples from the demo stories",
+    pv1: "Pensions & claims owed", pv2: "Papers / name check", pv3: "Second Innings — jobs",
+    pv1v: "₹42,000/yr + ₹2,00,000", pv2v: "Name mismatch caught, affidavit drafted", pv3v: "8 job & earning pathways",
+    trust: "Your words and papers are used only for your applications. Document data is encrypted.",
+    counter: "CSC / office counter", about: "About", startOver: "Start over", source: "Source", dup: "This paper is also in another case — the counter will check it",
+    retake: "Photo not clear", personaRun: "Playing the story…",
   },
-};
+} as const;
+type T = { [K in keyof (typeof UI)["en"]]: string };
 
-const SAMPLES: { lang: Lang; title: string; text: string }[] = [
-  { lang: "hi", title: "सुनीता · बिहार", text: "मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल। ससुराल वालों ने डेथ सर्टिफिकेट रख लिया, मेरे पास सिर्फ़ आधार है।" },
-  { lang: "hi", title: "रमेशी · राजस्थान", text: "मेरा नाम रमेशी है। मैं राजस्थान के जयपुर ज़िले में रहती हूँ, उम्र 35 साल। मेरे पति किसान थे, पिछले साल गुज़र गए। दो बच्चे हैं, बेटी 9 साल और बेटा 5 साल। हमारे पास BPL राशन कार्ड है।" },
-  { lang: "te", title: "పద్మ · తెలంగాణ", text: "నా పేరు పద్మ. నా భర్త రైతు, గత నెల చనిపోయారు. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. అబ్బాయి 15 ఏళ్ళు, అమ్మాయి 10 ఏళ్ళు." },
-  { lang: "en", title: "Lakshmi · Karnataka", text: "My name is Lakshmi. My husband was a driver and he died in an accident last year. I live in Mysuru district, Karnataka, I am 45 years old and I have one daughter aged 14." },
+const PERSONAS: { id: string; lang: Lang; name: string; tag: string; icon: IconName; text: string }[] = [
+  {
+    id: "sunita", lang: "hi", name: "Sunita", tag: "Rural Bihar", icon: "home",
+    text: "मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल। मैं आठवीं तक पढ़ी हूँ, सिलाई आती है। ससुराल वालों ने डेथ सर्टिफिकेट रख लिया, मेरे पास सिर्फ़ आधार है।",
+  },
+  {
+    id: "kavita", lang: "hi", name: "Kavita", tag: "Graduate · ex-private sector", icon: "briefcase",
+    text: "मेरा नाम कविता है, मैं उत्तर प्रदेश के लखनऊ से हूँ, 33 साल की हूँ। मेरे पति एक प्राइवेट कंपनी में अकाउंटेंट थे, उनका PF कटता था, सड़क दुर्घटना में उनकी मौत हो गई। मेरी 6 साल की एक बेटी है। मैंने B.Com किया है और शादी से पहले 4 साल Tally पर अकाउंट्स का काम किया। मैं घर से काम करना चाहती हूँ।",
+  },
+  {
+    id: "lakshmi", lang: "te", name: "Lakshmi", tag: "Telangana farmer", icon: "sparkle",
+    text: "నా పేరు లక్ష్మి. నా భర్త రైతు, గత నెల చనిపోయారు. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. అబ్బాయి 15 ఏళ్ళు, అమ్మాయి 10 ఏళ్ళు. నేను పదో తరగతి చదివాను, టైలరింగ్ వచ్చు.",
+  },
 ];
 
 const DOCS: { id: string; icon: IconName; hi: string; te: string; en: string }[] = [
@@ -121,6 +161,15 @@ const DOCS: { id: string; icon: IconName; hi: string; te: string; en: string }[]
   { id: "bank_passbook", icon: "bank", hi: "पासबुक", te: "పాస్‌బుక్", en: "Bank passbook" },
   { id: "ration_card", icon: "card", hi: "राशन कार्ड", te: "రేషన్ కార్డు", en: "Ration card" },
 ];
+const EDU_ICON: Record<string, IconName> = {
+  none: "user", below_10: "file", "10th": "file", "12th": "scroll", diploma_iti: "tools",
+  graduate: "grad", post_graduate: "grad", bed_nursing: "shield",
+};
+const EXP_ICON: Record<string, IconName> = {
+  none: "home", teaching: "users", accounting: "rupee", healthcare: "shield",
+  office_admin: "building", it_bpo: "laptop", tailoring_business: "tools",
+};
+const PREF_ICON: Record<string, IconName> = { wfh: "home", local_govt: "building", part_time: "clock", self_employed: "sparkle" };
 
 const SEND_WORDS = /(भेजो|भेज दो|भेजिए|भेजें|bhejo|bhej do|\bsend\b|పంపు|పంపండి|పంపించు)/i;
 const RESET_WORDS = /(मिटाओ|मिटा दो|मिटाइए|फिर से बोल|mitao|mita do|\bcancel\b|\breset\b|\bdelete\b|రద్దు|తొలగించు)/i;
@@ -129,93 +178,122 @@ const ANSWER = {
   te: { yes: "అవును", no: "లేదు", dunno: "తెలియదు" },
   en: { yes: "yes", no: "no", dunno: "don't know" },
 };
+const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 
 interface ResultClaim {
-  scheme_id: string;
-  name: string;
-  display_name?: string;
-  status: "confirmed" | "possible";
-  value: number;
-  one_time: boolean;
-  children: number;
-  beneficiary: string;
-  to_check: string[];
-  source_url?: string;
-  benefit?: string;
+  scheme_id: string; name: string; display_name?: string; status: "confirmed" | "possible";
+  value: number; one_time: boolean; children: number; beneficiary: string; to_check: string[];
+  source_url?: string; benefit?: string; online?: boolean; where?: string;
 }
-
+interface CareerItem {
+  id: string; kind: string; title: string; title_en: string; what: string; notes?: string[]; how?: string;
+  link?: string; pay?: string; bridge?: string; warn?: string; wfh?: boolean; age_status?: string;
+}
+interface Career {
+  profile: { education_level?: string; past_experience?: string; work_preference?: string;
+    education_label?: string; experience_label?: string; preference_label?: string };
+  complete: boolean; govt: CareerItem[]; private: CareerItem[]; support: CareerItem[]; count: number; note: string;
+}
+interface Options { education_level: { id: string; label: string }[]; past_experience: { id: string; label: string }[];
+  work_preference: { id: string; label: string }[] }
 interface Turn {
-  widow_id: string;
-  key?: string;
-  case_code?: string;
-  reply: string;
-  stage: "consent" | "story" | "results";
-  expect?: Expect;
-  action: "open_packet" | "open_papers" | null;
-  claims?: ResultClaim[];
-  confirmed_yearly?: number;
-  confirmed_one_time?: number;
+  widow_id: string; key?: string; case_code?: string; reply: string; stage: "consent" | "story" | "results";
+  expect?: Expect; action: "open_packet" | "open_papers" | null; claims?: ResultClaim[];
+  confirmed_yearly?: number; confirmed_one_time?: number; career?: Career;
 }
-
 interface DocRow { doc_type: string; source: string; verified: number }
+interface Issue { doc_a: string; name_a: string; doc_b: string; name_b: string; kind: string }
 interface TrackClaim {
   id: number; name: string; status: string; status_label: string; value: number; ack_number?: string;
   office?: string; expected_by?: string; overdue: boolean; grievance?: string | null;
   events: { status: string; source: string; note?: string; at: string }[];
 }
+interface BrainEvent { id: number; agent_name: string; action: string; created_at: string }
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 export default function SaathiApp() {
   const voice = useVoice("hi-IN");
-  const [lang, setLang] = useState<Lang | null>(null);
-  const [aiOn, setAiOn] = useState<boolean | null>(null);
-  const [serverStt, setServerStt] = useState(false);
+  const [lang, setLangState] = useState<Lang>("hi");
+  const [mode, setMode] = useState<"self" | "family">("self");
+  const [server, setServer] = useState<"checking" | "waking" | "up" | "down">("checking");
   const [widowId, setWidowId] = useState<string | null>(null);
-  const [key, setKey] = useState<string>("");
-  const [caseCode, setCaseCode] = useState<string>("");
-  const [step, setStep] = useState<Step>("talk");
+  const [key, setKey] = useState("");
+  const [caseCode, setCaseCode] = useState("");
+  const [step, setStep] = useState<Step>("home");
+  const [tab, setTab] = useState<Tab>("money");
   const [reply, setReply] = useState("");
   const [expect, setExpect] = useState<Expect>("free");
   const [pending, setPending] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [personaBusy, setPersonaBusy] = useState<string | null>(null);
   const [claims, setClaims] = useState<ResultClaim[]>([]);
   const [sums, setSums] = useState({ yearly: 0, once: 0 });
   const [resultsReady, setResultsReady] = useState(false);
+  const [career, setCareer] = useState<Career | null>(null);
+  const [opts, setOpts] = useState<Options | null>(null);
+  const [pick, setPick] = useState<{ education_level?: string; past_experience?: string; work_preference?: string }>({});
+  const [editCareer, setEditCareer] = useState(false);
   const [docs, setDocs] = useState<DocRow[]>([]);
   const [dups, setDups] = useState<{ doc_type: string }[]>([]);
+  const [issues, setIssues] = useState<Issue[]>([]);
   const [declaration, setDeclaration] = useState<string | null>(null);
+  const [showDecl, setShowDecl] = useState(false);
   const [askDigi, setAskDigi] = useState(false);
   const [offices, setOffices] = useState<{ office: string; schemes: string[] }[]>([]);
   const [tracking, setTracking] = useState<TrackClaim[]>([]);
   const [letter, setLetter] = useState<string | null>(null);
-  const [helper, setHelper] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [brainOpen, setBrainOpen] = useState(false);
+  const [events, setEvents] = useState<BrainEvent[]>([]);
+  const [resumeMode, setResumeMode] = useState(false);
+  const eventsRef = useRef<BrainEvent[]>([]);
+  eventsRef.current = events;
 
-  const t = UI[(lang && lang in UI ? lang : "en") as "hi" | "te" | "en"];
+  const t: T = UI[lang];
   const wasListening = useRef(false);
   const emptyTries = useRef(0);
   const sendingRef = useRef(false);
   const pendingRef = useRef("");
   const expectRef = useRef<Expect>("free");
+  const resumeRef = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const pendingDoc = useRef("aadhaar");
-  const mainRef = useRef<HTMLDivElement>(null);
   pendingRef.current = pending;
   expectRef.current = expect;
+  resumeRef.current = resumeMode;
+
+  // ── cold start: wake the free server, tell her warmly while it wakes
+  const ping = useCallback(async () => {
+    setServer("checking");
+    const slow = setTimeout(() => setServer((s) => (s === "checking" ? "waking" : s)), 1200);
+    const started = Date.now();
+    while (Date.now() - started < 90_000) {
+      try {
+        const r = await fetch(`${API_URL}/health`, { cache: "no-store" });
+        if (r.ok) {
+          clearTimeout(slow);
+          setServer("up");
+          return true;
+        }
+      } catch { /* still waking */ }
+      await new Promise((res) => setTimeout(res, 3000));
+    }
+    clearTimeout(slow);
+    setServer("down");
+    return false;
+  }, []);
 
   useEffect(() => {
-    fetch(`${API_URL}/voice/capabilities`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((c) => {
-        if (!c) return;
-        setServerStt(!!c.server_stt);
-        setAiOn(!!c.ai_extraction);
-        voice.setPreferServer(!!c.server_tts);
-      })
-      .catch(() => {});
+    ping().then((ok) => {
+      if (!ok) return;
+      fetch(`${API_URL}/voice/capabilities`).then((r) => (r.ok ? r.json() : null)).then((c) => {
+        if (c) voice.setPreferServer(!!c.server_tts);
+      }).catch(() => {});
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -223,103 +301,134 @@ export default function SaathiApp() {
     if (!voice.speaking && !voice.loading) setSpeakingId(null);
   }, [voice.speaking, voice.loading]);
 
-  const api = useCallback(
-    async <T,>(path: string, body?: unknown): Promise<T> => {
-      const r = await fetch(`${API_URL}${path}`, body === undefined ? undefined : {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!r.ok) throw new Error((await r.text()).slice(0, 200));
-      return r.json();
-    },
-    []
-  );
+  const api = useCallback(async <R,>(path: string, body?: unknown): Promise<R> => {
+    const r = await fetch(`${API_URL}${path}`, body === undefined ? { cache: "no-store" } : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      let msg = (await r.text()).slice(0, 300);
+      try { msg = JSON.parse(msg).detail || msg; } catch { /* plain text */ }
+      throw new Error(msg);
+    }
+    return r.json();
+  }, []);
 
-  /** Saathi speaks. The mic closes while she talks (so she doesn't hear
-   *  herself) and opens again afterwards — hands-free. */
-  const say = useCallback(
-    (text: string) => {
-      if (voice.listening) {
-        voice.setTranscript("");
-        voice.stopListening();
-      }
-      emptyTries.current = 0;
-      setReply(text);
-      setSpeakingId("reply");
-      voice.speakNow(text); // a new reply always cuts off anything still playing
-    },
-    [voice]
-  );
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    voice.setLang(LANGS.find((x) => x.code === l)!.voice);
+  };
+
+  const say = useCallback((text: string, speak = true) => {
+    if (voice.listening) {
+      voice.setTranscript("");
+      voice.stopListening();
+    }
+    emptyTries.current = 0;
+    setReply(text);
+    if (!speak) return;
+    setSpeakingId("reply");
+    voice.speakNow(text); // a new reply always cuts off anything still playing
+  }, [voice]);
 
   useEffect(() => {
     voice.onDoneSpeakingRef.current = () => {
-      if (voice.supported && !sendingRef.current && emptyTries.current < 2 && step === "talk") {
+      if (voice.supported && !sendingRef.current && emptyTries.current < 2 && step === "talk" && !personaBusy) {
         setTimeout(() => voice.startListening(), 350);
       }
     };
-  }, [voice, step]);
+  }, [voice, step, personaBusy]);
 
-  const applyTurn = useCallback(
-    (r: Turn) => {
-      setWidowId(r.widow_id);
-      if (r.key) setKey(r.key);
-      if (r.case_code) setCaseCode(r.case_code);
-      setExpect(r.expect || "free");
-      if (r.claims) {
-        setClaims(r.claims);
-        setSums({ yearly: r.confirmed_yearly || 0, once: r.confirmed_one_time || 0 });
-        setResultsReady(true);
-        setStep("results");
-        voice.prefetch(r.claims.map((c) => schemeLine(c))); // tap-to-hear plays at once
-      }
-      say(r.reply);
-      if (r.action === "open_packet") goApply();
-      if (r.action === "open_papers") setStep("papers");
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [say, voice]
-  );
+  const applyTurn = useCallback((r: Turn, speak = true) => {
+    setWidowId(r.widow_id);
+    if (r.key) setKey(r.key);
+    if (r.case_code) setCaseCode(r.case_code);
+    setExpect(r.expect || "free");
+    if (r.claims) {
+      setClaims(r.claims);
+      setSums({ yearly: r.confirmed_yearly || 0, once: r.confirmed_one_time || 0 });
+      setResultsReady(true);
+      if (r.career) setCareer(r.career);
+      setStep("plan");
+      setTab("money");
+    }
+    say(r.reply, speak);
+    if (r.action === "open_packet") { setStep("plan"); setTab("money"); }
+    if (r.action === "open_papers") setStep("papers");
+  }, [say]);
 
-  const chooseLang = async (l: (typeof LANGS)[number]) => {
+  const begin = async (l: Lang): Promise<Turn | null> => {
     voice.unlockAudio();
-    setLang(l.code);
-    voice.setLang(l.voice);
     setError(null);
+    if (server !== "up" && !(await ping())) return null;
     try {
-      applyTurn(await api<Turn>("/voice/start", { lang: l.code }));
+      const r = await api<Turn>("/voice/start", { lang: l });
+      setWidowId(r.widow_id);
+      setKey(r.key || "");
+      setCaseCode(r.case_code || "");
+      setClaims([]); setResultsReady(false); setCareer(null); setDocs([]); setIssues([]); setDeclaration(null);
+      setEvents([]); setTracking([]); setOffices([]); setPick({});
+      return r;
     } catch {
-      setError("Could not reach the Saathi server. Please try again in a minute.");
+      setError(t.down);
+      return null;
     }
   };
 
-  const send = useCallback(
-    async (text: string) => {
-      if (!widowId || !lang || !text.trim()) return;
-      sendingRef.current = true;
-      setPending("");
-      setThinking(true);
-      setError(null);
-      try {
-        applyTurn(await api<Turn>("/voice/turn", { widow_id: widowId, text, lang, k: key }));
-      } catch {
-        setError("Something went wrong. Please try again.");
-      } finally {
-        setThinking(false);
-        sendingRef.current = false;
-      }
-    },
-    [widowId, lang, key, api, applyTurn]
-  );
+  const startTalking = async () => {
+    const r = await begin(lang);
+    if (!r) return;
+    setStep("talk");
+    applyTurn(r);
+  };
 
-  // When the mic stops: answers to Saathi's questions go straight away; her
-  // story waits on screen for ✅ Send (or "भेजो"), can be cleared ("मिटाओ"),
-  // and she can keep talking to add more.
+  const send = useCallback(async (text: string) => {
+    if (!widowId || !text.trim()) return;
+    sendingRef.current = true;
+    setPending("");
+    setThinking(true);
+    setError(null);
+    try {
+      applyTurn(await api<Turn>("/voice/turn", { widow_id: widowId, text, lang, k: key }));
+    } catch {
+      setError(t.down);
+    } finally {
+      setThinking(false);
+      sendingRef.current = false;
+    }
+  }, [widowId, lang, key, api, applyTurn, t.down]);
+
+  /** One-click demo: consent, then her story, then the plan. */
+  const runPersona = async (p: (typeof PERSONAS)[number]) => {
+    setLang(p.lang);
+    setPersonaBusy(p.id);
+    const first = await begin(p.lang);
+    if (!first) return setPersonaBusy(null);
+    setStep("talk");
+    setReply(p.text);
+    try {
+      const k = first.key || "";
+      const body = (text: string) => ({ widow_id: first.widow_id, text, lang: p.lang, k });
+      await api<Turn>("/voice/turn", body(ANSWER[p.lang].yes));
+      let r = await api<Turn>("/voice/turn", body(p.text));
+      // Deciding questions: in a demo we answer "don't know" so the plan shows
+      // what is confirmed and what still needs a check.
+      for (let i = 0; i < 6 && !r.claims; i++) r = await api<Turn>("/voice/turn", body(ANSWER[p.lang].dunno));
+      applyTurn(r);
+    } catch {
+      setError(t.down);
+    } finally {
+      setPersonaBusy(null);
+    }
+  };
+
+  // When the mic stops: answers go straight away; her story waits for Send.
   useEffect(() => {
     if (wasListening.current && !voice.listening) {
       const said = voice.transcript.trim();
-      if (!said) {
-        emptyTries.current += 1;
+      if (!said) emptyTries.current += 1;
+      else if (resumeRef.current) {
+        setResumeMode(false);
+        buildResume(said);
       } else {
         emptyTries.current = 0;
         const cur = pendingRef.current;
@@ -328,11 +437,12 @@ export default function SaathiApp() {
         else if (!cur && expectRef.current !== "free") send(said);
         else {
           setPending(cur ? `${cur} ${said}` : said);
-          setTimeout(() => voice.startListening(), 400); // listen for "भेजो" or more
+          setTimeout(() => voice.startListening(), 400);
         }
       }
     }
     wasListening.current = voice.listening;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice.listening, voice.transcript, send, voice]);
 
   const onMic = () => {
@@ -344,24 +454,21 @@ export default function SaathiApp() {
       voice.setTranscript("");
       return voice.startListening();
     }
-    setHelper(true);
+    setTyping(true);
   };
 
   const answer = (k: "yes" | "no" | "dunno") => {
     voice.unlockAudio();
     voice.stopSpeaking();
-    const words = ANSWER[(lang && lang in ANSWER ? lang : "en") as "hi" | "te" | "en"];
-    send(words[k]);
+    send(ANSWER[lang][k]);
   };
 
   const schemeLine = (c: ResultClaim) => {
     const name = c.display_name || c.name;
-    const when = c.one_time ? t.oneTime : t.perYear;
-    return c.value ? `${name}: ${inr(c.value)}, ${when}.` : `${name}.`;
+    return c.value ? `${name}: ${inr(c.value)}, ${c.one_time ? t.oneTime : t.perYear}.` : `${name}.`;
   };
 
-  /** Tap-to-hear: only one voice at a time. Tapping the one that is playing
-   *  stops it; tapping another stops the first and plays the new one. */
+  /** Tap-to-hear: one voice at a time. */
   const hear = (id: string, text: string) => {
     voice.unlockAudio();
     if (voice.listening) voice.stopListening();
@@ -369,49 +476,30 @@ export default function SaathiApp() {
       voice.stopSpeaking();
       return setSpeakingId(null);
     }
-    emptyTries.current = 2; // don't reopen the mic after a tap-to-hear
+    emptyTries.current = 2;
     setSpeakingId(id);
     voice.speakNow(text);
   };
 
   // ── papers
-  const loadPapers = useCallback(async () => {
-    if (!widowId) return;
-    try {
-      const r = await api<{ documents: DocRow[]; duplicates: { doc_type: string }[]; declaration: string | null }>(
-        "/voice/papers/check", { widow_id: widowId, lang, k: key });
-      setDocs(r.documents);
-      setDups(r.duplicates);
-      setDeclaration(r.declaration);
-    } catch { /* keep what we have */ }
-  }, [widowId, lang, key, api]);
-
-  const papersReply = (r: { reply: string; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[] }) => {
+  const papersReply = (r: { reply: string; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[]; issues: Issue[] }, speak = true) => {
     setDocs(r.documents);
     setDups(r.duplicates);
+    setIssues(r.issues || []);
     setDeclaration(r.declaration);
-    say(r.reply);
+    say(r.reply, speak);
   };
-
-  const digilocker = async () => {
-    setAskDigi(false);
+  const papersCall = async (path: string) => {
     setThinking(true);
+    setError(null);
     try {
-      papersReply(await api("/voice/papers/digilocker", { widow_id: widowId, lang, k: key }));
+      papersReply(await api(path, { widow_id: widowId, lang, k: key }));
+    } catch (e) {
+      setError((e as Error).message);
     } finally {
       setThinking(false);
     }
   };
-
-  const samplePapers = async () => {
-    setThinking(true);
-    try {
-      papersReply(await api("/voice/papers/sample", { widow_id: widowId, lang, k: key }));
-    } finally {
-      setThinking(false);
-    }
-  };
-
   const uploadDoc = async (file: File) => {
     if (!widowId) return;
     const form = new FormData();
@@ -420,152 +508,234 @@ export default function SaathiApp() {
     form.append("k", key);
     form.append("file", file);
     setThinking(true);
+    setError(null);
     try {
       const r = await fetch(`${API_URL}/agent/document/upload`, { method: "POST", body: form });
-      if (!r.ok) throw new Error((await r.json()).detail || "upload failed");
+      if (!r.ok) {
+        const detail = await r.json().then((j) => j.detail).catch(() => null);
+        throw new Error(detail || t.retake);
+      }
       papersReply(await api("/voice/papers/check", { widow_id: widowId, lang, k: key }));
     } catch (e) {
-      setError(String((e as Error).message || e).slice(0, 160));
+      const msg = (e as Error).message;
+      setError(msg);
+      say(msg);
     } finally {
       setThinking(false);
     }
   };
 
-  // ── apply
-  const goApply = async () => {
-    setStep("apply");
+  // ── plan: offices, tracking, career
+  const loadPlan = useCallback(async () => {
     if (!widowId) return;
+    const k = encodeURIComponent(key);
+    api<{ offices: { office: string; schemes: string[] }[] }>(`/widow/${widowId}/packet?lang=${lang}&k=${k}`)
+      .then((p) => setOffices(p.offices)).catch(() => {});
+    api<{ claims: TrackClaim[] }>(`/case/${widowId}/track?lang=${lang}&k=${k}`)
+      .then((r) => setTracking(r.claims)).catch(() => {});
+    api<{ issues: Issue[]; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[]; reply: string }>(
+      "/voice/papers/check", { widow_id: widowId, lang, k: key })
+      .then((r) => { setIssues(r.issues || []); setDeclaration(r.declaration); setDocs(r.documents); setDups(r.duplicates); })
+      .catch(() => {});
+  }, [widowId, key, lang, api]);
+
+  useEffect(() => {
+    if (step === "plan") loadPlan();
+    if (step === "papers" && widowId) {
+      api<{ issues: Issue[]; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[] }>(
+        "/voice/papers/check", { widow_id: widowId, lang, k: key })
+        .then((r) => { setDocs(r.documents); setDups(r.duplicates); setIssues(r.issues || []); setDeclaration(r.declaration); })
+        .catch(() => {});
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  useEffect(() => {
+    if (tab !== "career" || !widowId) return;
+    if (!opts) api<Options>(`/career/options?lang=${lang}`).then(setOpts).catch(() => {});
+    api<Career>(`/career/${widowId}?lang=${lang}&k=${encodeURIComponent(key)}`).then((c) => {
+      setCareer(c);
+      setPick({ education_level: c.profile.education_level, past_experience: c.profile.past_experience,
+        work_preference: c.profile.work_preference });
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, widowId, lang]);
+
+  const saveCareer = async () => {
+    setThinking(true);
     try {
-      const p = await api<{ offices: { office: string; schemes: string[] }[] }>(
-        `/widow/${widowId}/packet?lang=${lang}&k=${encodeURIComponent(key)}`);
-      setOffices(p.offices);
-    } catch { /* packet page still works */ }
+      const c = await api<Career>("/career/profile", { widow_id: widowId, k: key, lang, ...pick });
+      setCareer(c);
+      setEditCareer(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setThinking(false);
+    }
   };
 
-  // ── money
-  const loadTrack = useCallback(async () => {
+  const buildResume = async (text = "") => {
     if (!widowId) return;
+    setThinking(true);
     try {
-      const r = await api<{ claims: TrackClaim[] }>(`/case/${widowId}/track?lang=${lang}&k=${encodeURIComponent(key)}`);
-      setTracking(r.claims);
-    } catch { /* ignore */ }
-  }, [widowId, lang, key, api]);
+      await api("/career/resume", { widow_id: widowId, k: key, lang: "en", text });
+      window.open(`/resume/${widowId}?k=${encodeURIComponent(key)}`, "_blank");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setThinking(false);
+    }
+  };
 
   const checkin = async (claimId: number, received: boolean) => {
     const r = await api<{ claims: TrackClaim[] }>(`/case/${widowId}/checkin`, { k: key, claim_id: claimId, received });
     setTracking(r.claims);
   };
 
+  // ── AI Agent Brain: what the agents did (polled; SSE gets buffered by proxies)
   useEffect(() => {
-    if (step === "papers") loadPapers();
-    if (step === "money") loadTrack();
-    mainRef.current?.scrollTo({ top: 0 });
-    window.scrollTo({ top: 0 });
-  }, [step, loadPapers, loadTrack]);
+    if (!brainOpen || !widowId || !key) return;
+    let stop = false;
+    const tick = async () => {
+      if (stop) return;
+      try {
+        const after = eventsRef.current.length ? eventsRef.current[eventsRef.current.length - 1].id : 0;
+        const r = await api<{ events: BrainEvent[] }>(`/agent/actions/${widowId}?k=${encodeURIComponent(key)}&after=${after}`);
+        if (r.events.length) setEvents((prev) => [...prev, ...r.events.filter((e) => !prev.some((p) => p.id === e.id))]);
+      } catch { /* try again next tick */ }
+      if (!stop) setTimeout(tick, 2000);
+    };
+    tick();
+    return () => { stop = true; };
+  }, [brainOpen, widowId, key, api]);
 
-  // ───────────────────────────────────────────────────────── language pick
-  if (!lang) {
-    return (
-      <main className="min-h-dvh bg-cream text-ink">
-        <div className="bg-aubergine px-5 pb-16 pt-12 text-white">
-          <div className="mx-auto max-w-md">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-white">
-                <Icon name="mic" className="h-6 w-6" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold leading-tight">पेंशन साथी</div>
-                <div className="text-sm text-white/70">Pension Saathi</div>
-              </div>
-            </div>
-            <p className="mt-6 text-xl leading-snug">{UI.hi.intro}</p>
-            <p className="mt-2 text-sm text-white/60">{UI.en.intro}</p>
-          </div>
-        </div>
-        <div className="mx-auto -mt-10 max-w-md px-5 pb-10">
-          <div className="rounded-3xl bg-white p-5 shadow-[0_10px_30px_-12px_rgba(59,20,41,0.25)]">
-            <div className="flex items-center gap-2 text-sm font-medium text-muted">
-              <Icon name="globe" className="h-4 w-4" /> {UI.hi.langPick} · Choose your language
-            </div>
-            <div className="mt-4 grid gap-2.5">
-              {LANGS.map((l) => (
-                <button key={l.code} onClick={() => chooseLang(l)}
-                  className="group flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3.5 text-left hover:border-gold">
-                  <span>
-                    <span className="block text-xl font-semibold text-aubergine">{l.label}</span>
-                    <span className="block text-sm text-muted">
-                      {l.sub}{l.needsKey && aiOn === false ? " · needs AI key" : ""}
-                    </span>
-                  </span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-soft-pink text-aubergine group-hover:bg-gold group-hover:text-white">
-                    <Icon name="right" className="h-5 w-5" />
-                  </span>
-                </button>
-              ))}
-            </div>
-            {error && <p className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          </div>
-          <div className="mt-6 flex items-center justify-center gap-2 text-sm text-muted">
-            <Icon name="lock" className="h-4 w-4" />
-            <span>Your words and papers are used only for your applications.</span>
-          </div>
-          <div className="mt-4 flex justify-center gap-5 text-sm text-muted">
-            <Link href="/about" className="underline-offset-4 hover:underline">About</Link>
-            <Link href="/counter" className="underline-offset-4 hover:underline">CSC / office counter</Link>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  const steps: { id: Step; label: string; open: boolean }[] = [
-    { id: "talk", label: t.s_talk, open: true },
-    { id: "papers", label: t.s_papers, open: resultsReady },
-    { id: "apply", label: t.s_apply, open: resultsReady },
-    { id: "money", label: t.s_money, open: resultsReady },
-  ];
-  const activeTab: Step = step === "results" ? "talk" : step;
-  const activeIndex = steps.findIndex((s) => s.id === activeTab);
-  const state = thinking ? "thinking" : voice.listening ? "listening" : voice.speaking || voice.loading ? "speaking" : "idle";
+  // ───────────────────────────────────────────────────────── pieces
+  const state = thinking || personaBusy ? "thinking" : voice.listening ? "listening" : voice.speaking || voice.loading ? "speaking" : "idle";
   const confirmed = claims.filter((c) => c.status === "confirmed" && c.beneficiary !== "child");
   const possible = claims.filter((c) => c.status === "possible" && c.beneficiary !== "child");
   const kidSchemes = claims.filter((c) => c.beneficiary === "child");
-  const L3 = (lang in UI ? lang : "en") as "hi" | "te" | "en";
-  const docState = (id: string) => docs.find((d) => d.doc_type === id);
+  const careerCount = career?.count ?? 0;
 
-  /** Round "hear it" button with idle / loading / playing states. */
   const hearButton = ({ id, text, label, dark = false }: { id: string; text: string; label: string; dark?: boolean }) => {
     const active = speakingId === id;
-    const busy = active && voice.loading;
     return (
       <button onClick={() => hear(id, text)} aria-label={label} title={label}
-        className={`flex h-11 w-11 flex-none items-center justify-center rounded-full ${
-          active ? "bg-gold text-white" : dark ? "bg-white/15 text-white" : "bg-soft-pink text-aubergine"}`}>
-        {busy ? <Spinner className="h-5 w-5" /> : active ? <Icon name="stop" className="h-4 w-4" /> : <Icon name="volume" className="h-5 w-5" />}
+        className={`flex h-12 w-12 flex-none items-center justify-center rounded-full ${
+          active ? "bg-marigold text-white" : dark ? "bg-white/15 text-white" : "bg-soft-pink text-plum"}`}>
+        {active && voice.loading ? <Spinner className="h-5 w-5" /> : active ? <Icon name="stop" className="h-4 w-4" /> : <Icon name="volume" className="h-5 w-5" />}
       </button>
     );
   };
 
-  const PrimaryButton = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
-    <button onClick={onClick}
-      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-aubergine py-4 text-lg font-semibold text-white shadow-sm">
-      {children} <Icon name="right" className="h-5 w-5" />
-    </button>
+  const Orb = ({ big = false, onClick }: { big?: boolean; onClick: () => void }) => {
+    const size = big ? "h-40 w-40" : "h-32 w-32";
+    const color = state === "listening" ? "bg-[#b8334a]" : state === "speaking" ? "bg-marigold" : state === "thinking" ? "bg-aubergine-light" : "bg-plum";
+    return (
+      <div className={`relative flex items-center justify-center ${big ? "h-44 w-44" : "h-36 w-36"}`}>
+        {state === "listening" && (<><span className="mic-ring bg-[#b8334a]" /><span className="mic-ring bg-[#b8334a]" style={{ animationDelay: "0.8s" }} /></>)}
+        <button onClick={onClick} aria-label={t.tapSpeak}
+          className={`relative flex ${size} items-center justify-center rounded-full text-white ring-4 ring-white ${color} ${state === "idle" ? "orb-glow" : ""}`}>
+          {state === "thinking" ? <Spinner className="h-12 w-12" /> : state === "speaking" ? <Bars className="h-12 w-12" />
+            : <Icon name="mic" className={big ? "h-16 w-16" : "h-14 w-14"} strokeWidth={1.8} />}
+        </button>
+      </div>
+    );
+  };
+
+  const LangSwitch = (
+    <div role="radiogroup" aria-label="Language" className="flex rounded-full bg-white p-1 ring-1 ring-line">
+      {LANGS.map((l) => (
+        <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold sm:px-4 ${lang === l.code ? "bg-plum text-white" : "text-plum"}`}>
+          {l.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const ModeSwitch = (
+    <div className="inline-flex rounded-full bg-white p-1 ring-1 ring-line">
+      {(["self", "family"] as const).map((m) => (
+        <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${mode === m ? "bg-marigold text-white" : "text-plum"}`}>
+          <Icon name={m === "self" ? "user" : "users"} className="h-4 w-4" />{m === "self" ? t.self : t.family}
+        </button>
+      ))}
+    </div>
+  );
+
+  const Header = (
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-ivory/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <button onClick={() => { voice.stopSpeaking(); setStep("home"); }} className="flex items-center gap-2.5 text-left">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-plum text-marigold">
+            <Icon name="mic" className="h-5 w-5" />
+          </span>
+          <span className="leading-tight">
+            <span className="block font-serif text-xl font-semibold text-plum">Pension Saathi</span>
+            <span className="block text-xs text-muted">पेंशन साथी · పెన్షన్ సాథీ</span>
+          </span>
+        </button>
+        <div className="flex items-center gap-2">
+          <div className="hidden md:block">{LangSwitch}</div>
+          <button onClick={() => setBrainOpen(true)} aria-label={t.brain}
+            className="flex items-center gap-1.5 rounded-full bg-plum px-3 py-2 text-sm font-semibold text-white">
+            <Icon name="brain" className="h-4 w-4" /><span className="hidden sm:inline">{t.brain}</span>
+            {events.length > 0 && <span className="rounded-full bg-marigold px-1.5 text-xs">{events.length}</span>}
+          </button>
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-6xl justify-center px-4 pb-2 md:hidden">{LangSwitch}</div>
+    </header>
+  );
+
+  const Waking = (server === "waking" || server === "down") && (
+    <div className={`no-print mx-auto mt-4 flex max-w-6xl items-center gap-3 rounded-2xl px-4 py-3 ${server === "down" ? "bg-red-50 text-red-800" : "bg-amber-soft text-plum"}`}>
+      {server === "waking" ? <Spinner className="h-5 w-5 text-marigold" /> : <Icon name="alert" className="h-5 w-5" />}
+      <div className="flex-1">
+        <div className="font-semibold">{server === "waking" ? t.waking : t.down}</div>
+        {server === "waking" && <div className="text-sm opacity-80">{t.wakingSub}</div>}
+      </div>
+      {server === "down" && <button onClick={() => ping()} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white">{t.retry}</button>}
+    </div>
+  );
+
+  const Progress = (
+    <nav aria-label="Progress" className="no-print mx-auto mt-5 grid max-w-3xl grid-cols-3 gap-2 px-4">
+      {([["talk", t.s1, "mic"], ["papers", t.s2, "file"], ["plan", t.s3, "wallet"]] as const).map(([id, label, icon], i) => {
+        const here = step === id;
+        const order = ["talk", "papers", "plan"].indexOf(step);
+        const done = i < order || (id === "talk" && resultsReady);
+        const open = id === "talk" || resultsReady;
+        return (
+          <button key={id} disabled={!open} onClick={() => setStep(id)}
+            className={`flex items-center gap-2 rounded-2xl px-3 py-2.5 text-left ring-1 ${here ? "bg-plum text-white ring-plum" : "bg-white ring-line"} disabled:opacity-60`}>
+            <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-bold ${
+              here ? "bg-marigold text-white" : done ? "bg-emerald text-white" : "bg-soft-pink text-plum"}`}>
+              {done && !here ? <Icon name="check" className="h-4 w-4" /> : <Icon name={icon} className="h-4 w-4" />}
+            </span>
+            <span className="min-w-0">
+              <span className={`block text-[11px] font-semibold uppercase tracking-wider ${here ? "text-white/70" : "text-muted"}`}>{i + 1}</span>
+              <span className={`block truncate text-sm font-semibold ${here ? "text-white" : "text-ink"}`}>{label}</span>
+            </span>
+          </button>
+        );
+      })}
+    </nav>
   );
 
   const SaathiCard = (
-    <div className="fade-up w-full rounded-3xl bg-white p-5 shadow-[0_6px_24px_-12px_rgba(59,20,41,0.25)] ring-1 ring-line">
+    <div className="fade-up w-full rounded-3xl bg-white p-5 shadow-[0_8px_30px_-16px_rgba(61,20,43,0.35)] ring-1 ring-line">
       <div className="flex items-start gap-3">
-        <div className="relative flex h-11 w-11 flex-none items-center justify-center rounded-full bg-aubergine text-lg font-bold text-gold-light">
+        <div className="relative flex h-12 w-12 flex-none items-center justify-center rounded-full bg-plum font-serif text-lg font-semibold text-marigold">
           स
           {speakingId === "reply" && voice.speaking && (
-            <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gold text-white">
-              <Bars className="h-2.5 w-2.5" />
-            </span>
+            <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-marigold text-white"><Bars className="h-2.5 w-2.5" /></span>
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted">Saathi</div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted">Saathi</div>
           <p className="mt-0.5 text-xl leading-relaxed text-ink">{reply || "…"}</p>
         </div>
         {reply && hearButton({ id: "reply", text: reply, label: t.replay })}
@@ -573,391 +743,495 @@ export default function SaathiApp() {
     </div>
   );
 
-  const Section = ({ tone, icon, title }: { tone: "leaf" | "gold" | "amber"; icon: IconName; title: string }) => (
-    <h2 className="mt-2 flex w-full items-center gap-2 text-base font-semibold text-ink">
-      <span className={`flex h-7 w-7 items-center justify-center rounded-full ${
-        tone === "leaf" ? "bg-leaf-soft text-leaf" : tone === "gold" ? "bg-soft-pink text-aubergine" : "bg-amber-soft text-amber-700"}`}>
-        <Icon name={icon} className="h-4 w-4" />
+  const Section = ({ tone, icon, title, sub }: { tone: "leaf" | "gold" | "amber" | "plum"; icon: IconName; title: string; sub?: string }) => (
+    <div className="mt-3 flex w-full items-center gap-2.5">
+      <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+        tone === "leaf" ? "bg-leaf-soft text-emerald" : tone === "gold" ? "bg-amber-soft text-marigold" : tone === "amber" ? "bg-amber-soft text-amber-800" : "bg-soft-pink text-plum"}`}>
+        <Icon name={icon} className="h-5 w-5" />
       </span>
-      {title}
-    </h2>
+      <div>
+        <h3 className="font-serif text-lg font-semibold text-ink">{title}</h3>
+        {sub && <p className="text-sm text-muted">{sub}</p>}
+      </div>
+    </div>
   );
 
   const schemeCard = (c: ResultClaim) => {
     const active = speakingId === c.scheme_id;
     const maybe = c.status === "possible";
     return (
-      <div key={c.scheme_id} className={`fade-up rounded-2xl bg-white p-4 ring-1 transition-shadow ${active ? "shadow-md ring-2 ring-gold" : "ring-line"}`}>
-        <div className="flex items-center gap-3">
+      <div key={c.scheme_id} className={`fade-up rounded-2xl bg-white p-4 ring-1 ${active ? "ring-2 ring-marigold" : "ring-line"}`}>
+        <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="font-medium leading-snug text-ink">{c.display_name || c.name}</div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
-              <span className={`font-semibold ${maybe ? "text-amber-700" : "text-leaf"}`}>{c.value ? inr(c.value) : "—"}</span>
-              <span>{c.one_time ? t.oneTime : t.perYear}</span>
-              {c.children > 0 && (
-                <span className="inline-flex items-center gap-1"><Icon name="child" className="h-3.5 w-3.5" />{c.children} {t.kids}</span>
-              )}
+            <div className="font-semibold leading-snug text-ink">{c.display_name || c.name}</div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
+              <span className={`font-serif text-xl font-semibold ${maybe ? "text-amber-800" : "text-emerald"}`}>{c.value ? inr(c.value) : "—"}</span>
+              <span className="text-muted">{c.one_time ? t.oneTime : t.perYear}</span>
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${c.online ? "bg-leaf-soft text-emerald" : "bg-soft-pink text-plum"}`}>
+                <Icon name={c.online ? "laptop" : "building"} className="h-3.5 w-3.5" />{c.online ? t.online : t.office}
+              </span>
+              {c.children > 0 && <span className="inline-flex items-center gap-1 text-muted"><Icon name="child" className="h-3.5 w-3.5" />{c.children}</span>}
             </div>
           </div>
           {hearButton({ id: c.scheme_id, text: schemeLine(c), label: `${t.replay}: ${c.display_name || c.name}` })}
         </div>
         {maybe && c.to_check.length > 0 && (
           <div className="mt-3 flex gap-2 rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-900">
-            <Icon name="search" className="mt-0.5 h-4 w-4 flex-none" />
-            <span>{t.check}: {c.to_check.join(" · ")}</span>
+            <Icon name="search" className="mt-0.5 h-4 w-4 flex-none" /><span>{t.check}: {c.to_check.join(" · ")}</span>
           </div>
         )}
         {c.source_url && (
-          <a href={c.source_url} target="_blank" rel="noreferrer"
-            className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-aubergine">
-            {t.source}: {c.source_url.includes("myscheme") ? "myScheme.gov.in" : new URL(c.source_url).hostname}
-            <Icon name="external" className="h-3 w-3" />
+          <a href={c.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-plum">
+            {t.source}: {c.source_url.includes("myscheme") ? "myScheme.gov.in" : new URL(c.source_url).hostname}<Icon name="external" className="h-3 w-3" />
           </a>
         )}
       </div>
     );
   };
 
-  return (
-    <main ref={mainRef} className="min-h-dvh bg-cream pb-24 text-ink">
-      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-aubergine text-gold-light">
-              <Icon name="mic" className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-bold text-aubergine">पेंशन साथी</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            {caseCode && (
-              <span className="rounded-full bg-soft-pink px-3 py-1 font-mono font-semibold tracking-wider text-aubergine">{caseCode}</span>
-            )}
-            <button onClick={() => { voice.stopSpeaking(); setLang(null); }}
-              className="flex items-center gap-1 rounded-full border border-line px-3 py-1 text-aubergine">
-              <Icon name="globe" className="h-4 w-4" />{LANGS.find((l) => l.code === lang)?.label}
-            </button>
-          </div>
-        </div>
-        <nav className="mx-auto flex max-w-xl items-start px-4 pb-3">
-          {steps.map((s, i) => {
-            const done = i < activeIndex;
-            const here = i === activeIndex;
-            return (
-              <div key={s.id} className="flex flex-1 items-start">
-                <button disabled={!s.open}
-                  onClick={() => (s.id === "talk" ? setStep(resultsReady ? "results" : "talk") : s.id === "apply" ? goApply() : setStep(s.id))}
-                  className="flex flex-col items-center gap-1 disabled:opacity-100">
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
-                    here ? "bg-aubergine text-white" : done ? "bg-gold text-white" : s.open ? "bg-soft-pink text-aubergine" : "bg-line text-muted"}`}>
-                    {done ? <Icon name="check" className="h-4 w-4" /> : i + 1}
-                  </span>
-                  <span className={`text-xs ${here ? "font-semibold text-aubergine" : "text-muted"}`}>{s.label}</span>
-                </button>
-                {i < steps.length - 1 && <span className={`mx-1 mt-4 h-0.5 flex-1 rounded ${i < activeIndex ? "bg-gold" : "bg-line"}`} />}
-              </div>
-            );
-          })}
-        </nav>
-      </header>
+  const careerCard = (c: CareerItem) => (
+    <div key={c.id} className="fade-up rounded-2xl bg-white p-4 ring-1 ring-line">
+      <div className="flex items-start justify-between gap-2">
+        <div className="font-semibold leading-snug text-ink">{c.title}</div>
+        {c.wfh && <span className="inline-flex flex-none items-center gap-1 rounded-full bg-leaf-soft px-2 py-0.5 text-xs font-semibold text-emerald"><Icon name="home" className="h-3.5 w-3.5" />WFH</span>}
+      </div>
+      <p className="mt-1 text-[15px] leading-relaxed text-muted">{c.what}</p>
+      {c.pay && <div className="mt-2 text-sm"><span className="font-semibold text-emerald">{t.pay}:</span> {c.pay}</div>}
+      {c.notes?.map((n, i) => <div key={i} className="mt-1.5 flex gap-1.5 text-sm text-plum"><Icon name="info" className="mt-0.5 h-4 w-4 flex-none text-marigold" />{n}</div>)}
+      {c.bridge && <div className="mt-2 rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-900"><b>{t.tip}:</b> {c.bridge}</div>}
+      {c.warn && <div className="mt-2 flex gap-1.5 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800"><Icon name="alert" className="mt-0.5 h-4 w-4 flex-none" />{c.warn}</div>}
+      {c.how && <div className="mt-2 text-sm text-ink"><b>{t.apply}:</b> {c.how}</div>}
+      {c.link && <a href={c.link} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-plum underline-offset-4 hover:underline">
+        {new URL(c.link).hostname}<Icon name="external" className="h-3.5 w-3.5" /></a>}
+    </div>
+  );
 
-      <section className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 pt-5">
+  const choiceGrid = (field: "education_level" | "past_experience" | "work_preference", q: string, icons: Record<string, IconName>) => (
+    <div className="w-full">
+      <div className="mb-2 font-serif text-lg font-semibold text-ink">{q}</div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {(opts?.[field] || []).map((o) => {
+          const on = pick[field] === o.id;
+          return (
+            <button key={o.id} onClick={() => setPick((p) => ({ ...p, [field]: o.id }))} aria-pressed={on}
+              className={`flex min-h-[76px] flex-col items-start gap-1.5 rounded-2xl p-3 text-left ring-2 ${on ? "bg-plum text-white ring-plum" : "bg-white text-ink ring-line hover:ring-marigold"}`}>
+              <Icon name={icons[o.id] || "sparkle"} className={`h-5 w-5 ${on ? "text-marigold" : "text-plum"}`} />
+              <span className="text-[15px] font-semibold leading-tight">{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const BrainDrawer = brainOpen && (
+    <div className="no-print fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setBrainOpen(false)}>
+      <aside className="drawer-in flex h-full w-full max-w-md flex-col bg-[#1f0b17] text-white" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+          <div className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="brain" className="h-5 w-5 text-marigold" />{t.brain}</div>
+          <button onClick={() => setBrainOpen(false)} aria-label={t.close} className="rounded-full bg-white/10 p-2"><Icon name="x" className="h-4 w-4" /></button>
+        </div>
+        <div className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+          {events.length === 0 && <p className="text-sm text-white/60">{t.brainEmpty}</p>}
+          {events.map((e) => (
+            <div key={e.id} className="rounded-xl bg-white/5 px-3 py-2.5 ring-1 ring-white/10">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-white/50">
+                <span className="font-semibold text-marigold">{e.agent_name}</span>
+                <span>{(e.created_at || "").slice(11, 19)}</span>
+              </div>
+              <div className="mt-1 text-sm leading-relaxed text-white/90">{e.action.replace(EMOJI, "").trim()}</div>
+            </div>
+          ))}
+        </div>
+        {widowId && (
+          <Link href={`/dashboard/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
+            className="border-t border-white/10 px-5 py-3 text-sm text-white/70 hover:text-white">Full agent console →</Link>
+        )}
+      </aside>
+    </div>
+  );
+
+  const DeclModal = showDecl && declaration && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowDecl(false)}>
+      <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-2 font-serif text-xl font-semibold text-plum"><Icon name="scroll" className="h-5 w-5 text-marigold" />{t.affidavit}</div>
+        <pre className="mt-4 whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-ink">{declaration}</pre>
+        <div className="no-print mt-5 flex gap-2">
+          <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full bg-plum px-5 py-2.5 font-semibold text-white"><Icon name="printer" className="h-4 w-4" />{t.print}</button>
+          <button onClick={() => setShowDecl(false)} className="rounded-full border border-line px-5 py-2.5">{t.close}</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const ErrorBar = error && (
+    <p className="fade-up flex w-full items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-red-800"><Icon name="alert" className="h-5 w-5 flex-none" />{error}</p>
+  );
+
+  // ───────────────────────────────────────────────────────── HOME
+  if (step === "home") {
+    return (
+      <main className="min-h-dvh bg-ivory text-ink">
+        {Header}
+        {BrainDrawer}
+        <div className="px-4">{Waking}</div>
+        <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-14">
+          <div>
+            <div className="mb-5">{ModeSwitch}</div>
+            <h1 className={`font-serif font-semibold leading-[1.1] text-plum ${lang === "en" ? "text-[2.5rem] sm:text-6xl" : "text-[2.1rem] sm:text-5xl"}`}>
+              {t.h1a}<br /><span className="text-marigold">{t.h1b}</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{t.lede}</p>
+            {mode === "family" && <p className="mt-3 flex max-w-xl gap-2 rounded-2xl bg-soft-pink px-4 py-3 text-plum"><Icon name="users" className="mt-0.5 h-5 w-5 flex-none" />{t.familyHint}</p>}
+
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
+              <Orb big onClick={startTalking} />
+              <div className="text-center sm:text-left">
+                <div className="font-serif text-2xl font-semibold text-plum">{t.tapSpeak}</div>
+                <div className="mt-1 text-muted">हिंदी · తెలుగు · English · Hinglish</div>
+              </div>
+            </div>
+
+            <div className="mt-9">
+              <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{t.try}</div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {PERSONAS.map((p) => (
+                  <button key={p.id} onClick={() => runPersona(p)} disabled={!!personaBusy}
+                    className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-line hover:ring-2 hover:ring-marigold">
+                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-soft-pink text-plum group-hover:bg-marigold group-hover:text-white">
+                      {personaBusy === p.id ? <Spinner className="h-5 w-5" /> : <Icon name={p.icon} className="h-5 w-5" />}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-ink">{p.name}</span>
+                      <span className="block text-sm leading-snug text-muted">{p.tag}</span>
+                    </span>
+                    <Icon name="play" className="ml-auto h-4 w-4 flex-none text-marigold" />
+                  </button>
+                ))}
+              </div>
+            </div>
+            {ErrorBar}
+          </div>
+
+          {/* Impact preview */}
+          <aside className="paper-grain self-start rounded-[28px] bg-plum p-6 text-white shadow-[0_30px_60px_-30px_rgba(61,20,43,0.8)] sm:p-7">
+            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-marigold"><Icon name="sparkle" className="h-4 w-4" />{t.previewT}</div>
+            <div className="mt-1 text-sm text-white/60">{t.previewSub}</div>
+            {([["wallet", t.pv1, t.pv1v, "text-marigold"], ["shield", t.pv2, t.pv2v, "text-white"], ["briefcase", t.pv3, t.pv3v, "text-[#7fd6b5]"]] as const).map(([icon, label, value, color]) => (
+              <div key={label} className="mt-4 flex items-start gap-3 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white/10"><Icon name={icon} className="h-5 w-5 text-marigold" /></span>
+                <div>
+                  <div className="text-sm text-white/70">{label}</div>
+                  <div className={`font-serif text-xl font-semibold leading-snug ${color}`}>{value}</div>
+                </div>
+              </div>
+            ))}
+            <div className="mt-5 flex items-start gap-2 text-sm text-white/70"><Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />{t.trust}</div>
+          </aside>
+        </section>
+        <footer className="mx-auto flex max-w-6xl flex-wrap justify-center gap-6 px-4 pb-10 text-sm text-muted">
+          <Link href="/about" className="hover:text-plum">{t.about}</Link>
+          <Link href="/counter" className="hover:text-plum">{t.counter}</Link>
+          <span>67 schemes · myScheme.gov.in</span>
+        </footer>
+      </main>
+    );
+  }
+
+  // ───────────────────────────────────────────────────────── FLOW
+  return (
+    <main className="min-h-dvh bg-ivory pb-24 text-ink">
+      {Header}
+      {BrainDrawer}
+      {DeclModal}
+      {Progress}
+      <div className="px-4">{Waking}</div>
+
+      <section className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 pt-6">
         {/* ───────────── 1. TALK */}
         {step === "talk" && (
           <>
+            {mode === "family" && <p className="flex w-full gap-2 rounded-2xl bg-soft-pink px-4 py-3 text-sm text-plum"><Icon name="users" className="mt-0.5 h-4 w-4 flex-none" />{t.familyHint}</p>}
             {SaathiCard}
-            {expect === "yes_no" && !pending && (
+            {personaBusy && <p className="flex items-center gap-2 text-muted"><Spinner className="h-4 w-4" />{t.personaRun}</p>}
+            {expect === "yes_no" && !pending && !personaBusy && (
               <div className="grid w-full grid-cols-3 gap-2.5">
-                <button onClick={() => answer("yes")}
-                  className="flex flex-col items-center gap-1 rounded-2xl bg-leaf py-4 text-xl font-semibold text-white">
-                  <Icon name="check" className="h-7 w-7" strokeWidth={2.5} />{t.yes}
-                </button>
-                <button onClick={() => answer("no")}
-                  className="flex flex-col items-center gap-1 rounded-2xl bg-[#c2414b] py-4 text-xl font-semibold text-white">
-                  <Icon name="x" className="h-7 w-7" strokeWidth={2.5} />{t.no}
-                </button>
-                <button onClick={() => answer("dunno")}
-                  className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-white py-4 text-lg font-medium text-ink">
-                  <Icon name="help" className="h-7 w-7 text-muted" />{t.dunno}
-                </button>
+                <button onClick={() => answer("yes")} className="flex flex-col items-center gap-1 rounded-2xl bg-emerald py-4 text-xl font-semibold text-white">
+                  <Icon name="check" className="h-7 w-7" strokeWidth={2.5} />{t.yes}</button>
+                <button onClick={() => answer("no")} className="flex flex-col items-center gap-1 rounded-2xl bg-[#b8334a] py-4 text-xl font-semibold text-white">
+                  <Icon name="x" className="h-7 w-7" strokeWidth={2.5} />{t.no}</button>
+                <button onClick={() => answer("dunno")} className="flex flex-col items-center gap-1 rounded-2xl bg-white py-4 text-lg font-medium text-ink ring-1 ring-line">
+                  <Icon name="help" className="h-7 w-7 text-muted" />{t.dunno}</button>
+              </div>
+            )}
+            {(expect === "children" || expect === "number") && !pending && !personaBusy && (
+              <div className="flex w-full flex-wrap justify-center gap-2">
+                {(expect === "children" ? ["0", "1", "2", "3", "4"] : ["25", "30", "35", "40", "45", "50"]).map((n) => (
+                  <button key={n} onClick={() => send(n)} className="h-14 min-w-14 rounded-2xl bg-white px-4 text-xl font-semibold text-plum ring-1 ring-line hover:ring-marigold">{n}</button>
+                ))}
+                <button onClick={() => answer("dunno")} className="h-14 rounded-2xl bg-white px-4 text-lg text-muted ring-1 ring-line">{t.dunno}</button>
               </div>
             )}
 
-            <div className="relative mt-2 flex h-36 w-36 items-center justify-center">
-              {state === "listening" && (<><span className="mic-ring bg-[#c2414b]" /><span className="mic-ring bg-[#c2414b]" style={{ animationDelay: "0.8s" }} /></>)}
-              <button onClick={onMic} aria-label={t.tap}
-                className={`relative flex h-32 w-32 items-center justify-center rounded-full text-white shadow-[0_12px_30px_-10px_rgba(59,20,41,0.6)] ${
-                  state === "listening" ? "bg-[#c2414b]" : state === "speaking" ? "bg-gold" : state === "thinking" ? "bg-aubergine-light" : "bg-aubergine"}`}>
-                {state === "thinking" ? <Spinner className="h-12 w-12" />
-                  : state === "speaking" ? <Bars className="h-12 w-12" />
-                  : <Icon name="mic" className="h-14 w-14" strokeWidth={1.8} />}
-              </button>
-            </div>
-            <p className="text-lg font-semibold text-aubergine">
+            <Orb onClick={onMic} />
+            <p className="text-lg font-semibold text-plum">
               {state === "listening" ? t.listening : state === "speaking" ? t.speaking : state === "thinking" ? t.thinking : t.tap}
             </p>
-            {voice.listening && voice.transcript && !pending && (
-              <p className="max-w-md text-center text-lg text-muted">{voice.transcript}</p>
-            )}
+            {voice.listening && voice.transcript && !pending && <p className="max-w-md text-center text-lg text-muted">{voice.transcript}</p>}
 
             {pending && (
-              <div className="fade-up w-full rounded-3xl border border-gold/40 bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                  <Icon name="chat" className="h-4 w-4" /> {t.heard}
-                </div>
+              <div className="fade-up w-full rounded-3xl bg-white p-5 ring-2 ring-marigold/40">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted"><Icon name="chat" className="h-4 w-4" />{t.heard}</div>
                 <p className="mt-2 text-lg leading-relaxed text-ink">
                   {pending}{voice.listening && voice.transcript ? <span className="text-muted"> {voice.transcript}</span> : ""}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  <button onClick={() => { voice.stopListening(); send(pending); }}
-                    className="flex items-center justify-center gap-2 rounded-2xl bg-leaf py-4 text-lg font-semibold text-white">
-                    <Icon name="send" className="h-5 w-5" />{t.send}
-                  </button>
-                  <button onClick={() => { voice.stopListening(); voice.setTranscript(""); setPending(""); }}
-                    className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-white py-4 text-lg font-medium text-ink">
-                    <Icon name="redo" className="h-5 w-5" />{t.again}
-                  </button>
+                  <button onClick={() => { voice.stopListening(); send(pending); }} className="flex items-center justify-center gap-2 rounded-2xl bg-emerald py-4 text-lg font-semibold text-white">
+                    <Icon name="send" className="h-5 w-5" />{t.send}</button>
+                  <button onClick={() => { voice.stopListening(); voice.setTranscript(""); setPending(""); }} className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-medium text-ink ring-1 ring-line">
+                    <Icon name="redo" className="h-5 w-5" />{t.again}</button>
                 </div>
                 <p className="mt-3 text-center text-sm text-muted">{t.sayHint}</p>
               </div>
             )}
-            {!voice.supported && !serverStt && (
-              <p className="text-center text-sm text-muted">Speech recognition needs Chrome or Edge. Use the helper options below.</p>
+            {ErrorBar}
+            <button onClick={() => setTyping((v) => !v)} className="inline-flex items-center gap-1.5 text-sm text-muted"><Icon name="keyboard" className="h-4 w-4" />{t.type}</button>
+            {typing && (
+              <form className="flex w-full gap-2" onSubmit={(e) => { e.preventDefault(); send(typed); setTyped(""); }}>
+                <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.type} aria-label={t.type}
+                  className="h-14 flex-1 rounded-full bg-white px-5 text-lg outline-none ring-1 ring-line focus:ring-2 focus:ring-marigold" />
+                <button className="flex h-14 w-14 items-center justify-center rounded-full bg-plum text-white" disabled={!typed.trim()} aria-label={t.send}><Icon name="send" className="h-5 w-5" /></button>
+              </form>
             )}
-          </>
-        )}
-
-        {/* ───────────── results */}
-        {step === "results" && (
-          <>
-            {SaathiCard}
-            <div className="w-full overflow-hidden rounded-3xl bg-aubergine p-6 text-white">
-              <div className="text-sm text-white/70">{t.owed}</div>
-              {sums.yearly > 0 && (
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-gold-light">{inr(sums.yearly)}</span>
-                  <span className="text-white/80">{t.perYear}</span>
-                </div>
-              )}
-              {sums.once > 0 && (
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-2xl font-semibold text-gold-light">+ {inr(sums.once)}</span>
-                  <span className="text-white/80">{t.oneTime}</span>
-                </div>
-              )}
-              {!sums.yearly && !sums.once && <div className="mt-1 text-2xl text-gold-light">—</div>}
-            </div>
-            {confirmed.length > 0 && <Section tone="leaf" icon="check" title={t.sure} />}
-            <div className="grid w-full gap-2.5">{confirmed.map((c) => schemeCard(c))}</div>
-            {kidSchemes.length > 0 && <Section tone="gold" icon="child" title={t.forKids} />}
-            <div className="grid w-full gap-2.5">{kidSchemes.map((c) => schemeCard(c))}</div>
-            {possible.length > 0 && <Section tone="amber" icon="search" title={t.maybe} />}
-            <div className="grid w-full gap-2.5">{possible.map((c) => schemeCard(c))}</div>
-            <PrimaryButton onClick={() => setStep("papers")}>{t.nextPapers}</PrimaryButton>
-            <button onClick={() => setStep("talk")} className="flex items-center gap-1.5 text-sm text-muted">
-              <Icon name="mic" className="h-4 w-4" />{t.tap}
-            </button>
           </>
         )}
 
         {/* ───────────── 2. PAPERS */}
         {step === "papers" && (
           <>
-            {SaathiCard}
-            <button onClick={() => setAskDigi(true)}
-              className="flex w-full items-center gap-4 rounded-3xl bg-[#1b4d9b] p-5 text-left text-white">
-              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-white/15">
-                <Icon name="shield" className="h-6 w-6" />
-              </span>
-              <span className="flex-1">
-                <span className="block text-lg font-semibold">{t.dl}</span>
-                <span className="mt-0.5 block text-sm text-white/75">{t.dlSub}</span>
-              </span>
-              <Icon name="right" className="h-5 w-5 text-white/70" />
+            <div className="w-full">
+              <h2 className="font-serif text-3xl font-semibold text-plum">{t.papersTitle}</h2>
+              <p className="mt-1 text-muted">{t.papersSub}</p>
+            </div>
+            {reply && SaathiCard}
+            <button onClick={() => setAskDigi(true)} className="flex w-full items-center gap-4 rounded-3xl bg-plum p-5 text-left text-white">
+              <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-white/10 text-marigold"><Icon name="shield" className="h-6 w-6" /></span>
+              <span className="flex-1"><span className="block text-lg font-semibold">{t.dl}</span><span className="block text-sm text-white/70">{t.dlSub}</span></span>
+              <Icon name="right" className="h-5 w-5 text-white/60" />
             </button>
             {askDigi && (
-              <div className="fade-up w-full rounded-3xl bg-white p-5 ring-2 ring-[#1b4d9b]/30">
+              <div className="fade-up w-full rounded-3xl bg-white p-5 ring-2 ring-plum/20">
                 <p className="text-lg leading-relaxed text-ink">{t.dlAsk}</p>
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  <button onClick={digilocker} className="flex items-center justify-center gap-2 rounded-2xl bg-leaf py-3.5 text-lg font-semibold text-white">
-                    <Icon name="check" className="h-5 w-5" />{t.dlYes}
-                  </button>
-                  <button onClick={() => setAskDigi(false)} className="rounded-2xl border border-line bg-white py-3.5 text-lg text-ink">{t.dlNo}</button>
+                  <button onClick={() => { setAskDigi(false); papersCall("/voice/papers/digilocker"); }} className="flex items-center justify-center gap-2 rounded-2xl bg-emerald py-3.5 text-lg font-semibold text-white"><Icon name="check" className="h-5 w-5" />{t.allow}</button>
+                  <button onClick={() => setAskDigi(false)} className="rounded-2xl bg-white py-3.5 text-lg text-ink ring-1 ring-line">{t.notNow}</button>
                 </div>
                 <p className="mt-3 flex items-center gap-1.5 text-xs text-muted"><Icon name="info" className="h-3.5 w-3.5" />{t.sim}</p>
               </div>
             )}
-            <div className="grid w-full grid-cols-2 gap-2.5">
+            <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4">
               {DOCS.map((d) => {
-                const st = docState(d.id);
+                const st = docs.find((x) => x.doc_type === d.id);
                 const dup = dups.some((x) => x.doc_type === d.id);
                 return (
                   <button key={d.id} onClick={() => { pendingDoc.current = d.id; fileRef.current?.click(); }}
-                    className={`rounded-2xl bg-white p-4 text-left ring-1 ${dup ? "ring-red-300" : st ? "ring-leaf/40" : "ring-line"}`}>
-                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${st ? "bg-leaf-soft text-leaf" : "bg-soft-pink text-aubergine"}`}>
-                      <Icon name={d.icon} className="h-6 w-6" />
-                    </span>
-                    <div className="mt-3 font-semibold text-ink">{d[L3]}</div>
-                    <div className={`mt-1 flex items-center gap-1 text-xs ${st ? "text-leaf" : "text-muted"}`}>
-                      {st ? <Icon name="check" className="h-3.5 w-3.5" /> : <Icon name="camera" className="h-3.5 w-3.5" />}
-                      {st ? (st.verified ? t.verified : t.photoLbl) : t.photo}
+                    className={`rounded-2xl bg-white p-4 text-left ring-1 ${dup ? "ring-red-300" : st ? "ring-emerald/40" : "ring-line"}`}>
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${st ? "bg-leaf-soft text-emerald" : "bg-soft-pink text-plum"}`}><Icon name={d.icon} className="h-6 w-6" /></span>
+                    <div className="mt-3 font-semibold text-ink">{d[lang]}</div>
+                    <div className={`mt-1 flex items-center gap-1 text-xs ${st ? "text-emerald" : "text-muted"}`}>
+                      <Icon name={st ? "check" : "camera"} className="h-3.5 w-3.5" />{st ? (st.verified ? t.verified : t.photoLbl) : t.photo}
                     </div>
-                    {dup && <div className="mt-1 flex items-start gap-1 text-xs text-red-600"><Icon name="alert" className="h-3.5 w-3.5 flex-none" />{t.dup}</div>}
+                    {dup && <div className="mt-1 flex items-start gap-1 text-xs text-red-700"><Icon name="alert" className="h-3.5 w-3.5 flex-none" />{t.dup}</div>}
                   </button>
                 );
               })}
             </div>
-            <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden"
+            <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t.photo}
               onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadDoc(f); e.target.value = ""; }} />
-            <button onClick={samplePapers} className="text-sm text-muted underline-offset-4 hover:underline">{t.sample}</button>
-            {declaration && <pre className="w-full whitespace-pre-wrap rounded-2xl bg-white p-4 text-xs text-ink ring-1 ring-line">{declaration}</pre>}
-            <PrimaryButton onClick={goApply}>{t.nextApply}</PrimaryButton>
-          </>
-        )}
-
-        {/* ───────────── 3. APPLY */}
-        {step === "apply" && (
-          <>
-            <div className="w-full rounded-3xl bg-aubergine p-6 text-center text-white">
-              <div className="text-sm text-white/70">{t.code}</div>
-              <div className="mt-2 font-mono text-5xl font-bold tracking-[0.25em] text-gold-light">{caseCode}</div>
-              <div className="mt-2 text-sm text-white/75">{t.codeSub}</div>
-              <div className="mt-4 flex justify-center">
-                {hearButton({ id: "code", dark: true, text: `${t.code}: ${caseCode.split("").join(" ")}`, label: t.replay })}
-              </div>
-            </div>
-            <div className="w-full rounded-3xl bg-white p-5 ring-1 ring-line">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
-                <Icon name="pin" className="h-5 w-5 text-gold" />{t.where}
-              </h2>
-              {offices.length === 0 && <div className="mt-3 flex justify-center text-muted"><Spinner /></div>}
-              <div className="mt-2 divide-y divide-line">
-                {offices.map((o) => (
-                  <div key={o.office} className="flex gap-3 py-3">
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-soft-pink text-aubergine">
-                      <Icon name="building" className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <div className="font-semibold text-ink">{o.office}</div>
-                      <div className="text-sm text-muted">{o.schemes.join(" · ")}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="grid w-full grid-cols-2 gap-2.5">
-              <Link href={`/packet/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
-                className="flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center font-semibold text-ink ring-1 ring-line">
-                <Icon name="printer" className="h-6 w-6 text-gold" />{t.packet}
-              </Link>
-              <Link href={`/forms/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
-                className="flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center font-semibold text-ink ring-1 ring-line">
-                <Icon name="form" className="h-6 w-6 text-gold" />{t.forms}
-              </Link>
-            </div>
-            <p className="flex gap-2 text-sm text-muted"><Icon name="info" className="mt-0.5 h-4 w-4 flex-none" />{t.counterNote}</p>
-            <PrimaryButton onClick={() => setStep("money")}>{t.nextMoney}</PrimaryButton>
-          </>
-        )}
-
-        {/* ───────────── 4. MONEY */}
-        {step === "money" && (
-          <>
-            <div className="flex w-full items-center justify-between">
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
-                <Icon name="wallet" className="h-6 w-6 text-gold" />{t.track}
-              </h2>
-              <button onClick={loadTrack} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm text-aubergine">
-                <Icon name="refresh" className="h-4 w-4" />{t.refresh}
-              </button>
-            </div>
-            {tracking.filter((c) => c.status !== "possible").map((c) => (
-              <div key={c.id} className={`w-full rounded-2xl bg-white p-4 ring-1 ${c.overdue ? "ring-red-300" : "ring-line"}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="font-medium text-ink">{c.name}</div>
-                  <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
-                    c.status === "received" ? "bg-leaf-soft text-leaf" : c.overdue ? "bg-red-50 text-red-700" : "bg-soft-pink text-aubergine"}`}>
-                    {c.overdue && <Icon name="clock" className="h-3.5 w-3.5" />}{c.overdue ? t.late : c.status_label}
-                  </span>
-                </div>
-                {c.ack_number ? (
-                  <div className="mt-2 text-sm text-muted">
-                    {t.ack}: <b className="font-mono text-ink">{c.ack_number}</b> · {c.office}{c.expected_by ? ` · ${t.expected}: ${c.expected_by}` : ""}
-                  </div>
-                ) : (
-                  <div className="mt-2 text-sm text-muted">{t.notFiled}</div>
-                )}
-                {c.events.length > 0 && (
-                  <ol className="mt-3 space-y-1.5 border-l-2 border-line pl-4 text-xs text-muted">
-                    {c.events.map((e, i) => (
-                      <li key={i} className="relative">
-                        <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-gold" />
-                        {e.at.slice(0, 10)} · {e.status}{e.note ? ` — ${e.note}` : ""}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {c.ack_number && c.status !== "received" && (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button onClick={() => checkin(c.id, true)} className="flex items-center justify-center gap-1.5 rounded-xl bg-leaf py-3 font-semibold text-white">
-                      <Icon name="check" className="h-4 w-4" />{t.came}
-                    </button>
-                    <button onClick={() => checkin(c.id, false)} className="rounded-xl border border-line bg-white py-3 text-ink">{t.notYet}</button>
-                  </div>
-                )}
-                {c.grievance && (
-                  <button onClick={() => setLetter(c.grievance || null)}
-                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-50 py-2.5 text-sm font-medium text-red-700">
-                    <Icon name="file" className="h-4 w-4" />{t.letter}
-                  </button>
-                )}
-              </div>
-            ))}
-            {letter && (
-              <div className="w-full rounded-2xl bg-white p-4 ring-1 ring-red-200">
-                <pre className="whitespace-pre-wrap font-serif text-sm">{letter}</pre>
-                <div className="mt-3 flex gap-2">
-                  <button onClick={() => navigator.clipboard?.writeText(letter)} className="flex items-center gap-1.5 rounded-full bg-soft-pink px-4 py-2 text-sm text-aubergine">
-                    <Icon name="copy" className="h-4 w-4" />Copy
-                  </button>
-                  <button onClick={() => setLetter(null)} className="flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm">
-                    <Icon name="x" className="h-4 w-4" />Close
-                  </button>
-                </div>
+            {thinking && <p className="flex items-center gap-2 text-muted"><Spinner className="h-4 w-4" />{t.thinking}</p>}
+            {issues.length > 0 && (
+              <div className="fade-up w-full rounded-2xl bg-amber-soft p-4 text-amber-900 ring-1 ring-marigold/40">
+                <div className="flex items-center gap-2 font-semibold"><Icon name="alert" className="h-5 w-5" />{t.mismatch}: “{issues[0].name_a}” / “{issues[0].name_b}”</div>
+                {declaration && <button onClick={() => setShowDecl(true)} className="mt-3 flex items-center gap-1.5 rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white"><Icon name="scroll" className="h-4 w-4" />{t.affidavit}</button>}
               </div>
             )}
+            {ErrorBar}
+            <button onClick={() => papersCall("/voice/papers/sample")} className="text-sm text-muted underline-offset-4 hover:underline">{t.sample}</button>
+            <button onClick={() => setStep("plan")} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-plum py-4 text-lg font-semibold text-white">
+              {docs.length ? t.seePlan : t.skip}<Icon name="right" className="h-5 w-5" />
+            </button>
           </>
         )}
 
-        {error && <p className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700"><Icon name="alert" className="h-4 w-4" />{error}</p>}
-
-        {/* helper options, out of the widow's way */}
-        <div className="mt-6 w-full border-t border-line pt-4 text-center">
-          <button onClick={() => setHelper((h) => !h)} className="inline-flex items-center gap-1.5 text-sm text-muted">
-            <Icon name="keyboard" className="h-4 w-4" />{t.helper}
-          </button>
-          {helper && (
-            <div className="mt-3 grid gap-2 text-left">
-              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (step !== "talk") setStep("talk"); send(typed); setTyped(""); }}>
-                <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.type}
-                  className="h-12 flex-1 rounded-full border border-line bg-white px-4 outline-none focus:ring-2 focus:ring-gold" />
-                <button className="flex h-12 w-12 items-center justify-center rounded-full bg-aubergine text-white" disabled={!typed.trim()} aria-label={t.send}>
-                  <Icon name="send" className="h-5 w-5" />
-                </button>
-              </form>
-              <div className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted">{t.samples}</div>
-              {SAMPLES.filter((s) => s.lang === lang || lang === "en").map((s) => (
-                <button key={s.title} onClick={() => { setStep("talk"); setPending(s.text); }}
-                  className="rounded-xl bg-white p-3 text-left text-sm ring-1 ring-line">
-                  <div className="font-semibold text-aubergine">{s.title}</div>
-                  <div className="mt-1 line-clamp-2 text-muted">“{s.text}”</div>
-                </button>
-              ))}
-              {widowId && (
-                <Link href={`/dashboard/${widowId}?k=${encodeURIComponent(key)}`} target="_blank" className="text-xs text-muted underline">Agent console</Link>
+        {/* ───────────── 3. PLAN */}
+        {step === "plan" && (
+          <>
+            <div className="paper-grain w-full overflow-hidden rounded-[28px] bg-plum p-6 text-white sm:p-7">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.yearly}</div>
+                  <div className="font-serif text-2xl font-semibold text-marigold sm:text-4xl">{inr(sums.yearly)}</div>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.lump}</div>
+                  <div className="font-serif text-2xl font-semibold text-white sm:text-4xl">{inr(sums.once)}</div>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.paths}</div>
+                  <div className="font-serif text-2xl font-semibold text-[#7fd6b5] sm:text-4xl">{careerCount}</div>
+                </div>
+              </div>
+              {caseCode && (
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10">
+                  <div>
+                    <div className="text-xs text-white/60">{t.code}</div>
+                    <div className="font-mono text-2xl font-bold tracking-[0.3em] text-marigold">{caseCode}</div>
+                  </div>
+                  {hearButton({ id: "code", dark: true, text: `${t.code}: ${caseCode.split("").join(" ")}`, label: t.replay })}
+                </div>
               )}
             </div>
-          )}
-        </div>
+
+            <div role="tablist" className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line">
+              {([["money", t.tabMoney, "wallet"], ["career", t.tabCareer, "briefcase"]] as const).map(([id, label, icon]) => (
+                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+                  className={`flex items-center justify-center gap-2 rounded-xl py-3 font-semibold ${tab === id ? "bg-plum text-white" : "text-plum"}`}>
+                  <Icon name={icon} className="h-5 w-5" />{label}
+                </button>
+              ))}
+            </div>
+
+            {tab === "money" && (
+              <>
+                {SaathiCard}
+                {issues.length > 0 && (
+                  <div className="w-full rounded-2xl bg-amber-soft p-4 text-amber-900 ring-1 ring-marigold/40">
+                    <div className="flex items-center gap-2 font-semibold"><Icon name="alert" className="h-5 w-5" />{t.mismatch}: “{issues[0].name_a}” / “{issues[0].name_b}”</div>
+                    {declaration && <button onClick={() => setShowDecl(true)} className="mt-3 flex items-center gap-1.5 rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white"><Icon name="scroll" className="h-4 w-4" />{t.affidavit}</button>}
+                  </div>
+                )}
+                {docs.length === 0 && (
+                  <button onClick={() => setStep("papers")} className="flex w-full items-center gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-dashed ring-marigold/60">
+                    <Icon name="camera" className="h-6 w-6 text-marigold" />
+                    <span className="flex-1"><span className="block font-semibold">{t.addPapers}</span><span className="block text-sm text-muted">{t.papersNudge}</span></span>
+                    <Icon name="right" className="h-5 w-5 text-muted" />
+                  </button>
+                )}
+                {confirmed.length > 0 && <Section tone="leaf" icon="check" title={t.sure} />}
+                <div className="grid w-full gap-2.5">{confirmed.map(schemeCard)}</div>
+                {kidSchemes.length > 0 && <Section tone="gold" icon="child" title={t.forKids} />}
+                <div className="grid w-full gap-2.5">{kidSchemes.map(schemeCard)}</div>
+                {possible.length > 0 && <Section tone="amber" icon="search" title={t.maybe} />}
+                <div className="grid w-full gap-2.5">{possible.map(schemeCard)}</div>
+
+                <div className="mt-2 grid w-full grid-cols-2 gap-2.5">
+                  <Link href={`/packet/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-plum p-4 text-center font-semibold text-white"><Icon name="download" className="h-5 w-5 text-marigold" />{t.packet}</Link>
+                  <Link href={`/forms/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-white p-4 text-center font-semibold text-plum ring-1 ring-line"><Icon name="form" className="h-5 w-5 text-marigold" />{t.forms}</Link>
+                </div>
+
+                <div className="w-full rounded-3xl bg-white p-5 ring-1 ring-line">
+                  <h3 className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="pin" className="h-5 w-5 text-marigold" />{t.where}</h3>
+                  <p className="mt-1 text-sm text-muted">{t.codeSub}</p>
+                  {offices.length === 0 && <div className="mt-3 flex justify-center text-muted"><Spinner /></div>}
+                  <div className="mt-2 divide-y divide-line">
+                    {offices.map((o) => (
+                      <div key={o.office} className="flex gap-3 py-3">
+                        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-soft-pink text-plum"><Icon name="building" className="h-5 w-5" /></span>
+                        <div><div className="font-semibold">{o.office}</div><div className="text-sm text-muted">{o.schemes.join(" · ")}</div></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="w-full rounded-3xl bg-white p-5 ring-1 ring-line">
+                  <div className="flex items-center justify-between">
+                    <h3 className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="clock" className="h-5 w-5 text-marigold" />{t.track}</h3>
+                    <button onClick={loadPlan} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-plum ring-1 ring-line"><Icon name="refresh" className="h-4 w-4" />{t.refresh}</button>
+                  </div>
+                  <div className="mt-3 grid gap-2.5">
+                    {tracking.filter((c) => c.status !== "possible").map((c) => (
+                      <div key={c.id} className={`rounded-2xl p-4 ring-1 ${c.overdue ? "ring-red-300" : "ring-line"}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-medium">{c.name}</div>
+                          <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            c.status === "received" ? "bg-leaf-soft text-emerald" : c.overdue ? "bg-red-50 text-red-700" : "bg-soft-pink text-plum"}`}>
+                            {c.overdue ? t.late : c.status_label}</span>
+                        </div>
+                        <div className="mt-1.5 text-sm text-muted">
+                          {c.ack_number ? <>{t.ack}: <b className="font-mono text-ink">{c.ack_number}</b> · {c.office}{c.expected_by ? ` · ${t.expected}: ${c.expected_by}` : ""}</> : t.notFiled}
+                        </div>
+                        {c.ack_number && c.status !== "received" && (
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <button onClick={() => checkin(c.id, true)} className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald py-3 font-semibold text-white"><Icon name="check" className="h-4 w-4" />{t.came}</button>
+                            <button onClick={() => checkin(c.id, false)} className="rounded-xl bg-white py-3 ring-1 ring-line">{t.notYet}</button>
+                          </div>
+                        )}
+                        {c.grievance && <button onClick={() => setLetter(c.grievance || null)} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-50 py-2.5 text-sm font-medium text-red-700"><Icon name="file" className="h-4 w-4" />{t.letter}</button>}
+                      </div>
+                    ))}
+                  </div>
+                  {letter && (
+                    <div className="mt-3 rounded-2xl p-4 ring-1 ring-red-200">
+                      <pre className="whitespace-pre-wrap font-serif text-sm">{letter}</pre>
+                      <div className="mt-3 flex gap-2">
+                        <button onClick={() => navigator.clipboard?.writeText(letter)} className="flex items-center gap-1.5 rounded-full bg-soft-pink px-4 py-2 text-sm text-plum"><Icon name="copy" className="h-4 w-4" />Copy</button>
+                        <button onClick={() => setLetter(null)} className="rounded-full px-4 py-2 text-sm ring-1 ring-line">{t.close}</button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {tab === "career" && (
+              <>
+                {(!career?.complete || editCareer) ? (
+                  <div className="fade-up grid w-full gap-5 rounded-3xl bg-white p-5 ring-1 ring-line">
+                    <p className="flex gap-2 text-[17px] leading-relaxed text-ink"><Icon name="grad" className="mt-1 h-5 w-5 flex-none text-marigold" />{t.careerIntro}</p>
+                    {choiceGrid("education_level", t.eduQ, EDU_ICON)}
+                    {choiceGrid("past_experience", t.expQ, EXP_ICON)}
+                    {choiceGrid("work_preference", t.prefQ, PREF_ICON)}
+                    <button onClick={saveCareer} disabled={!pick.education_level || thinking}
+                      className="flex items-center justify-center gap-2 rounded-2xl bg-plum py-4 text-lg font-semibold text-white">
+                      {thinking ? <Spinner className="h-5 w-5" /> : <Icon name="sparkle" className="h-5 w-5 text-marigold" />}{t.showJobs}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
+                    {[career.profile.education_label, career.profile.experience_label, career.profile.preference_label].filter(Boolean).map((l) => (
+                      <span key={l} className="rounded-full bg-soft-pink px-3 py-1 text-sm font-semibold text-plum">{l}</span>
+                    ))}
+                    <button onClick={() => setEditCareer(true)} className="ml-auto text-sm font-semibold text-marigold">{t.change}</button>
+                  </div>
+                )}
+                {career && career.govt.length > 0 && (<><Section tone="plum" icon="building" title={t.govt} /><div className="grid w-full gap-2.5">{career.govt.map(careerCard)}</div></>)}
+                {career && career.private.length > 0 && (<><Section tone="leaf" icon="laptop" title={t.pvt} /><div className="grid w-full gap-2.5">{career.private.map(careerCard)}</div></>)}
+                {career && career.support.length > 0 && (<><Section tone="gold" icon="tools" title={t.support} /><div className="grid w-full gap-2.5 sm:grid-cols-2">{career.support.map(careerCard)}</div></>)}
+                {career && <p className="flex gap-2 text-sm text-muted"><Icon name="info" className="mt-0.5 h-4 w-4 flex-none" />{career.note}</p>}
+
+                <div className="w-full rounded-3xl bg-plum p-5 text-white">
+                  <div className="flex items-center gap-2 font-serif text-xl font-semibold"><Icon name="file" className="h-5 w-5 text-marigold" />{t.resume}</div>
+                  <p className="mt-1 text-white/75">{t.resumeSub}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button onClick={() => { setResumeMode(true); voice.stopSpeaking(); voice.setTranscript(""); voice.startListening(); }}
+                      disabled={!voice.supported}
+                      className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold ${resumeMode && voice.listening ? "bg-[#b8334a]" : "bg-marigold"} text-white`}>
+                      <Icon name="mic" className="h-5 w-5" />{resumeMode && voice.listening ? t.listening : t.resume}
+                    </button>
+                    <button onClick={() => buildResume()} className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-semibold text-white ring-1 ring-white/20">
+                      {thinking ? <Spinner className="h-5 w-5" /> : <Icon name="printer" className="h-5 w-5" />}{t.makeResume}
+                    </button>
+                  </div>
+                  {resumeMode && voice.transcript && <p className="mt-3 text-white/80">{voice.transcript}</p>}
+                </div>
+                {ErrorBar}
+              </>
+            )}
+            <button onClick={() => { voice.stopSpeaking(); setStep("talk"); }} className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted"><Icon name="mic" className="h-4 w-4" />{t.tap}</button>
+          </>
+        )}
       </section>
     </main>
   );

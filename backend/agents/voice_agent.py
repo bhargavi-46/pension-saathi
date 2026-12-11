@@ -1066,6 +1066,8 @@ def _publish(widow_id: str, lang: str, results: list) -> dict:
     if ex.get("docs_missing") or ex.get("in_laws_holding_docs"):
         parts.append(say("papers_plan", lang))
     car = career_for(widow_id, lang)
+    log_action(widow_id, "career", f"Second Innings: {len(car['govt'])} government, {len(car['private'])} private "
+                                   f"paths and {len(car['support'])} skill/loan schemes from her education and work")
     if car["count"]:
         parts.append(say("career", lang, n=car["count"]))
     parts.append(say("next", lang))
@@ -1084,7 +1086,28 @@ def career_for(widow_id: str, lang: str) -> dict:
         ex = vp.facts()
         prof = dict(ex.get("career") or {}, age=widow.age, state=widow.state)
         db.commit()
-    return career.match(prof, lang)
+    out = career.match(prof, lang)
+    if lang != "en":  # job details in her language (one cached AI call)
+        slots = []
+        for item in out["govt"] + out["private"] + out["support"]:
+            for f in ("what", "how", "bridge", "warn", "pay"):
+                if item.get(f):
+                    slots.append((item, f, None))
+            for i, n in enumerate(item.get("notes") or []):
+                slots.append((item, "notes", i))
+        slots.append((out, "note", None))
+        texts = [(o[f][i] if i is not None else o[f]) for o, f, i in slots]
+        try:
+            done, ok = translate_many(texts, lang)
+        except Exception:
+            done, ok = texts, False
+        if ok:
+            for (o, f, i), tx in zip(slots, done):
+                if i is None:
+                    o[f] = tx
+                else:
+                    o[f][i] = tx
+    return out
 
 
 def set_career(widow_id: str, fields: dict, lang: str) -> dict:

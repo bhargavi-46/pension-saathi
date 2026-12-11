@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdf9f6;
-  --foreground: #2b1020;
-  /* Pension Saathi palette (matches the pitch deck) */
-  --aubergine: #3b1429;
-  --aubergine-light: #5a2440;
-  --gold: #c8851c;
-  --gold-light: #e8a94a;
-  --soft-pink: #f7ebed;
+  /* Pension Saathi: warm ivory, deep plum, marigold, emerald */
+  --background: #faf6f0;
+  --foreground: #2a1020;
+  --aubergine: #3d142b;       /* deep plum */
+  --aubergine-light: #5c2745;
+  --gold: #d98a18;            /* marigold */
+  --gold-light: #f2b24a;
+  --soft-pink: #f3e9ec;       /* plum tint */
   --wa-green: #075e54;
   --wa-bubble: #dcf8c6;
   --font-playfair: Georgia, "Times New Roman", "Noto Serif", serif;
@@ -25,20 +25,25 @@
   --color-wa-green: var(--wa-green);
   --color-wa-bubble: var(--wa-bubble);
   --font-sans: var(--font-mukta), var(--font-telugu), ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --color-ink: #2a1320;
-  --color-muted: #7a6670;
-  --color-line: #efe3e6;
-  --color-cream: #fbf7f3;
-  --color-leaf: #1f8a5b;
-  --color-leaf-soft: #e6f4ec;
-  --color-amber-soft: #fdf3e2;
-  --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
+  --color-ink: #2a1020;
+  --color-muted: #6f5d66;
+  --color-line: #ebe0d6;
+  --color-cream: #faf6f0;
+  --color-ivory: #faf6f0;
+  --color-plum: #3d142b;
+  --color-marigold: #d98a18;
+  --color-emerald: #157a5c;
+  --color-leaf: #157a5c;
+  --color-leaf-soft: #e3f2ec;
+  --color-amber-soft: #fcf1de;
+  --font-serif: var(--font-fraunces), var(--font-serif-deva), Georgia, "Noto Serif", serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-size: 18px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -134,4 +139,24 @@ button:disabled {
   .btn {
     box-shadow: none !important;
   }
+}
+
+/* Mic orb: a soft marigold glow that breathes, so it reads as "tap me" */
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 138, 24, 0.45), 0 18px 40px -12px rgba(61, 20, 43, 0.55); }
+  50% { box-shadow: 0 0 0 22px rgba(217, 138, 24, 0), 0 18px 40px -12px rgba(61, 20, 43, 0.55); }
+}
+.orb-glow { animation: breathe 2.6s ease-in-out infinite; }
+
+.paper-grain {
+  background-image: radial-gradient(rgba(61, 20, 43, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+.drawer-in { animation: drawer-in 0.25s ease-out both; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }
