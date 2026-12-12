@@ -14,6 +14,8 @@ channel simply falls back to text — nothing crashes.
 """
 
 import os
+import re
+import time
 
 import requests
 from dotenv import load_dotenv
@@ -45,15 +47,21 @@ SARVAM_SPEAKER = os.getenv("SARVAM_SPEAKER", "priya").strip()
 class VoiceService:
     def __init__(self) -> None:
         self.tts_enabled = bool(ELEVEN_KEY or SARVAM_KEY)
+        self.quota_out_until = 0.0  # Sarvam said "no credits": stop calling it for a while
         self.stt_enabled = bool(SARVAM_KEY or ELEVEN_KEY)
         print(
             f"[voice] TTS: {'on' if self.tts_enabled else 'off'} ({TTS_PROVIDER}) | "
             f"STT: {'on' if self.stt_enabled else 'off'} ({STT_PROVIDER})"
         )
 
+    def tts_available(self) -> bool:
+        return self.tts_enabled and time.time() >= self.quota_out_until
+
     # ---------------------------------------------------------- Text -> Speech
     def text_to_speech(self, text: str, lang: str = "hi") -> bytes | None:
         """Return spoken audio (mp3/wav bytes) for `text`, or None if disabled."""
+        if not self.tts_available():
+            return None
         try:
             if TTS_PROVIDER == "sarvam" and SARVAM_KEY:
                 return self._sarvam_tts(text, lang)
@@ -64,6 +72,9 @@ class VoiceService:
         except requests.HTTPError as e:
             body = e.response.text[:300] if e.response is not None else ""
             print(f"[voice] TTS failed: {str(e)[:120]} | body: {body}")
+            if e.response is not None and e.response.status_code in (402, 429):
+                # Out of credits / rate-limited: the app falls back to the phone's own voice.
+                self.quota_out_until = time.time() + (900 if e.response.status_code == 402 else 30)
         except Exception as e:
             print(f"[voice] TTS failed: {str(e)[:120]}")
         return None
@@ -83,6 +94,30 @@ class VoiceService:
         return r.content  # mp3
 
     def _sarvam_tts(self, text: str, lang: str) -> bytes:
+        """Sarvam takes at most 500 characters per request: speak long text
+        sentence by sentence and join the MP3 pieces (MP3 frames concatenate)."""
+        if len(text) <= 480:
+            return self._sarvam_tts_one(text, lang)
+        parts, cur = [], ""
+        for sent in re.split(r"(?<=[।.!?])\s+", text):
+            while len(sent) > 480:  # a single very long sentence: cut at a comma or space
+                cut = max(sent.rfind(",", 0, 480), sent.rfind(" ", 0, 480)) or 480
+                parts.append(sent[:cut + 1].strip())
+                sent = sent[cut + 1:].strip()
+            if cur and len(cur) + len(sent) + 1 > 480:
+                parts.append(cur)
+                cur = sent
+            else:
+                cur = f"{cur} {sent}".strip()
+        if cur:
+            parts.append(cur)
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            audio = list(ex.map(lambda t: self._sarvam_tts_one(t, lang), parts))
+        return b"".join(audio)
+
+    def _sarvam_tts_one(self, text: str, lang: str) -> bytes:
         import base64
 
         r = requests.post(

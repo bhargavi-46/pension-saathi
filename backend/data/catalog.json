@@ -1,8 +1,54 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-12",
  "source": "myscheme.gov.in",
- "count": 67,
+ "count": 69,
  "schemes": [
+  {
+   "name": "Mission Vatsalya Sponsorship (children of widows)",
+   "state": "Central",
+   "category": "children",
+   "beneficiary": "child",
+   "amount": 4000,
+   "period": "month",
+   "where": "child_welfare",
+   "child": {
+    "age_min": 0,
+    "age_max": 17,
+    "girls_only": false,
+    "in_school": false
+   },
+   "conditions": [
+    {
+     "fact": "annual_income",
+     "op": "lte",
+     "value": 96000
+    }
+   ],
+   "always_check": {
+    "hi": "ज़िला बाल संरक्षण समिति की मंज़ूरी (गाँव में आय ₹72,000/साल तक)",
+    "te": "జిల్లా బాలల సంరక్షణ కమిటీ ఆమోదం (గ్రామంలో ఆదాయం ₹72,000/సం వరకు)",
+    "en": "approval by the district sponsorship committee (in villages, income up to ₹72,000 a year)"
+   },
+   "benefit": "₹4,000 a month for each child under 18 whose mother is a widow, so the child can stay with the family and keep studying. Family income up to ₹72,000 a year in villages or ₹96,000 in towns.",
+   "documents": [
+    "Child's Aadhaar",
+    "Child's birth certificate",
+    "Husband's death certificate",
+    "Mother's Aadhaar",
+    "Income certificate",
+    "School certificate (if studying)",
+    "Bank account (joint with child)"
+   ],
+   "how_to_apply": "Apply at the District Child Protection Unit (DCPU) in the district Women & Child Development office; the anganwadi worker or block office can give the form. A sponsorship committee decides.",
+   "source_url": "https://wcd.gov.in/child/mission_vatsalya",
+   "checked": "2026-12-12",
+   "names": {
+    "hi": "मिशन वात्सल्य स्पॉन्सरशिप (बच्चों के लिए ₹4,000/माह)",
+    "te": "మిషన్ వాత్సల్య స్పాన్సర్‌షిప్ (పిల్లలకు నెలకు ₹4,000)"
+   },
+   "id": "mission-vatsalya-sponsorship",
+   "group": null
+  },
   {
    "name": "National Family Benefit Scheme",
    "state": "Central",
@@ -41,7 +87,43 @@
     "te": "జాతీయ కుటుంబ ప్రయోజన పథకం"
    },
    "id": "nfbs",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
+   "child": null,
+   "group": null
+  },
+  {
+   "name": "Ayushman Bharat PM-JAY (free hospital care for the family)",
+   "state": "Central",
+   "category": "health",
+   "beneficiary": "widow",
+   "amount": null,
+   "period": null,
+   "where": "csc",
+   "conditions": [
+    {
+     "fact": "bpl",
+     "op": "is",
+     "value": true
+    }
+   ],
+   "always_check": {
+    "hi": "परिवार का नाम आयुष्मान सूची में है या नहीं (beneficiary.nha.gov.in पर देखें)",
+    "te": "కుటుంబం ఆయుష్మాన్ జాబితాలో ఉందా (beneficiary.nha.gov.in లో చూడండి)",
+    "en": "whether the family is on the Ayushman list (check on beneficiary.nha.gov.in)"
+   },
+   "benefit": "Free hospital treatment up to ₹5 lakh a year for the whole family, children included, at listed government and private hospitals. Not cash.",
+   "documents": [
+    "Aadhaar",
+    "Ration card"
+   ],
+   "how_to_apply": "Check your name at beneficiary.nha.gov.in or a CSC, then get the Ayushman card made at the CSC or an empanelled hospital.",
+   "source_url": "https://beneficiary.nha.gov.in",
+   "checked": "2026-12-12",
+   "names": {
+    "hi": "आयुष्मान भारत (परिवार का ₹5 लाख तक मुफ़्त इलाज)",
+    "te": "ఆయుష్మాన్ భారత్ (కుటుంబానికి ₹5 లక్షల వరకు ఉచిత వైద్యం)"
+   },
+   "id": "pmjay",
    "child": null,
    "group": null
   },
@@ -76,7 +158,7 @@
    "where": "bank",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/pmjjby",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "प्रधानमंत्री जीवन ज्योति बीमा",
     "te": "ప్రధానమంత్రి జీవన్ జ్యోతి బీమా"
@@ -118,7 +200,7 @@
     "te": "ప్రధానమంత్రి సురక్ష బీమా"
    },
    "id": "pmsby",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "child": null,
    "group": null
   },
@@ -187,7 +269,7 @@
    "where": "epfo",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/eps",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "EPFO विधवा पेंशन (EPS)",
     "te": "EPFO వితంతు పింఛను (EPS)"
@@ -267,7 +349,7 @@
     "te": "ఇందిరా గాంధీ జాతీయ వితంతు పింఛను"
    },
    "id": "ignwps",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "child": null,
    "group": "widow_pension"
   },
@@ -298,7 +380,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/aniwps",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -325,7 +407,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/tv",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -358,7 +440,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/sftfe",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -425,7 +507,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/dbsapbandocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -433,10 +515,10 @@
    "state": "Bihar",
    "category": "pension",
    "beneficiary": "widow",
-   "amount": 400,
+   "amount": 1100,
    "period": "month",
    "where": "csc",
-   "benefit": "₹400 a month for widows aged 18–39 in Bihar with family income below ₹60,000 a year (from 40, the national widow pension with state top-up applies).",
+   "benefit": "₹1,100 a month (raised from ₹400 in July 2025) for widows aged 18–39 in Bihar with family income below ₹60,000 a year, paid into the bank on the 10th of each month (from 40, the national widow pension with state top-up applies).",
    "conditions": [
     {
      "fact": "age",
@@ -460,8 +542,8 @@
     "Age proof"
    ],
    "how_to_apply": "Apply at the block RTPS counter or on serviceonline.bihar.gov.in.",
-   "source_url": "https://serviceonline.bihar.gov.in",
-   "checked": "earlier research, Nov 2026 (official portal)",
+   "source_url": "https://www.sspmis.bihar.gov.in/aboutUs",
+   "checked": "2026-12-12 (sspmis.bihar.gov.in: Rs.1100 per month)",
    "names": {
     "hi": "लक्ष्मीबाई सामाजिक सुरक्षा पेंशन (बिहार)"
    },
@@ -496,7 +578,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fpbbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -525,7 +607,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fsdcwdw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -559,7 +641,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ptwadwc",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -587,7 +669,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/vdrry",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -624,7 +706,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwpschh",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -652,7 +734,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/nsmedsy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -686,7 +768,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fawdsddaw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -732,7 +814,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/dpswdwp",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "दिल्ली विधवा पेंशन"
    },
@@ -770,7 +852,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/adasgbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -803,7 +885,7 @@
    "where": "bank",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/gaisguj1",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -850,7 +932,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/gspsg",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "गंगा स्वरूपा पेंशन (गुजरात)"
    },
@@ -881,7 +963,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fasgbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -909,7 +991,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fadcs",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -937,7 +1019,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/gsfmoddw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -965,7 +1047,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/cmfbs",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1005,7 +1087,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ptwadw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1033,7 +1115,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mtamsy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1061,7 +1143,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mmvenay",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1102,7 +1184,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/wdenp",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1146,7 +1228,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwpsjak",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1172,7 +1254,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fafejkbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1192,7 +1274,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fatdicodorw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1258,7 +1340,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/faexgkbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1278,7 +1360,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwpsl",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1305,7 +1387,7 @@
    "where": "school",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/sfg",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1336,7 +1418,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mkkpy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "मुख्यमंत्री कल्याणी पेंशन (मध्य प्रदेश)"
    },
@@ -1374,7 +1456,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/baepsicodouldwact",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1402,7 +1484,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/sgngs",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1441,7 +1523,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/inyts",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1461,7 +1543,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwpsn",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1488,7 +1570,7 @@
    "where": "school",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/gssy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1508,7 +1590,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/affeobocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1544,7 +1626,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mbpy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "मधु बाबू पेंशन योजना (ओडिशा)"
    },
@@ -1581,7 +1663,7 @@
    "where": "child_welfare",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/eacw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1615,7 +1697,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/gmawd",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1654,7 +1736,7 @@
    "where": "child_welfare",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/oadp",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1687,7 +1769,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/dcps",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1717,7 +1799,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/wdwps",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1750,7 +1832,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/pyr",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "पालनहार योजना (6–18 साल के बच्चे)"
    },
@@ -1790,7 +1872,7 @@
     "hi": "पालनहार योजना (6 साल से छोटे बच्चे)"
    },
    "id": "pyr-young",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1826,7 +1908,7 @@
    "where": "agriculture",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/rgkssy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -1862,7 +1944,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/cmenspy",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "मुख्यमंत्री एकल नारी सम्मान पेंशन (राजस्थान)"
    },
@@ -1903,7 +1985,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignvpyrr",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "names": {
     "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन (राजस्थान)"
    },
@@ -1946,7 +2028,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwps-sikkim",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -1979,7 +2061,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/fsnbcpw",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -2018,7 +2100,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/ignwpstn",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -2058,7 +2140,7 @@
     "hi": "रायथु बीमा (तेलंगाना)"
    },
    "id": "rythu-bima",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "child": null,
    "group": null
   },
@@ -2138,7 +2220,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mssp-vm",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": "widow_pension"
   },
   {
@@ -2173,7 +2255,7 @@
    "where": "agriculture",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/kdky",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -2240,7 +2322,7 @@
    "where": "labour",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/feftcwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   },
   {
@@ -2266,7 +2348,7 @@
    "where": "csc",
    "claim_deadline": null,
    "source_url": "https://www.myscheme.gov.in/schemes/mmssydfahbocwwb",
-   "checked": "2026-12-07",
+   "checked": "2026-12-12",
    "group": null
   }
  ]

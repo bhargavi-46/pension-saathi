@@ -1,61 +1,71 @@
 {
   "base": "http://localhost:3000",
-  "at": "2026-12-11T17:05:38.051Z",
+  "at": "2026-12-12T19:41:17.617Z",
   "results": [
     {
       "name": "1. /dashboard/demo-widow loads with no console errors and no 500s",
       "ok": true,
-      "ms": 3225
+      "ms": 3247
     },
     {
       "name": "2. hi: speak-or-type story → consent → plan in हिंदी",
       "ok": true,
-      "ms": 14930
+      "ms": 14724
     },
     {
       "name": "2. te: speak-or-type story → consent → plan in తెలుగు",
       "ok": true,
-      "ms": 19304
+      "ms": 13500
     },
     {
       "name": "2. en: speak-or-type story → consent → plan in English",
       "ok": true,
-      "ms": 9397
+      "ms": 16210
     },
     {
       "name": "3. Persona Sunita: one click → money plan with schemes",
       "ok": true,
-      "ms": 2097
+      "ms": 24692
     },
     {
       "name": "3. Persona Lakshmi: one click → money plan with schemes",
       "ok": true,
-      "ms": 2114
+      "ms": 14656
     },
     {
       "name": "4. Kavita (graduate, ex-private): EPF pension + insurance, govt age relaxation, private jobs, resume",
       "ok": true,
-      "ms": 12473
+      "ms": 20509
     },
     {
       "name": "5. Missing facts: Saathi pauses to ask, then resumes to the plan",
       "ok": true,
-      "ms": 90889
+      "ms": 90701
     },
     {
       "name": "6. Junk/blurry upload handled (no 500) and Anita vs Sunita mismatch → affidavit",
       "ok": true,
-      "ms": 25879
+      "ms": 23260
     },
     {
       "name": "7. Papers are encrypted in the database (no plaintext names or Aadhaar numbers)",
       "ok": true,
-      "ms": 30
+      "ms": 27
+    },
+    {
+      "name": "9. Saathi shows and says what it understood, and she can correct it by voice",
+      "ok": true,
+      "ms": 6311
+    },
+    {
+      "name": "10. Tapping a scheme opens a step-by-step guide and the full guide plays",
+      "ok": true,
+      "ms": 19855
     },
     {
       "name": "8. Whole run: zero browser console errors and zero server 500s",
       "ok": true,
-      "ms": 1143
+      "ms": 1116
     }
   ],
   "consoleErrors": [],

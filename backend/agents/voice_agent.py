@@ -23,7 +23,9 @@ Everything here works without any API key.
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
 
 from agents import discovery_agent
 from agents.onboarding_agent import (
@@ -900,9 +902,22 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
         log_action(widow_id, "voice", f"🎙️ Understood from her words: {', '.join(got)}",
                    {k: facts.get(k) for k in got})
 
+    # A real piece of her story (not a one-word answer): say back what was
+    # understood, so she can catch "Suna" when she said "Sunita".
+    heard = heard_items(facts, lang) if not pending.startswith("fact:") else []
+    heard = heard if len(heard) >= 2 else []
+
+    def with_heard(r: dict) -> dict:
+        if heard:
+            ack = say("ack", lang)
+            body = r["reply"][len(ack):].lstrip() if r["reply"].startswith(ack) else r["reply"]
+            r["reply"] = heard_line(heard, lang) + " " + body
+            r["heard"] = heard
+        return r
+
     if missing:
         lead = say("ack", lang) + " " if changed else ""
-        return _reply(widow_id, lead + say(f"ask_{missing}", lang), "story", None, profile)
+        return with_heard(_reply(widow_id, lead + say(f"ask_{missing}", lang), "story", None, profile))
 
     if pending.startswith("fact:") and not understood and not _retried(widow_id, pending):
         # Didn't catch it: ask the same question once more, simply.
@@ -916,7 +931,56 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
 
     if results_ready and not changed:
         return _reply(widow_id, say("next", lang), "results", None, profile)
-    return _engine_step(widow_id, lang)
+    return with_heard(_engine_step(widow_id, lang))
+
+
+HEARD_LABEL = {
+    "hi": {"name": "नाम", "place": "जगह", "age": "उम्र", "children_count": "बच्चे", "husband_occupation": "पति का काम",
+           "education_level": "आपकी पढ़ाई", "lead": "मैंने यह सुना —", "fix": "कुछ गलत हो तो बोलकर ठीक कर दीजिए, जैसे 'मेरा नाम सुनीता है'।",
+           "years": "{n} साल"},
+    "te": {"name": "పేరు", "place": "ఊరు", "age": "వయస్సు", "children_count": "పిల్లలు", "husband_occupation": "భర్త పని",
+           "education_level": "మీ చదువు", "lead": "నేను విన్నది —", "fix": "ఏదైనా తప్పుంటే చెప్పి సరిచేయండి, ఉదా. 'నా పేరు లక్ష్మి'.",
+           "years": "{n} ఏళ్ళు"},
+    "en": {"name": "Name", "place": "Place", "age": "Age", "children_count": "Children", "husband_occupation": "Husband's work",
+           "education_level": "Your studies", "lead": "Here is what I heard —", "fix": "If anything is wrong, just say it again, like 'My name is Sunita'.",
+           "years": "{n} years"},
+}
+OCC_LABEL = {
+    "farmer": {"hi": "किसान", "te": "రైతు", "en": "farmer"}, "laborer": {"hi": "मज़दूर", "te": "కూలీ", "en": "labourer"},
+    "driver": {"hi": "ड्राइवर", "te": "డ్రైవర్", "en": "driver"},
+    "government job": {"hi": "सरकारी नौकरी", "te": "ప్రభుత్వ ఉద్యోగం", "en": "government job"},
+    "private job": {"hi": "प्राइवेट नौकरी", "te": "ప్రైవేట్ ఉద్యోగం", "en": "private job"},
+    "shopkeeper": {"hi": "दुकानदार", "te": "దుకాణదారు", "en": "shopkeeper"},
+}
+
+
+def heard_items(facts: dict, lang: str) -> list[dict]:
+    """The facts Saathi took from her words, as short label/value pairs she can check."""
+    L = HEARD_LABEL.get(lang, HEARD_LABEL["en"])
+    out = []
+    if facts.get("name"):
+        out.append({"key": "name", "label": L["name"], "value": facts["name"]})
+    place = ", ".join(x for x in (facts.get("district"), facts.get("state")) if x)
+    if place:
+        out.append({"key": "place", "label": L["place"], "value": place})
+    if facts.get("age"):
+        out.append({"key": "age", "label": L["age"], "value": L["years"].format(n=facts["age"])})
+    if facts.get("children_count") is not None:
+        out.append({"key": "children_count", "label": L["children_count"], "value": str(facts["children_count"])})
+    if facts.get("husband_occupation"):
+        occ = OCC_LABEL.get(facts["husband_occupation"], {})
+        out.append({"key": "husband_occupation", "label": L["husband_occupation"],
+                    "value": occ.get(lang, occ.get("en", facts["husband_occupation"]))})
+    if facts.get("education_level"):
+        out.append({"key": "education_level", "label": L["education_level"],
+                    "value": career.EDU_LABEL[facts["education_level"]].get(lang, career.EDU_LABEL[facts["education_level"]]["en"])})
+    return out
+
+
+def heard_line(items: list[dict], lang: str) -> str:
+    L = HEARD_LABEL.get(lang, HEARD_LABEL["en"])
+    stop = "। " if lang in ("hi", "mr") else ". "
+    return f"{L['lead']} " + ", ".join(f"{i['label']}: {i['value']}" for i in items) + stop + L["fix"]
 
 
 def _reply(widow_id: str, reply: str, stage: str, action: str | None, profile: dict | None = None,
@@ -1093,7 +1157,7 @@ def career_for(widow_id: str, lang: str) -> dict:
     out = career.match(prof, lang)
     if lang != "en":  # job details in her language (one cached AI call)
         slots = []
-        for item in out["govt"] + out["private"] + out["support"]:
+        for item in out["fast"] + out["govt"] + out["private"] + out["support"]:
             for f in ("what", "how", "bridge", "warn", "pay"):
                 if item.get(f):
                     slots.append((item, f, None))
@@ -1400,7 +1464,22 @@ RECOVERY_STEPS_LOCAL = {
 }
 
 LANG_NAME = {"hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}
-_TRANSLATION_CACHE: dict[tuple[str, str], str] = {}
+# Saved translations of catalogue text (scripts/warm_translations.py), so the
+# scheme guides speak her language even when the AI is busy or rate-limited.
+_TRANSLATIONS_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "translations.json")
+try:
+    _TRANSLATION_CACHE: dict[tuple[str, str], str] = {
+        (lg, src): dst for lg, table in json.load(open(_TRANSLATIONS_FILE, encoding="utf-8")).items()
+        for src, dst in table.items()}
+except (OSError, ValueError):
+    _TRANSLATION_CACHE = {}
+
+
+def save_translations() -> None:
+    table: dict[str, dict[str, str]] = {}
+    for (lg, src), dst in sorted(_TRANSLATION_CACHE.items()):
+        table.setdefault(lg, {})[src] = dst
+    json.dump(table, open(_TRANSLATIONS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
 
 def translate_many(texts: list[str], lang: str) -> tuple[list[str], bool]:
@@ -1421,13 +1500,17 @@ def translate_many(texts: list[str], lang: str) -> tuple[list[str], bool]:
             "BOCW, EPFO, RTPS), website addresses and people's names unchanged. Return ONLY a JSON "
             "object with the same keys.\n" + json.dumps(src, ensure_ascii=False)
         )
-        try:
-            raw = gemini_service.chat(prompt)
-            m = re.search(r"\{.*\}", raw, re.S)
-            out = json.loads(m.group(0)) if m else {}
-        except Exception as e:
-            print(f"[voice] packet translation failed: {str(e)[:120]}")
-            out = {}
+        out = {}
+        for attempt in range(2):  # the free AI tier rate-limits; wait and try once more
+            try:
+                raw = gemini_service.chat(prompt)
+                m = re.search(r"\{.*\}", raw, re.S)
+                out = json.loads(m.group(0)) if m else {}
+                if out:
+                    break
+            except Exception as e:
+                print(f"[voice] packet translation failed: {str(e)[:120]}")
+            time.sleep(2)
         for key, text in src.items():
             val = out.get(key) if isinstance(out, dict) else None
             if isinstance(val, str) and val.strip():
@@ -1462,6 +1545,109 @@ def office_text(scheme: dict, state: str | None) -> str:
     from services.documents import DEFAULT_OFFICE, STATE_OFFICE
 
     return STATE_OFFICE.get(state or "", DEFAULT_OFFICE)
+
+
+# ───────────────────────────────────────────── one scheme, step by step
+GUIDE_LABEL = {
+    "hi": {"check": "पहले यह पक्का करें", "docs": "ये कागज़ तैयार रखें", "where": "कहाँ जाएँ", "do": "वहाँ क्या करें",
+           "after": "उसके बाद", "have": "आपके पास है", "need": "लाना है", "sure": "यह आपका पक्का हक़ है",
+           "maybe": "यह आपको मिल सकता है, पर पहले एक जाँच होगी", "code": "काउंटर पर अपना केस कोड {code} दिखाइए — फ़ॉर्म पहले से भरे हुए हैं।",
+           "receipt": "रसीद नंबर ज़रूर लीजिए और संभाल कर रखिए।", "days": "आम तौर पर लगभग {d} दिन में फ़ैसला आता है। "
+           "उसके बाद साथी आपसे पूछेगी कि पैसा आया या नहीं; देर हुई तो शिकायत पत्र बना देगी।",
+           "pfms": "बैंक में पैसा आया या नहीं, pfms.nic.in पर 'Know Your Payments' में भी देख सकती हैं।",
+           "per_year": "हर साल", "one_time": "एक बार", "intro": "{name} के बारे में आराम से समझिए।", "step": "कदम {n}"},
+    "te": {"check": "ముందు ఇది నిర్ధారించుకోండి", "docs": "ఈ కాగితాలు సిద్ధం చేసుకోండి", "where": "ఎక్కడికి వెళ్ళాలి",
+           "do": "అక్కడ ఏమి చేయాలి", "after": "ఆ తర్వాత", "have": "మీ దగ్గర ఉంది", "need": "తీసుకురావాలి",
+           "sure": "ఇది మీకు ఖచ్చితంగా వస్తుంది", "maybe": "ఇది రావచ్చు, కానీ ముందు ఒక తనిఖీ ఉంటుంది",
+           "code": "కౌంటర్‌లో మీ కేస్ కోడ్ {code} చూపించండి — ఫారాలు ముందే నింపి ఉన్నాయి.",
+           "receipt": "రసీదు నంబర్ తప్పకుండా తీసుకుని జాగ్రత్తగా ఉంచుకోండి.",
+           "days": "సాధారణంగా సుమారు {d} రోజుల్లో నిర్ణయం వస్తుంది. ఆ తర్వాత డబ్బు వచ్చిందా అని సాథీ అడుగుతుంది; ఆలస్యమైతే ఫిర్యాదు లేఖ తయారు చేస్తుంది.",
+           "pfms": "బ్యాంకులో డబ్బు వచ్చిందో pfms.nic.in లో 'Know Your Payments' లో కూడా చూడవచ్చు.",
+           "per_year": "ప్రతి సంవత్సరం", "one_time": "ఒకసారి", "intro": "{name} గురించి నెమ్మదిగా తెలుసుకోండి.", "step": "అడుగు {n}"},
+    "en": {"check": "First, confirm this", "docs": "Keep these papers ready", "where": "Where to go", "do": "What to do there",
+           "after": "After that", "have": "You have it", "need": "Bring this", "sure": "This is surely yours",
+           "maybe": "You may get this, but there is a check first",
+           "code": "Show your case code {code} at the counter — the forms are already filled.",
+           "receipt": "Always take the receipt number and keep it safe.",
+           "days": "A decision usually comes in about {d} days. Then Saathi will ask whether the money came, and write a complaint letter if it is late.",
+           "pfms": "You can also check bank payments on pfms.nic.in under 'Know Your Payments'.",
+           "per_year": "every year", "one_time": "one time", "intro": "Let me explain {name} slowly.", "step": "Step {n}"},
+}
+_DOC_MATCH = [("death_certificate", r"death"), ("aadhaar", r"aadhaar|aadhar"), ("bank_passbook", r"passbook|bank account|bank details"),
+              ("ration_card", r"\bration")]
+
+
+def scheme_guide(widow_id: str, scheme_id: str, lang: str | None = None) -> dict:
+    """Everything she needs for ONE scheme, as steps, plus a slow spoken explanation."""
+    from agents.case_agent import EXPECTED_DAYS
+
+    scheme = eligibility.by_id().get(scheme_id)
+    if not scheme:
+        raise ValueError("unknown scheme")
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        claim = db.query(Claim).filter_by(widow_id=widow_id, scheme_id=scheme_id).first()
+        have = {d.doc_type for d in db.query(Document).filter_by(widow_id=widow_id).all()}
+        have |= set(vp.facts().get("docs_have") or [])
+        lang = _short_lang(lang or widow.language)
+        state, code, name_she = widow.state, widow.case_code, widow.name
+        status = "possible" if (claim and claim.status == "possible") else "confirmed"
+        value = claim.estimated_annual_value if claim else annual_value_of(scheme)
+        to_check = [t for t in (claim.reasoning or "").split("; ") if t] if claim and claim.reasoning else []
+        db.commit()
+    L = GUIDE_LABEL.get(lang, GUIDE_LABEL["en"])
+    docs = scheme.get("documents") or DEFAULT_DOCS.get(scheme.get("category"), DEFAULT_DOCS["pension"])
+    office = office_text(scheme, state)
+    how = scheme.get("how_to_apply") or ""
+    benefit = scheme.get("benefit") or ""
+    # Her language: one cached AI call for the catalogue's English text.
+    src = [benefit, office, how] + list(docs)
+    tr, _ = translate_many(src, lang) if lang != "en" else (src, False)
+    benefit_l, office_l, how_l, docs_l = tr[0], tr[1], tr[2], tr[3:]
+    name = _scheme_names([scheme], lang).get(scheme_id, scheme["name"])
+
+    doc_rows = []
+    for en, local in zip(docs, docs_l):
+        dtype = next((t for t, pat in _DOC_MATCH if re.search(pat, en, re.I)), None)
+        child_doc = bool(re.search(r"child|school|birth", en, re.I))
+        doc_rows.append({"doc": local, "doc_en": en, "have": bool(dtype and dtype in have and not child_doc)})
+
+    steps = []
+    if status == "possible" and to_check:
+        steps.append({"kind": "check", "title": L["check"], "items": to_check})
+    steps.append({"kind": "docs", "title": L["docs"], "docs": doc_rows})
+    link = scheme.get("source_url")
+    steps.append({"kind": "where", "title": L["where"], "items": [office_l], "link": link})
+    do_items = [how_l] + ([L["code"].format(code=code)] if code else []) + [L["receipt"]]
+    steps.append({"kind": "do", "title": L["do"], "items": [x for x in do_items if x]})
+    days = EXPECTED_DAYS.get(scheme.get("category", "other"), 45)
+    steps.append({"kind": "after", "title": L["after"], "items": [L["days"].format(d=days), L["pfms"]]})
+
+    when = L["one_time"] if scheme.get("period") == "one_time" else L["per_year"]
+    money = f"₹{_inr(value)} {when}" if value else ""
+    parts = [L["intro"].format(name=name), (L["sure"] if status == "confirmed" else L["maybe"]) + ".",
+             f"{money}. {benefit_l}" if money else benefit_l]
+    for n, st in enumerate(steps, 1):
+        body = st.get("items") or []
+        if st["kind"] == "docs":
+            body = [", ".join(d["doc"] for d in doc_rows)]
+        parts.append(f"{L['step'].format(n=n)}: {st['title']}. " + " ".join(body))
+    def spoken(t: str) -> str:
+        t = t.strip()
+        if code:
+            t = t.replace(code, " ".join(code))
+        return re.sub(r"\.(\s|$)", r"।\1", t) if lang in ("hi", "mr") else t
+
+    # intro + money first (plays fast), then one part per step
+    speech_parts = [spoken(" ".join(p for p in parts[:3] if p))] + [spoken(p) for p in parts[3:] if p]
+    speech = " ".join(speech_parts)
+    return {"scheme_id": scheme_id, "name": name, "status": status, "value": value, "period": scheme.get("period"),
+            "benefit": benefit_l, "online": scheme.get("where") in ("csc", "epfo"), "steps": steps,
+            "source_url": link, "speech": speech, "speech_parts": speech_parts}
+
+
+def annual_value_of(scheme: dict) -> int:
+    return eligibility.annual_value(scheme.get("amount"), scheme.get("period"))
 
 
 def build_packet(widow_id: str, lang: str | None = None) -> dict:

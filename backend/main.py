@@ -139,7 +139,9 @@ def voice_tts(body: TTSIn) -> Response:
             while len(_TTS_CACHE) > 300:  # keep the most recent lines
                 _TTS_CACHE.pop(next(iter(_TTS_CACHE)))
     if not audio:
-        raise HTTPException(503, "Server-side TTS not configured (set SARVAM_API_KEY).")
+        # No server voice right now (no key, out of credits, or the provider failed):
+        # 204 tells the app to use the phone's own voice. Not an error.
+        return Response(status_code=204, headers={"Cache-Control": "no-store", "X-TTS": "unavailable"})
     # Sarvam returns WAV, ElevenLabs returns MP3. audio/mpeg is a safe superset
     # for the <audio> element to play either — browsers sniff the container.
     return Response(content=audio, media_type="audio/mpeg",
@@ -318,7 +320,7 @@ def voice_capabilities() -> dict:
     browser's own speech recognition and speech synthesis."""
     return {
         "server_stt": voice_service.stt_enabled,
-        "server_tts": voice_service.tts_enabled,
+        "server_tts": voice_service.tts_available(),
         "ai_extraction": not gemini_service.mock,
         "languages": {
             "full": list(voice_agent.FULL_LANGS),
@@ -492,6 +494,16 @@ def scheme_catalog(state: str | None = None) -> dict:
     if state:
         items = [s for s in items if s["state"] in ("Central", state)]
     return {"count": len(items), "schemes": items}
+
+
+@app.get("/scheme/{scheme_id}/guide")
+def scheme_guide(scheme_id: str, widow_id: str, lang: str | None = None, k: str | None = None) -> dict:
+    """One scheme, step by step: what to check, papers, where to go, what to do, what happens next."""
+    _case(widow_id, k)
+    try:
+        return voice_agent.scheme_guide(widow_id, scheme_id, lang)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
 
 
 # ─────────────────────────────────────────── Second Innings (jobs)

@@ -573,10 +573,10 @@
   "state": "Bihar",
   "category": "pension",
   "beneficiary": "widow",
-  "amount": 400,
+  "amount": 1100,
   "period": "month",
   "where": "csc",
-  "benefit": "₹400 a month for widows aged 18–39 in Bihar with family income below ₹60,000 a year (from 40, the national widow pension with state top-up applies).",
+  "benefit": "₹1,100 a month (raised from ₹400 in July 2025) for widows aged 18–39 in Bihar with family income below ₹60,000 a year, paid into the bank on the 10th of each month (from 40, the national widow pension with state top-up applies).",
   "conditions": [
    {
     "fact": "age",
@@ -600,8 +600,8 @@
    "Age proof"
   ],
   "how_to_apply": "Apply at the block RTPS counter or on serviceonline.bihar.gov.in.",
-  "source_url": "https://serviceonline.bihar.gov.in",
-  "checked": "earlier research, Nov 2026 (official portal)",
+  "source_url": "https://www.sspmis.bihar.gov.in/aboutUs",
+  "checked": "2026-12-12 (sspmis.bihar.gov.in: Rs.1100 per month)",
   "names": {
    "hi": "लक्ष्मीबाई सामाजिक सुरक्षा पेंशन (बिहार)"
   }
@@ -821,6 +821,85 @@
   "names": {
    "te": "ఆసరా వితంతు పింఛను",
    "hi": "आसरा विधवा पेंशन (तेलंगाना)"
+  }
+ },
+ "mission-vatsalya-sponsorship": {
+  "add": true,
+  "name": "Mission Vatsalya Sponsorship (children of widows)",
+  "state": "Central",
+  "category": "children",
+  "beneficiary": "child",
+  "amount": 4000,
+  "period": "month",
+  "where": "child_welfare",
+  "child": {
+   "age_min": 0,
+   "age_max": 17,
+   "girls_only": false,
+   "in_school": false
+  },
+  "conditions": [
+   {
+    "fact": "annual_income",
+    "op": "lte",
+    "value": 96000
+   }
+  ],
+  "always_check": {
+   "hi": "ज़िला बाल संरक्षण समिति की मंज़ूरी (गाँव में आय ₹72,000/साल तक)",
+   "te": "జిల్లా బాలల సంరక్షణ కమిటీ ఆమోదం (గ్రామంలో ఆదాయం ₹72,000/సం వరకు)",
+   "en": "approval by the district sponsorship committee (in villages, income up to ₹72,000 a year)"
+  },
+  "benefit": "₹4,000 a month for each child under 18 whose mother is a widow, so the child can stay with the family and keep studying. Family income up to ₹72,000 a year in villages or ₹96,000 in towns.",
+  "documents": [
+   "Child's Aadhaar",
+   "Child's birth certificate",
+   "Husband's death certificate",
+   "Mother's Aadhaar",
+   "Income certificate",
+   "School certificate (if studying)",
+   "Bank account (joint with child)"
+  ],
+  "how_to_apply": "Apply at the District Child Protection Unit (DCPU) in the district Women & Child Development office; the anganwadi worker or block office can give the form. A sponsorship committee decides.",
+  "source_url": "https://wcd.gov.in/child/mission_vatsalya",
+  "checked": "2026-12-12",
+  "names": {
+   "hi": "मिशन वात्सल्य स्पॉन्सरशिप (बच्चों के लिए ₹4,000/माह)",
+   "te": "మిషన్ వాత్సల్య స్పాన్సర్‌షిప్ (పిల్లలకు నెలకు ₹4,000)"
+  }
+ },
+ "pmjay": {
+  "add": true,
+  "name": "Ayushman Bharat PM-JAY (free hospital care for the family)",
+  "state": "Central",
+  "category": "health",
+  "beneficiary": "widow",
+  "amount": null,
+  "period": null,
+  "where": "csc",
+  "conditions": [
+   {
+    "fact": "bpl",
+    "op": "is",
+    "value": true
+   }
+  ],
+  "always_check": {
+   "hi": "परिवार का नाम आयुष्मान सूची में है या नहीं (beneficiary.nha.gov.in पर देखें)",
+   "te": "కుటుంబం ఆయుష్మాన్ జాబితాలో ఉందా (beneficiary.nha.gov.in లో చూడండి)",
+   "en": "whether the family is on the Ayushman list (check on beneficiary.nha.gov.in)"
+  },
+  "benefit": "Free hospital treatment up to ₹5 lakh a year for the whole family, children included, at listed government and private hospitals. Not cash.",
+  "documents": [
+   "Aadhaar",
+   "Ration card"
+  ],
+  "how_to_apply": "Check your name at beneficiary.nha.gov.in or a CSC, then get the Ayushman card made at the CSC or an empanelled hospital.",
+  "source_url": "https://beneficiary.nha.gov.in",
+  "checked": "2026-12-12",
+  "names": {
+   "hi": "आयुष्मान भारत (परिवार का ₹5 लाख तक मुफ़्त इलाज)",
+   "te": "ఆయుష్మాన్ భారత్ (కుటుంబానికి ₹5 లక్షల వరకు ఉచిత వైద్యం)"
   }
  }
 }

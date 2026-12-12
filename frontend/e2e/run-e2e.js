@@ -202,6 +202,43 @@ print(len(rows), len(plain), len(aadhaar))`, db]).toString().trim().split(" ").m
     must(out[2] === 0, `${out[2]} rows contain a 12-digit Aadhaar-like number`);
   });
 
+  // 9 ── Saathi says back what it heard (STT heard "Suna" for "Sunita")
+  await check("9. Saathi shows and says what it understood, and she can correct it by voice", async () => {
+    await home("हिंदी");
+    await page.getByRole("button", { name: /दबाइए और/ }).first().click();
+    await page.waitForTimeout(1200);
+    await page.getByRole("button", { name: /^हाँ$/ }).first().click();
+    await page.waitForTimeout(1200);
+    await typeTurn("मेरा नाम सुना है और मेरे पति काम रमेश है और वह किसान थे और बच्चे दो है");
+    await page.getByText("साथी ने यह समझा").waitFor({ timeout: 60000 });
+    must(/सुना|Suna/.test(await reply()), "reply does not repeat the heard name");
+    await typeTurn("मेरा नाम सुनीता है, मैं राजस्थान के जयपुर से हूँ");
+    await page.getByText(/सुनीता|Sunita/).first().waitFor({ timeout: 60000 });
+    await page.screenshot({ path: path.join(SHOTS, "9-heard.png") });
+  });
+
+  // 10 ── tap a scheme: step-by-step guide, read out fully
+  await check("10. Tapping a scheme opens a step-by-step guide and the full guide plays", async () => {
+    await home();
+    await page.getByRole("button", { name: /Sunita/ }).click();
+    await waitPlan();
+    const before = serverErrors.length;
+    const tts = [];
+    const onResp = (r) => { if (r.url().includes("/voice/tts")) tts.push(r.status()); };
+    page.on("response", onResp);
+    await page.getByText(/मिशन वात्सल्य/).first().click();
+    const dlg = page.getByRole("dialog");
+    await dlg.waitFor({ timeout: 60000 });
+    const txt = await dlg.innerText();
+    must(/कागज़ तैयार/.test(txt) && /कहाँ जाएँ/.test(txt) && /क्या करें/.test(txt), "guide steps missing");
+    await dlg.getByRole("button", { name: /पूरा तरीका सुनिए/ }).click();
+    await page.waitForTimeout(12000);
+    page.off("response", onResp);
+    await page.screenshot({ path: path.join(SHOTS, "10-guide.png") });
+    must(serverErrors.length === before, "server error while playing the guide");
+    must(tts.length === 0 || tts.every((s) => s === 200 || s === 204), `voice requests failed: ${tts.join(",")}`);
+  });
+
   // 8 ── nothing broke anywhere
   await check("8. Whole run: zero browser console errors and zero server 500s", async () => {
     for (const p of ["/about", "/counter"]) await page.goto(BASE + p, { waitUntil: "networkidle" });

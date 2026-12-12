@@ -46,8 +46,10 @@ function fetchAudioBlob(text: string, shortLang: string): Promise<Blob | null> {
     cache: "no-store",
   })
     .then((r) => {
-      if (r.status === 503) serverTtsUnavailable = true; // key not set
-      return r.ok ? r.blob() : null;
+      // 204 / 503: no server voice right now (no key or out of credits) → the
+      // phone's own voice speaks instead.
+      if (r.status === 503 || r.status === 204) serverTtsUnavailable = true;
+      return r.ok && r.status !== 204 ? r.blob() : null;
     })
     .catch(() => null);
   p.then((b) => {

@@ -265,6 +265,22 @@ PRIVATE = [
      "pay": "₹5,000–₹15,000 a month", "bridge": "Start small with 5–10 regular customers; an FSSAI basic registration is cheap and quick."},
 ]
 
+# Work she can get quickly, whatever her schooling. Widows and single women
+# get priority in both under the programme guidelines.
+FAST = [
+    {"id": "mgnrega", "kind": "fast",
+     "title": {"en": "Guaranteed village work (MGNREGA)", "hi": "गाँव में पक्का काम (मनरेगा)", "te": "గ్రామంలో హామీ పని (ఉపాధి హామీ)"},
+     "what": "By law the panchayat must give work within 15 days of your written request, up to 100 days a year per household, "
+             "with wages paid into your bank account. If no work comes in 15 days, you are owed an unemployment allowance.",
+     "pay": "State wage, about ₹250–₹370 a day", "how": "Ask the Gram Panchayat for a job card (free), then give a written "
+             "request for work and keep the dated receipt.", "link": "https://nrega.nic.in", "note": "For village areas."},
+    {"id": "nrlm", "kind": "fast",
+     "title": {"en": "Join a women's self-help group (DAY-NRLM)", "hi": "महिला स्वयं सहायता समूह से जुड़ें (आजीविका मिशन)", "te": "మహిళా స్వయం సహాయక సంఘంలో చేరండి (NRLM)"},
+     "what": "Groups of 10–20 women save together and get a revolving fund of ₹20,000–₹30,000, then low-interest bank loans and "
+             "training for small work like tailoring, dairy or a shop.",
+     "how": "Ask the village community resource person or the block Aajeevika / NRLM office.", "link": "https://aajeevika.gov.in"},
+]
+
 SUPPORT = [
     {"id": "pmkvy", "kind": "support",
      "title": {"en": "Free skill training (PMKVY / Skill India)", "hi": "मुफ़्त कौशल प्रशिक्षण (PMKVY)", "te": "ఉచిత నైపుణ్య శిక్షణ (PMKVY)"},
@@ -332,8 +348,9 @@ def match(profile: dict, lang: str = "en") -> dict:
             if age and age > lim["sc_st"]:
                 continue  # over every widow limit for these exams
             notes.append(f"As a widow (not remarried) you can apply up to age {lim['general']} (General), "
-                         f"{lim['obc']} (OBC) or {lim['sc_st']} (SC/ST)." +
-                         (f" You are {age}." if age else ""))
+                         f"{lim['obc']} (OBC) or {lim['sc_st']} (SC/ST).")
+            if age:
+                notes.append({"hi": f"आपकी उम्र {age} है।", "te": f"మీ వయస్సు {age}.", "en": f"You are {age}."}[lang])
             if age and age > lim["general"]:
                 age_status = "category"
                 notes.append("At your age this depends on your category — check the notice.")
@@ -380,6 +397,11 @@ def match(profile: dict, lang: str = "en") -> dict:
         support.append({"id": s["id"], "kind": "support", "title": _t(s, lang), "title_en": s["title"]["en"],
                         "what": s["what"], "how": s["how"], "link": s["link"]})
 
+    fast = []
+    for f in FAST:
+        fast.append({"id": f["id"], "kind": "fast", "title": _t(f, lang), "title_en": f["title"]["en"], "what": f["what"],
+                     "how": f["how"], "link": f["link"], "pay": f.get("pay"), "notes": [f["note"]] if f.get("note") else []})
+
     govt.sort(key=lambda x: -x["score"])
     private.sort(key=lambda x: -x["score"])
     return {
@@ -389,8 +411,8 @@ def match(profile: dict, lang: str = "en") -> dict:
             "preference_label": PREF_LABEL.get(pref or "", {}).get(lang),
         },
         "complete": bool(edu and exp and pref),
-        "govt": govt[:6], "private": private[:5], "support": support,
-        "count": len(govt[:6]) + len(private[:5]),
+        "fast": fast, "govt": govt[:6], "private": private[:5], "support": support,
+        "count": len(fast) + len(govt[:6]) + len(private[:5]),
         "note": "Recruitment rules change with each notification. Always confirm age limits, fees and qualifications "
                 "in the official notice before applying.",
     }

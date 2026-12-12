@@ -203,7 +203,8 @@ class Result:
             "beneficiary": s.get("beneficiary"), "status": self.status, "children": self.children,
             "amount": s.get("amount"), "period": s.get("period"), "value": self.value,
             "one_time": s.get("period") == "one_time",
-            "to_check": [FACTS[f]["check"].get(lang, FACTS[f]["check"]["en"]) for f in self.unknown if f in FACTS],
+            "to_check": [FACTS[f]["check"].get(lang, FACTS[f]["check"]["en"]) for f in self.unknown if f in FACTS]
+                        + ([s["always_check"].get(lang, s["always_check"]["en"])] if s.get("always_check") else []),
             "unknown_facts": self.unknown,
             "benefit": s.get("benefit"), "source_url": s.get("source_url"), "checked": s.get("checked"),
             "where": s.get("where"),
@@ -283,7 +284,9 @@ def evaluate(catalog: list[dict], facts: dict) -> list[Result]:
                 continue
         per = annual_value(s.get("amount"), s.get("period"))
         value = per * max(kids, 1)
-        status = "possible" if unknown else "confirmed"
+        # Some schemes are decided by a committee or a list we can't see:
+        # never call those "confirmed".
+        status = "possible" if unknown or s.get("always_check") else "confirmed"
         out.append(Result(s, status, sorted(set(unknown)), [], kids if s.get("beneficiary") == "child" else 0, value))
     _one_per_group(out)
     out.sort(key=lambda r: ({"confirmed": 0, "possible": 1, "excluded": 2}[r.status], -r.value))

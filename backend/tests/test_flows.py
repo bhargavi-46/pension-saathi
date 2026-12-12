@@ -230,3 +230,54 @@ def test_brain_actions_log(case):
     agents = {e["agent_name"] for e in ev}
     assert {"voice", "discovery", "career"} <= agents
     assert json.dumps(ev)  # serialisable
+
+
+# ── 9. Dev's feedback (12 Dec): guides, heard-back, children, quick work ───
+def test_saathi_says_back_what_it_heard(case):
+    """Speech recognition heard 'Suna' for 'Sunita': Saathi must say it back so she can fix it."""
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say("मेरा नाम सुना है और मेरे पति काम रमेश है और वह किसान थे और बच्चे दो है")
+    assert {h["key"] for h in r["heard"]} >= {"name", "husband_occupation"}
+    assert ("Suna" in r["reply"] or "सुना," in r["reply"]) and "मैंने यह सुना" in r["reply"]
+    r = c.say("मेरा नाम सुनीता है, मैं राजस्थान के जयपुर से हूँ")
+    assert r["profile"]["name"] == "सुनीता" and r["profile"]["state"] == "Rajasthan"
+    assert c.say("35")  # a one-word answer is not read back as a story
+    assert "heard" not in c.say("35")
+
+
+def test_scheme_guide_step_by_step(case):
+    c = case("hi")
+    c.story(SUNITA)
+    g = c.get(f"/scheme/nfbs/guide?widow_id={c.id}&lang=hi").json()
+    kinds = [s["kind"] for s in g["steps"]]
+    assert kinds[-4:] == ["docs", "where", "do", "after"]
+    docs = next(s for s in g["steps"] if s["kind"] == "docs")["docs"]
+    assert docs and all("have" in d for d in docs)
+    assert g["speech_parts"] and all(p.strip() for p in g["speech_parts"])
+    assert c.code in " ".join(next(s for s in g["steps"] if s["kind"] == "do")["items"])
+    # "Anganwadi registration" is not a ration card
+    g2 = c.get(f"/scheme/pyr-young/guide?widow_id={c.id}&lang=en")
+    assert g2.status_code == 200
+    assert not any(d["have"] for d in next(s for s in g2.json()["steps"] if s["kind"] == "docs")["docs"]
+                   if "Anganwadi" in d["doc_en"])
+    assert c.c.get(f"/scheme/nfbs/guide?widow_id={c.id}").status_code == 403  # needs her key
+    assert c.get(f"/scheme/nope/guide?widow_id={c.id}").status_code == 404
+
+
+def test_children_and_quick_work(case):
+    from services import eligibility
+    r = case("hi").story(SUNITA)
+    ids = {x["scheme_id"]: x for x in r["claims"]}
+    mv = ids.get("mission-vatsalya-sponsorship")
+    assert mv and mv["status"] == "possible" and mv["value"] == 4000 * 12 * 2  # two children, never "confirmed"
+    assert {f["id"] for f in r["career"]["fast"]} == {"mgnrega", "nrlm"}
+    assert eligibility.by_id()["bihar-lsspy"]["amount"] == 1100  # raised from ₹400 in July 2025
+
+
+def test_long_text_is_spoken_in_pieces(monkeypatch):
+    from services import voice
+    got = []
+    monkeypatch.setattr(voice.voice_service, "_sarvam_tts_one", lambda t, lang: got.append(t) or b"x")
+    out = voice.voice_service._sarvam_tts("यह एक वाक्य है। " * 80, "hi")
+    assert len(got) > 1 and all(len(t) <= 480 for t in got) and out == b"x" * len(got)

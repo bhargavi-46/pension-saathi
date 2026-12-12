@@ -64,6 +64,11 @@ const UI = {
     trust: "आपके शब्द और कागज़ सिर्फ़ आपके आवेदन के लिए। कागज़ों का डेटा एन्क्रिप्टेड रहता है।",
     counter: "CSC / दफ़्तर काउंटर", about: "जानकारी", startOver: "नई शुरुआत", source: "स्रोत", dup: "यह कागज़ किसी और केस में भी है — काउंटर पर जाँच होगी",
     retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
+    heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
+    guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
+    fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
+    packetWhat: "पैकेट = आपके भरे हुए फ़ॉर्म, कागज़ों की सूची, कहाँ जाना है और शपथ-पत्र — सब एक जगह। प्रिंट करके या फ़ोन में दिखाकर काउंटर पर ले जाइए।",
+    trackHow: "साथी अभी सरकारी दफ़्तरों से सीधे जुड़ी नहीं है। काउंटर वाले आवेदन जमा करके रसीद नंबर यहाँ जोड़ते हैं। तय दिनों बाद साथी आपसे पूछती है कि पैसा आया या नहीं; देर हो तो शिकायत पत्र बना देती है। बैंक में पैसा pfms.nic.in पर 'Know Your Payments' में भी देख सकती हैं।",
   },
   te: {
     h1a: "మీకు రావాల్సిన ప్రతి రూపాయి.", h1b: "ఇంకా తెరిచి ఉన్న ప్రతి దారి.",
@@ -100,6 +105,11 @@ const UI = {
     trust: "మీ మాటలు, కాగితాలు మీ దరఖాస్తుల కోసం మాత్రమే. కాగితాల డేటా ఎన్‌క్రిప్ట్ చేయబడుతుంది.",
     counter: "CSC / ఆఫీసు కౌంటర్", about: "గురించి", startOver: "కొత్తగా మొదలు", source: "మూలం", dup: "ఈ కాగితం వేరే కేసులో కూడా ఉంది — కౌంటర్‌లో తనిఖీ",
     retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
+    heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
+    guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
+    fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
+    packetWhat: "ప్యాకెట్ = నింపిన ఫారాలు, కాగితాల జాబితా, ఎక్కడికి వెళ్ళాలి, అఫిడవిట్ — అన్నీ ఒకే చోట. ప్రింట్ చేసి లేదా ఫోన్‌లో చూపించి కౌంటర్‌కు తీసుకెళ్ళండి.",
+    trackHow: "సాథీ ఇంకా ప్రభుత్వ ఆఫీసులతో నేరుగా అనుసంధానం కాలేదు. కౌంటర్ వారు దరఖాస్తు సమర్పించి రసీదు నంబర్ ఇక్కడ చేరుస్తారు. నిర్ణీత రోజుల తర్వాత డబ్బు వచ్చిందా అని సాథీ అడుగుతుంది; ఆలస్యమైతే ఫిర్యాదు లేఖ తయారు చేస్తుంది. బ్యాంకు చెల్లింపులు pfms.nic.in లో 'Know Your Payments' లో కూడా చూడవచ్చు.",
   },
   en: {
     h1a: "Every rupee you're owed.", h1b: "Every door still open.",
@@ -136,6 +146,11 @@ const UI = {
     trust: "Your words and papers are used only for your applications. Document data is encrypted.",
     counter: "CSC / office counter", about: "About", startOver: "Start over", source: "Source", dup: "This paper is also in another case — the counter will check it",
     retake: "Photo not clear", personaRun: "Playing the story…",
+    heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
+    guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
+    fast: "Work you can get quickly", kidsTotal: "for your children every year",
+    packetWhat: "The packet is your filled forms, the list of papers, where to go and the affidavit, all in one place. Print it or show it on the phone at the counter.",
+    trackHow: "Saathi is not yet connected directly to government offices. The counter files your application and adds the receipt number here. After the usual number of days Saathi asks whether the money came, and writes a complaint letter if it is late. You can also check bank payments on pfms.nic.in under 'Know Your Payments'.",
   },
 } as const;
 type T = { [K in keyof (typeof UI)["en"]]: string };
@@ -143,7 +158,7 @@ type T = { [K in keyof (typeof UI)["en"]]: string };
 const PERSONAS: { id: string; lang: Lang; name: string; tag: string; icon: IconName; text: string }[] = [
   {
     id: "sunita", lang: "hi", name: "Sunita", tag: "Rural Bihar", icon: "home",
-    text: "मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल। मैं आठवीं तक पढ़ी हूँ, सिलाई आती है। ससुराल वालों ने डेथ सर्टिफिकेट रख लिया, मेरे पास सिर्फ़ आधार है।",
+    text: "मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, 40 साल के थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल, दोनों स्कूल जाते हैं। हमारे पास BPL राशन कार्ड है, महीने में 3000 रुपये की कमाई होती है। मैं आठवीं तक पढ़ी हूँ, सिलाई आती है। ससुराल वालों ने डेथ सर्टिफिकेट रख लिया, मेरे पास सिर्फ़ आधार है।",
   },
   {
     id: "kavita", lang: "hi", name: "Kavita", tag: "Graduate · ex-private sector", icon: "briefcase",
@@ -151,7 +166,7 @@ const PERSONAS: { id: string; lang: Lang; name: string; tag: string; icon: IconN
   },
   {
     id: "lakshmi", lang: "te", name: "Lakshmi", tag: "Telangana farmer", icon: "sparkle",
-    text: "నా పేరు లక్ష్మి. నా భర్త రైతు, గత నెల చనిపోయారు. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. అబ్బాయి 15 ఏళ్ళు, అమ్మాయి 10 ఏళ్ళు. నేను పదో తరగతి చదివాను, టైలరింగ్ వచ్చు.",
+    text: "నా పేరు లక్ష్మి. నా భర్త రైతు, ఆయన వయస్సు 45, గత నెల చనిపోయారు. ఆయన పేరు మీద రెండు ఎకరాల పొలం ఉంది. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. అబ్బాయి 15 ఏళ్ళు, అమ్మాయి 10 ఏళ్ళు. మాకు తెల్ల రేషన్ కార్డు ఉంది, నెలకు 4000 రూపాయలు ఆదాయం. నేను పదో తరగతి చదివాను, టైలరింగ్ వచ్చు.",
   },
 ];
 
@@ -192,7 +207,7 @@ interface CareerItem {
 interface Career {
   profile: { education_level?: string; past_experience?: string; work_preference?: string;
     education_label?: string; experience_label?: string; preference_label?: string };
-  complete: boolean; govt: CareerItem[]; private: CareerItem[]; support: CareerItem[]; count: number; note: string;
+  complete: boolean; fast?: CareerItem[]; govt: CareerItem[]; private: CareerItem[]; support: CareerItem[]; count: number; note: string;
 }
 interface Options { education_level: { id: string; label: string }[]; past_experience: { id: string; label: string }[];
   work_preference: { id: string; label: string }[] }
@@ -200,6 +215,12 @@ interface Turn {
   widow_id: string; key?: string; case_code?: string; reply: string; stage: "consent" | "story" | "results";
   expect?: Expect; action: "open_packet" | "open_papers" | null; claims?: ResultClaim[];
   confirmed_yearly?: number; confirmed_one_time?: number; career?: Career;
+  heard?: { key: string; label: string; value: string }[];
+}
+interface Guide {
+  scheme_id: string; name: string; status: string; value: number; period: string; benefit: string; online: boolean;
+  source_url?: string; speech_parts: string[];
+  steps: { kind: string; title: string; items?: string[]; docs?: { doc: string; have: boolean }[]; link?: string }[];
 }
 interface DocRow { doc_type: string; source: string; verified: number }
 interface Issue { doc_a: string; name_a: string; doc_b: string; name_b: string; kind: string }
@@ -250,6 +271,10 @@ export default function SaathiApp() {
   const [brainOpen, setBrainOpen] = useState(false);
   const [events, setEvents] = useState<BrainEvent[]>([]);
   const [resumeMode, setResumeMode] = useState(false);
+  const [heard, setHeard] = useState<{ key: string; label: string; value: string }[]>([]);
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [guideLoading, setGuideLoading] = useState<string | null>(null);
+  const guides = useRef<Record<string, Guide>>({});
   const eventsRef = useRef<BrainEvent[]>([]);
   eventsRef.current = events;
 
@@ -343,6 +368,7 @@ export default function SaathiApp() {
     if (r.key) setKey(r.key);
     if (r.case_code) setCaseCode(r.case_code);
     setExpect(r.expect || "free");
+    if (r.heard) setHeard(r.heard);
     if (r.claims) {
       setClaims(r.claims);
       setSums({ yearly: r.confirmed_yearly || 0, once: r.confirmed_one_time || 0 });
@@ -366,7 +392,7 @@ export default function SaathiApp() {
       setKey(r.key || "");
       setCaseCode(r.case_code || "");
       setClaims([]); setResultsReady(false); setCareer(null); setDocs([]); setIssues([]); setDeclaration(null);
-      setEvents([]); setTracking([]); setOffices([]); setPick({});
+      setEvents([]); setTracking([]); setOffices([]); setPick({}); setHeard([]); guides.current = {};
       return r;
     } catch {
       setError(t.down);
@@ -479,6 +505,37 @@ export default function SaathiApp() {
     emptyTries.current = 2;
     setSpeakingId(id);
     voice.speakNow(text);
+  };
+
+  // ── one scheme, step by step (tap a card, or its speaker)
+  const openGuide = async (c: ResultClaim, play = false) => {
+    voice.unlockAudio();
+    let g = guides.current[c.scheme_id];
+    if (!g) {
+      setGuideLoading(c.scheme_id);
+      try {
+        g = await api<Guide>(`/scheme/${c.scheme_id}/guide?widow_id=${widowId}&lang=${lang}&k=${encodeURIComponent(key)}`);
+        guides.current[c.scheme_id] = g;
+      } catch (e) {
+        setError((e as Error).message);
+        return;
+      } finally {
+        setGuideLoading(null);
+      }
+    }
+    setGuide(g);
+    if (play) playGuide(g);
+  };
+  const playGuide = (g: Guide) => {
+    if (voice.listening) voice.stopListening();
+    emptyTries.current = 2;
+    if (speakingId === "guide") {
+      voice.stopSpeaking();
+      return setSpeakingId(null);
+    }
+    setSpeakingId("guide");
+    voice.speakNow(g.speech_parts[0]);
+    g.speech_parts.slice(1).forEach((p) => voice.speak(p, true)); // fetched in parallel, played in order
   };
 
   // ── papers
@@ -760,7 +817,9 @@ export default function SaathiApp() {
     const active = speakingId === c.scheme_id;
     const maybe = c.status === "possible";
     return (
-      <div key={c.scheme_id} className={`fade-up rounded-2xl bg-white p-4 ring-1 ${active ? "ring-2 ring-marigold" : "ring-line"}`}>
+      <div key={c.scheme_id} role="button" tabIndex={0} onClick={() => openGuide(c)}
+        onKeyDown={(e) => { if (e.key === "Enter") openGuide(c); }}
+        className={`fade-up cursor-pointer rounded-2xl bg-white p-4 ring-1 hover:ring-2 hover:ring-marigold/60 ${active ? "ring-2 ring-marigold" : "ring-line"}`}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <div className="font-semibold leading-snug text-ink">{c.display_name || c.name}</div>
@@ -773,15 +832,19 @@ export default function SaathiApp() {
               {c.children > 0 && <span className="inline-flex items-center gap-1 text-muted"><Icon name="child" className="h-3.5 w-3.5" />{c.children}</span>}
             </div>
           </div>
-          {hearButton({ id: c.scheme_id, text: schemeLine(c), label: `${t.replay}: ${c.display_name || c.name}` })}
+          <button onClick={(e) => { e.stopPropagation(); openGuide(c, true); }} aria-label={`${t.listenAll}: ${c.display_name || c.name}`}
+            className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-soft-pink text-plum">
+            {guideLoading === c.scheme_id ? <Spinner className="h-5 w-5" /> : <Icon name="volume" className="h-5 w-5" />}
+          </button>
         </div>
         {maybe && c.to_check.length > 0 && (
           <div className="mt-3 flex gap-2 rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-900">
             <Icon name="search" className="mt-0.5 h-4 w-4 flex-none" /><span>{t.check}: {c.to_check.join(" · ")}</span>
           </div>
         )}
+        <div className="mt-2 flex items-center gap-1 text-sm font-semibold text-marigold"><Icon name="right" className="h-4 w-4" />{t.guideTap}</div>
         {c.source_url && (
-          <a href={c.source_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-plum">
+          <a href={c.source_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-plum">
             {t.source}: {c.source_url.includes("myscheme") ? "myScheme.gov.in" : new URL(c.source_url).hostname}<Icon name="external" className="h-3 w-3" />
           </a>
         )}
@@ -859,6 +922,63 @@ export default function SaathiApp() {
         <div className="no-print mt-5 flex gap-2">
           <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full bg-plum px-5 py-2.5 font-semibold text-white"><Icon name="printer" className="h-4 w-4" />{t.print}</button>
           <button onClick={() => setShowDecl(false)} className="rounded-full border border-line px-5 py-2.5">{t.close}</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const GuideSheet = guide && (
+    <div className="no-print fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4"
+      onClick={() => { setGuide(null); if (speakingId === "guide") voice.stopSpeaking(); }}>
+      <div role="dialog" aria-label={guide.name} onClick={(e) => e.stopPropagation()}
+        className="fade-up max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] bg-ivory sm:rounded-[28px]">
+        <div className="sticky top-0 z-10 bg-plum px-5 pb-5 pt-4 text-white">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-serif text-2xl font-semibold leading-tight">{guide.name}</h2>
+            <button onClick={() => { setGuide(null); if (speakingId === "guide") voice.stopSpeaking(); }} aria-label={t.close}
+              className="flex-none rounded-full bg-white/10 p-2"><Icon name="x" className="h-5 w-5" /></button>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+            {guide.value > 0 && <span className="font-serif text-2xl font-semibold text-marigold">{inr(guide.value)}</span>}
+            {guide.value > 0 && <span className="text-white/70">{guide.period === "one_time" ? t.oneTime : t.perYear}</span>}
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${guide.status === "confirmed" ? "bg-[#7fd6b5] text-plum" : "bg-marigold text-white"}`}>
+              {guide.status === "confirmed" ? t.sure : t.maybe}</span>
+          </div>
+          <button onClick={() => playGuide(guide)}
+            className={`mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-lg font-semibold ${speakingId === "guide" ? "bg-white text-plum" : "bg-marigold text-white"}`}>
+            {speakingId === "guide" && voice.loading ? <Spinner className="h-5 w-5" /> : speakingId === "guide" ? <Bars className="h-5 w-5" /> : <Icon name="volume" className="h-5 w-5" />}
+            {speakingId === "guide" ? t.stopAll : t.listenAll}
+          </button>
+        </div>
+        <div className="grid gap-3 p-5">
+          {guide.benefit && <p className="text-[17px] leading-relaxed text-ink">{guide.benefit}</p>}
+          {guide.steps.map((st, i) => (
+            <div key={st.kind} className="flex gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+              <span className={`flex h-9 w-9 flex-none items-center justify-center rounded-full font-serif text-lg font-semibold ${st.kind === "check" ? "bg-amber-soft text-amber-800" : "bg-plum text-marigold"}`}>{i + 1}</span>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-serif text-lg font-semibold text-ink">{st.title}</h3>
+                {st.docs && (
+                  <ul className="mt-2 grid gap-1.5">
+                    {st.docs.map((d) => (
+                      <li key={d.doc} className="flex items-start gap-2">
+                        <span className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full ${d.have ? "bg-emerald text-white" : "bg-soft-pink text-plum"}`}>
+                          <Icon name={d.have ? "check" : "file"} className="h-3 w-3" strokeWidth={3} /></span>
+                        <span className="flex-1">{d.doc}</span>
+                        <span className={`text-xs font-semibold ${d.have ? "text-emerald" : "text-muted"}`}>{d.have ? t.have : t.need}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {st.items?.map((x, j) => <p key={j} className="mt-1.5 leading-relaxed text-ink">{x}</p>)}
+                {st.link && <a href={st.link} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-plum underline-offset-4 hover:underline">
+                  {new URL(st.link).hostname}<Icon name="external" className="h-3.5 w-3.5" /></a>}
+              </div>
+            </div>
+          ))}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Link href={`/packet/${widowId}?k=${encodeURIComponent(key)}`} target="_blank" className="flex items-center justify-center gap-2 rounded-2xl bg-plum p-3.5 font-semibold text-white"><Icon name="download" className="h-5 w-5 text-marigold" />{t.packet}</Link>
+            <Link href={`/forms/${widowId}?k=${encodeURIComponent(key)}`} target="_blank" className="flex items-center justify-center gap-2 rounded-2xl bg-white p-3.5 font-semibold text-plum ring-1 ring-line"><Icon name="form" className="h-5 w-5 text-marigold" />{t.forms}</Link>
+          </div>
         </div>
       </div>
     </div>
@@ -944,6 +1064,7 @@ export default function SaathiApp() {
       {Header}
       {BrainDrawer}
       {DeclModal}
+      {GuideSheet}
       {Progress}
       <div className="px-4">{Waking}</div>
 
@@ -953,6 +1074,17 @@ export default function SaathiApp() {
           <>
             {mode === "family" && <p className="flex w-full gap-2 rounded-2xl bg-soft-pink px-4 py-3 text-sm text-plum"><Icon name="users" className="mt-0.5 h-4 w-4 flex-none" />{t.familyHint}</p>}
             {SaathiCard}
+            {heard.length > 0 && !personaBusy && (
+              <div className="fade-up w-full rounded-2xl bg-white p-4 ring-1 ring-emerald/30">
+                <div className="flex items-center gap-2 text-sm font-semibold text-emerald"><Icon name="check" className="h-4 w-4" />{t.heardT}</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {heard.map((h) => (
+                    <span key={h.key} className="rounded-xl bg-leaf-soft px-3 py-1.5 text-[15px]"><span className="text-muted">{h.label}:</span> <b className="text-ink">{h.value}</b></span>
+                  ))}
+                </div>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-muted"><Icon name="mic" className="h-4 w-4" />{t.heardFix}</p>
+              </div>
+            )}
             {personaBusy && <p className="flex items-center gap-2 text-muted"><Spinner className="h-4 w-4" />{t.personaRun}</p>}
             {expect === "yes_no" && !pending && !personaBusy && (
               <div className="grid w-full grid-cols-3 gap-2.5">
@@ -981,7 +1113,13 @@ export default function SaathiApp() {
 
             {pending && (
               <div className="fade-up w-full rounded-3xl bg-white p-5 ring-2 ring-marigold/40">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted"><Icon name="chat" className="h-4 w-4" />{t.heard}</div>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted"><Icon name="chat" className="h-4 w-4" />{t.heard}</div>
+                  <button onClick={() => { voice.stopListening(); hear("mine", pending); }}
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${speakingId === "mine" ? "bg-marigold text-white" : "bg-soft-pink text-plum"}`}>
+                    {speakingId === "mine" && voice.loading ? <Spinner className="h-4 w-4" /> : <Icon name={speakingId === "mine" ? "stop" : "volume"} className="h-4 w-4" />}{t.hearMine}
+                  </button>
+                </div>
                 <p className="mt-2 text-lg leading-relaxed text-ink">
                   {pending}{voice.listening && voice.transcript ? <span className="text-muted"> {voice.transcript}</span> : ""}
                 </p>
@@ -1119,7 +1257,8 @@ export default function SaathiApp() {
                 )}
                 {confirmed.length > 0 && <Section tone="leaf" icon="check" title={t.sure} />}
                 <div className="grid w-full gap-2.5">{confirmed.map(schemeCard)}</div>
-                {kidSchemes.length > 0 && <Section tone="gold" icon="child" title={t.forKids} />}
+                {kidSchemes.length > 0 && <Section tone="gold" icon="child" title={t.forKids}
+                  sub={`${t.kidsTotal}: ${inr(kidSchemes.filter((c) => !c.one_time).reduce((a, c) => a + c.value, 0))}`} />}
                 <div className="grid w-full gap-2.5">{kidSchemes.map(schemeCard)}</div>
                 {possible.length > 0 && <Section tone="amber" icon="search" title={t.maybe} />}
                 <div className="grid w-full gap-2.5">{possible.map(schemeCard)}</div>
@@ -1130,6 +1269,7 @@ export default function SaathiApp() {
                   <Link href={`/forms/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
                     className="flex items-center justify-center gap-2 rounded-2xl bg-white p-4 text-center font-semibold text-plum ring-1 ring-line"><Icon name="form" className="h-5 w-5 text-marigold" />{t.forms}</Link>
                 </div>
+                <p className="flex w-full gap-2 text-[15px] text-muted"><Icon name="info" className="mt-1 h-4 w-4 flex-none text-marigold" />{t.packetWhat}</p>
 
                 <div className="w-full rounded-3xl bg-white p-5 ring-1 ring-line">
                   <h3 className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="pin" className="h-5 w-5 text-marigold" />{t.where}</h3>
@@ -1150,6 +1290,7 @@ export default function SaathiApp() {
                     <h3 className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="clock" className="h-5 w-5 text-marigold" />{t.track}</h3>
                     <button onClick={loadPlan} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-plum ring-1 ring-line"><Icon name="refresh" className="h-4 w-4" />{t.refresh}</button>
                   </div>
+                  <p className="mt-2 rounded-xl bg-amber-soft px-3 py-2.5 text-[15px] leading-relaxed text-amber-900">{t.trackHow}</p>
                   <div className="mt-3 grid gap-2.5">
                     {tracking.filter((c) => c.status !== "possible").map((c) => (
                       <div key={c.id} className={`rounded-2xl p-4 ring-1 ${c.overdue ? "ring-red-300" : "ring-line"}`}>
@@ -1206,6 +1347,7 @@ export default function SaathiApp() {
                     <button onClick={() => setEditCareer(true)} className="ml-auto text-sm font-semibold text-marigold">{t.change}</button>
                   </div>
                 )}
+                {career && (career.fast || []).length > 0 && (<><Section tone="gold" icon="clock" title={t.fast} /><div className="grid w-full gap-2.5 sm:grid-cols-2">{career.fast!.map(careerCard)}</div></>)}
                 {career && career.govt.length > 0 && (<><Section tone="plum" icon="building" title={t.govt} /><div className="grid w-full gap-2.5">{career.govt.map(careerCard)}</div></>)}
                 {career && career.private.length > 0 && (<><Section tone="leaf" icon="laptop" title={t.pvt} /><div className="grid w-full gap-2.5">{career.private.map(careerCard)}</div></>)}
                 {career && career.support.length > 0 && (<><Section tone="gold" icon="tools" title={t.support} /><div className="grid w-full gap-2.5 sm:grid-cols-2">{career.support.map(careerCard)}</div></>)}
