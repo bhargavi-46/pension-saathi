@@ -58,13 +58,13 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
 <section class="band"><div class="wrap">
   <div class="top">
     <div>
-      <h1>Every check passes: 26 of 26</h1>
-      <p class="lede">We tested Pension Saathi the way a widow, a family helper and a CSC operator would use it, plus the hidden parts behind the screen. Testing found 7 real problems. All 7 are fixed, and each one now has a test so it can't quietly come back.</p>
+      <h1>Every check passes: 32 of 32</h1>
+      <p class="lede">We tested Pension Saathi the way a widow, a family helper and a CSC operator would use it, plus the hidden parts behind the screen. Testing found 9 real problems. All 9 are fixed, and each one now has a test so it can't quietly come back. Updated 12 Dec after a second round of feedback.</p>
     </div>
     <div class="tally">
-      <div class="t"><b>15/15</b><span>backend checks (the "brain")</span></div>
-      <div class="t"><b>11/11</b><span>browser checks (a robot clicking the real app)</span></div>
-      <div class="t"><b>7</b><span>bugs found and fixed</span></div>
+      <div class="t"><b>19/19</b><span>backend checks (the "brain")</span></div>
+      <div class="t"><b>13/13</b><span>browser checks (a robot clicking the real app)</span></div>
+      <div class="t"><b>9</b><span>bugs found and fixed</span></div>
       <div class="t"><b>0</b><span>crashes or server errors in the run</span></div>
     </div>
   </div>
@@ -93,6 +93,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
       <tr><td>5</td><td>She leaves something out (no state, no age)</td><td>Saathi stops and asks for the missing piece instead of guessing, moves on once she answers, then finishes. The older LangGraph pipeline also pauses to ask about a daughter under 10 and resumes correctly after the answer.</td><td><span class="pass">PASS</span></td></tr>
       <tr><td>6</td><td>Junk or blurry photos, and a name mismatch</td><td>A non-photo, a blurred photo and a blank page are all refused with “please take the photo again”, never a crash. Aadhaar saying “Rani Devi” and a passbook saying “Anitha” were caught, and a one-and-the-same-person affidavit was drafted in Hindi, ready to print.</td><td><span class="pass">PASS</span></td></tr>
       <tr><td>7</td><td>Private details are locked in the database</td><td>Every stored paper is encrypted. No names or 12-digit Aadhaar numbers appear in plain text anywhere in the database file.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>9</td><td>Saathi says back what it heard</td><td>Dev's real mic test: he said “Sunita” and the mic heard “Suna”. Saathi now replies “I heard: name Suna, husband's work farmer…” and shows it on screen. Saying “मेरा नाम सुनीता है” fixed the name.</td><td><span class="pass">PASS</span></td></tr>
+      <tr><td>10</td><td>Tap a scheme for the full step-by-step way</td><td>The guide opens in Hindi: what to check, which papers (ticking the ones she has), where to go, what to do there, what happens after. “Hear the full guide” reads it all aloud.</td><td><span class="pass">PASS</span></td></tr>
       <tr><td>8</td><td>Nothing broke during the whole run</td><td>Zero browser errors and zero server crashes across every page, including the counter and about pages.</td><td><span class="pass">PASS</span></td></tr>
     </tbody>
   </table></div>
@@ -109,6 +111,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
     <div class="card bug"><div class="was">Understanding</div><h3>“I am 45” wasn't read as her age</h3><p>Without the AI switched on, Saathi needed the word “years”. It now understands “I am 45” and “मैं 45 की हूँ”.</p></div>
     <div class="card bug"><div class="was">Display</div><h3>The AI Brain drawer stayed empty</h3><p>The live feed got held up by the website's relay. The drawer now asks for updates every 2 seconds and fills reliably.</p></div>
     <div class="card bug"><div class="was">Language</div><h3>Job details were in English on a Hindi screen</h3><p>Job descriptions, pay and tips are now translated into her language.</p></div>
+    <div class="card bug"><div class="was">Wrong amount</div><h3>Bihar's widow pension was out of date</h3><p>We showed ₹400 a month. Bihar raised it to ₹1,100 in July 2025 (confirmed on sspmis.bihar.gov.in). Fixed.</p></div>
+    <div class="card bug"><div class="was">Silence</div><h3>Long explanations were not spoken</h3><p>The voice service takes at most 500 characters at a time, so full guides failed. Saathi now speaks them in pieces and joins the audio.</p></div>
     <div class="card"><div class="was" style="color:var(--em);font-weight:600;font-size:14px">Not a bug</div><h3>“Paper used in another case” warning</h3><p>This appears in testing because we reuse the same sample photos across many test cases. It's the duplicate-claim guard doing its job.</p></div>
   </div>
 </div></section>
@@ -123,6 +127,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
     <div class="card"><h3>The papers clerk</h3><p>She photographs her papers or fetches them from DigiLocker. The text is read on our own server, so the photo isn't sent to an outside AI when the server can read it. Names are compared across papers. If they differ, Saathi drafts the self-declaration offices ask for.</p></div>
     <div class="card"><h3>The lock</h3><p>Everything read from her papers is encrypted before it is saved. Every case has a private key in its link. Without it, nobody can open her case, not even with her case ID.</p></div>
     <div class="card"><h3>The counter</h3><p>At the CSC or office she shows a 6-letter case code. The operator, after entering a PIN, sees her filled forms, checks her original papers, files them and types in the receipt number. Saathi then tracks each claim and writes a complaint letter if one runs late.</p></div>
+    <div class="card"><h3>New: the step-by-step guide</h3><p>Tapping any scheme opens its full way: what to check first, which papers to bring (with a tick on the ones she already has), which office, what to do there, how long it usually takes and what happens next. One button reads it all out slowly in her language.</p></div>
+    <div class="card"><h3>New: for her children, and quick work</h3><p>Mission Vatsalya (₹4,000 a month per child of a widow, approved by a district committee) and Ayushman Bharat (free hospital care for the family) are now checked for every family. Second Innings starts with work she can get quickly whatever her schooling: MGNREGA guaranteed village work and women's self-help groups.</p></div>
     <div class="card"><h3>The AI Agent Brain</h3><p>A slide-out panel for judges and helpers that shows every step the agents took and why. It stays out of the widow's way.</p></div>
   </div>
 </div></section>
@@ -130,6 +136,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2>Honest limits</h2>
   <div class="grid2">
+    <div class="card" style="border:2px solid var(--red)"><p><b>Before the finale: top up Sarvam credits.</b> On 12 Dec the Sarvam account ran out of credits, so the warm Indian voice stopped. The app now switches to the phone's own voice automatically, but that voice is plainer, and Telugu may be missing on some laptops. Add credits at dashboard.sarvam.ai, or put a new key in Render's settings.</p></div>
+    <div class="card"><p><b>Tracking is not connected to government offices yet.</b> The counter operator types in the receipt number. Saathi then counts the usual days, asks her whether the money came, and writes a complaint letter if it is late. Bank payments can also be checked on pfms.nic.in.</p></div>
     <div class="card"><p><b>DigiLocker is simulated.</b> The button shows the real consent step, but no live government connection exists yet. The app labels this.</p></div>
     <div class="card"><p><b>The microphone was tested by hand, not by the robot.</b> Automated browsers can't speak, so the robot typed the same sentences into the same box the voice fills.</p></div>
     <div class="card"><p><b>The free server sleeps.</b> The first visit after a quiet spell takes about a minute. The app now shows “Waking Saathi's AI brain…” instead of looking broken. Open the site 2 minutes before a demo.</p></div>
