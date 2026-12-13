@@ -50,6 +50,7 @@ const PATHS: Record<string, React.ReactNode> = {
   rupee: (<><path d="M6 3h12M6 8h12" /><path d="M6 13h3a5 5 0 0 0 0-10" /><path d="m6 13 9 8" /></>),
   download: (<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></>),
   play: <path d="m6 4 14 8-14 8z" />,
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />,
 };
 
 export type IconName = keyof typeof PATHS;

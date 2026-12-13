@@ -314,6 +314,19 @@ def voice_turn(body: VoiceTurnIn) -> dict:
         raise HTTPException(404, str(e))
 
 
+class LangIn(BaseModel):
+    widow_id: str
+    lang: str
+    k: str | None = None
+
+
+@app.post("/voice/lang")
+def voice_lang(body: LangIn) -> dict:
+    """She changed the language: Saathi repeats where we are, in that language."""
+    _case(body.widow_id, body.k)
+    return voice_agent.relang(body.widow_id, body.lang)
+
+
 @app.get("/voice/capabilities")
 def voice_capabilities() -> dict:
     """Tells the browser which voice path to use. With no keys it uses the

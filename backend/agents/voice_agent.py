@@ -684,25 +684,26 @@ def story_facts(text: str) -> dict:
     """Engine facts she often mentions on her own in the story."""
     t = _digits(text)
     out: dict = {}
-    if re.search(r"(\bBPL\b|बीपीएल|antyodaya|अंत्योदय|అంత్యోదయ|గరీబీ)", t, re.I):
+    if re.search(r"(\bBPL\b|बीपीएल|antyodaya|अंत्योदय|అంత్యోదయ|గరీబీ|తెల్ల రేషన్|அந்தியோதயா|ಅಂತ್ಯೋದಯ|"
+                 r"ಬಿಪಿಎಲ್|पिवळ|অন্ত্যোদয়|বিপিএল)", t, re.I):
         out["bpl"] = True
-    if re.search(r"(accident|durghatna|दुर्घटना|हादसा|हादसे|ప్రమాదం|ప్రమాదంలో)", t, re.I):
+    if re.search(r"(accident|durghatna|दुर्घटना|हादसा|हादसे|ప్రమాదం|ప్రమాదంలో|விபத்து|ಅಪಘಾತ|अपघात|দুর্ঘটনা)", t, re.I):
         out["husband_accident"] = True
     if re.search(r"(labou?r card|shram card|श्रम कार्ड|लेबर कार्ड|लेबर कार्ड|లేబర్ కార్డు)", t, re.I):
         out["husband_bocw"] = True
     m = re.search(r"(\bPF\b|पीएफ|provident)", t, re.I)
     if m:
         out["husband_pf"] = not bool(_MISSING.search(t[m.end():m.end() + 25]))
-    if re.search(r"(zameen|zamin|ज़मीन|जमीन|khet apna|अपना खेत|భూమి|పొలం)", t, re.I):
+    if re.search(r"(zameen|zamin|ज़मीन|जमीन|khet apna|अपना खेत|భూమి|పొలం|நிலம்|ಜಮೀನು|ಹೊಲ|शेतजमीन|জমি)", t, re.I):
         out["husband_land"] = True
-    m = re.search(r"(?:pati|husband|पति|భర్త)\D{0,25}?(\d{2})\s*" + _AGE_UNIT, t, re.I)
+    m = re.search(r"(?:pati|husband|पति|భర్త|ఆయన|கணவர|ಗಂಡ|पती|স্বামী)\D{0,25}?(\d{2})\s*" + _AGE_UNIT, t, re.I)
     if m and 18 <= int(m.group(1)) <= 100:
         out["husband_age"] = int(m.group(1))
     if re.search(rf"{_SON}|{_GIRL}", t, re.I) and re.search(rf"({_SON}|{_GIRL})\D{{0,14}}\d{{1,2}}", t, re.I):
         kids = parse_children(t)
         if kids:
             out["children"] = kids
-    m = re.search(r"(school|skool|स्कूल|पढ़ते|पढ़ती|పాఠశాల|స్కూల్|చదువు)", t, re.I)
+    m = re.search(r"(school|skool|स्कूल|पढ़ते|पढ़ती|పాఠశాల|స్కూల్|చదువు|பள்ளி|ಶಾಲೆ|शाळ|স্কুল)", t, re.I)
     if m:
         out["children_in_school"] = not bool(_MISSING.search(t[m.end():m.end() + 25]))
     return out
@@ -1023,10 +1024,40 @@ def _reply(widow_id: str, reply: str, stage: str, action: str | None, profile: d
             profile = _profile_view(widow, vp)
             db.commit()
     out = {"widow_id": widow_id, "reply": reply, "stage": stage, "profile": profile, "action": action,
-           "expect": _expect(widow_id)}
+           "expect": _expect(widow_id), "asking": _asking(widow_id)}
     if extra:
         out.update(extra)
     return out
+
+
+def _asking(widow_id: str) -> str | None:
+    """Which fact Saathi is waiting for (e.g. 'husband_age'), for big answer buttons."""
+    with SessionLocal() as db:
+        w = db.get(Widow, widow_id)
+        pq = (w.pending_question if w else None) or ""
+    return pq.split(":", 1)[1] if ":" in pq else (pq or None)
+
+
+def relang(widow_id: str, lang: str) -> dict:
+    """She switched language mid-conversation: say where we are again, in the
+    new language — from the templates, no AI needed."""
+    lang = _short_lang(lang)
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        widow.language = f"{lang}-IN"
+        pq = widow.pending_question or ""
+        ready = bool(vp.facts().get("results_ready"))
+        facts = engine_facts(widow, vp)
+        db.commit()
+    if ready:
+        return _publish(widow_id, lang, eligibility.evaluate(eligibility.catalog(), facts))
+    if pq == "consent":
+        return _reply(widow_id, say("consent", lang), "consent", None)
+    if pq.startswith("story:"):
+        return _reply(widow_id, say(f"ask_{pq[6:]}", lang), "story", None)
+    if pq.startswith("fact:"):
+        return _reply(widow_id, _question(pq[5:], lang), "story", None)
+    return _reply(widow_id, say("greeting", lang), "story", None)
 
 
 def _expect(widow_id: str) -> str:

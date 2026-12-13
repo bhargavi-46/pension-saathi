@@ -35,6 +35,12 @@ LOCAL_STATE_NAMES = {
     "తెలంగాణ": "Telangana", "ఆంధ్రప్రదేశ్": "Andhra Pradesh", "ఆంధ్ర ప్రదేశ్": "Andhra Pradesh",
     "బీహార్": "Bihar", "కర్ణాటక": "Karnataka", "మహారాష్ట్ర": "Maharashtra",
     "తమిళనాడు": "Tamil Nadu", "ఒడిశా": "Odisha",
+    "ఉత్తర ప్రదేశ్": "Uttar Pradesh", "ఉత్తరప్రదేశ్": "Uttar Pradesh",
+    # Bihar / UP / Telangana in Tamil, Kannada, Marathi, Bengali
+    "பீகார்": "Bihar", "உத்தரப் பிரதேசம்": "Uttar Pradesh", "உத்தரப்பிரதேசம்": "Uttar Pradesh", "தெலுங்கானா": "Telangana",
+    "ಬಿಹಾರ": "Bihar", "ಉತ್ತರ ಪ್ರದೇಶ": "Uttar Pradesh", "ತೆಲಂಗಾಣ": "Telangana",
+    "तेलंगणा": "Telangana", "उत्तर प्रदेशात": "Uttar Pradesh",
+    "বিহার": "Bihar", "উত্তর প্রদেশ": "Uttar Pradesh", "তেলেঙ্গানা": "Telangana",
     # Tamil (state + big districts)
     "தமிழ்நாடு": "Tamil Nadu", "தமிழ் நாடு": "Tamil Nadu", "மதுரை": "Tamil Nadu", "சென்னை": "Tamil Nadu",
     "கோயம்புத்தூர்": "Tamil Nadu", "திருச்சி": "Tamil Nadu", "சேலம்": "Tamil Nadu", "திருநெல்வேலி": "Tamil Nadu",

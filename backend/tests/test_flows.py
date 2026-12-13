@@ -388,3 +388,36 @@ def test_dont_know_never_traps_her(case):
             break
     assert r.get("claims") is not None, "stuck asking the same question"
     assert all(x["state"] == "Central" for x in r["claims"])  # no other state's schemes
+
+
+# ── 11. The one-click demo widows, in all 7 languages, played like the app ──
+PERSONAS_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "lib", "personas.json")
+ANSWERS = {"hi": ("हाँ", "नहीं", "पता नहीं"), "te": ("అవును", "లేదు", "తెలియదు"), "en": ("yes", "no", "don't know"),
+           "ta": ("ஆம்", "இல்லை", "தெரியவில்லை"), "kn": ("ಹೌದು", "ಇಲ್ಲ", "ಗೊತ್ತಿಲ್ಲ"), "mr": ("होय", "नाही", "माहित नाही"),
+           "bn": ("হ্যাঁ", "না", "জানি না")}
+
+
+def play_persona(case, persona: dict, lang: str) -> dict:
+    yes, no, dunno = ANSWERS[lang]
+    c = case(lang)
+    c.say(yes)
+    r = c.say(persona["story"][lang])
+    for _ in range(12):
+        if r.get("claims") is not None:
+            return r
+        a = persona["answers"].get(r.get("asking") or "", "dunno")
+        r = c.say({"yes": yes, "no": no, "dunno": dunno}.get(a, a))
+    raise AssertionError(f"{lang}: never reached the plan ({r['reply'][:80]})")
+
+
+def test_demo_widows_in_every_language_reach_real_money(case):
+    personas = json.load(open(PERSONAS_FILE, encoding="utf-8"))
+    expect_state = {"sunita": "Bihar", "kavita": "Uttar Pradesh", "lakshmi": "Telangana"}
+    for pid, p in personas.items():
+        totals = {}
+        for lang in ANSWERS:
+            r = play_persona(case, p, lang)
+            assert r["profile"]["state"] == expect_state[pid], (pid, lang)
+            totals[lang] = (r["confirmed_yearly"], r["confirmed_one_time"])
+            assert sum(totals[lang]) > 0, (pid, lang, [(x["scheme_id"], x["status"]) for x in r["claims"]])
+        assert len(set(totals.values())) == 1, (pid, totals)  # same money whatever language she speaks

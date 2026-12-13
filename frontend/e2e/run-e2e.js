@@ -102,7 +102,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
       await home();
       await page.getByRole("button", { name: new RegExp(name) }).click();
       await waitPlan();
-      const cards = await page.locator("main .font-serif.text-xl").count();
+      const cards = await page.locator("main div[role=button] .font-serif.text-2xl").count();
       must(cards >= 2, `only ${cards} scheme amounts shown`);
       await page.screenshot({ path: path.join(SHOTS, `3-${name}.png`), fullPage: true });
     });

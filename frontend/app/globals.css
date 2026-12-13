@@ -36,7 +36,7 @@
   --color-leaf: #157a5c;
   --color-leaf-soft: #e3f2ec;
   --color-amber-soft: #fcf1de;
-  --font-serif: var(--font-fraunces), var(--font-serif-deva), Georgia, "Noto Serif", serif;
+  --font-serif: var(--font-fraunces), var(--font-serif-deva), var(--font-telugu), "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Bengali", Georgia, "Noto Serif", serif;
 }
 
 body {

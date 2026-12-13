@@ -18,6 +18,7 @@ import PhoneDemo, { CountUp } from "@/components/PhoneDemo";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
 import { API_URL } from "@/lib/api";
+import PERSONA_DATA from "@/lib/personas.json";
 import UI_EXTRA from "@/lib/ui-extra.json";
 
 type Lang = "hi" | "te" | "en" | "ta" | "kn" | "mr" | "bn";
@@ -77,6 +78,7 @@ const UI = {
     via: "Wispr Flow से सुन रही है", how: "कैसे काम करता है", work: ["बोलिए — Wispr Flow नाम और योजना के शब्द सही सुनता है", "साथी सिर्फ़ वही पूछती है जिससे पैसा तय होता है", "पेंशन, बीमा, बच्चों की मदद और काम — एक प्लान में", "केस कोड से CSC पर आवेदन, फिर पैसा आने तक साथ"],
     steps3: ["आपकी बात समझी", "69 योजनाएँ जाँच रही हूँ", "बच्चों और काम के रास्ते देख रही हूँ"],
     retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
+    forHer: "आपके लिए", nextSteps: "अब आगे क्या करें", ns1: "कागज़ तैयार करें", ns1s: "आधार, मृत्यु प्रमाण पत्र, पासबुक", ns2: "CSC / दफ़्तर जाएँ", ns2s: "केस कोड दिखाएँ — फ़ॉर्म भरे हुए हैं", ns3: "पैसा आने तक साथ", ns3s: "साथी याद दिलाएगी, देर हो तो शिकायत", howGet: "कैसे मिलेगा", showCode: "काउंटर पर यह कोड दिखाइए", ticket: "केस टिकट",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
@@ -120,6 +122,7 @@ const UI = {
     via: "Wispr Flow తో వింటోంది", how: "ఇది ఎలా పనిచేస్తుంది", work: ["మాట్లాడండి — Wispr Flow పేర్లు, పథకాల పదాలు సరిగ్గా వింటుంది", "డబ్బు నిర్ణయించే ప్రశ్నలు మాత్రమే అడుగుతుంది", "పెన్షన్, బీమా, పిల్లల సహాయం, పని — ఒకే ప్లాన్‌లో", "కేస్ కోడ్‌తో CSC లో దరఖాస్తు, డబ్బు వచ్చేవరకు తోడు"],
     steps3: ["మీ మాట అర్థమైంది", "69 పథకాలు చూస్తున్నాను", "పిల్లలు, పని మార్గాలు చూస్తున్నాను"],
     retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
+    forHer: "మీ కోసం", nextSteps: "ఇప్పుడు ఏమి చేయాలి", ns1: "కాగితాలు సిద్ధం చేయండి", ns1s: "ఆధార్, మరణ ధృవీకరణ, పాస్‌బుక్", ns2: "CSC / ఆఫీసుకు వెళ్ళండి", ns2s: "కేస్ కోడ్ చూపించండి — ఫారాలు నింపి ఉన్నాయి", ns3: "డబ్బు వచ్చే వరకు తోడు", ns3s: "సాథీ గుర్తు చేస్తుంది, ఆలస్యమైతే ఫిర్యాదు", howGet: "ఎలా పొందాలి", showCode: "కౌంటర్‌లో ఈ కోడ్ చూపించండి", ticket: "కేస్ టికెట్",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
@@ -163,6 +166,7 @@ const UI = {
     via: "Listening with Wispr Flow", how: "How it works", work: ["Speak — Wispr Flow gets names and scheme words right", "Saathi asks only what decides the money", "Pension, insurance, children's support and work — one plan", "Case code at the CSC, then by her side until the money arrives"],
     steps3: ["Understood you", "Checking 69 schemes", "Looking at children and work"],
     retake: "Photo not clear", personaRun: "Playing the story…",
+    forHer: "For you", nextSteps: "What to do next", ns1: "Get papers ready", ns1s: "Aadhaar, death certificate, passbook", ns2: "Go to the CSC / office", ns2s: "Show the case code — forms are filled", ns3: "With you till the money comes", ns3s: "Saathi reminds you, complains if late", howGet: "How to get it", showCode: "Show this code at the counter", ticket: "Case ticket",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
@@ -172,20 +176,13 @@ const UI = {
 } as const;
 type T = { [K in keyof (typeof UI)["en"]]: (typeof UI)["en"][K] extends readonly string[] ? readonly string[] : string };
 
-const PERSONAS: { id: string; lang: Lang; name: string; tag: string; icon: IconName; text: string }[] = [
-  {
-    id: "sunita", lang: "hi", name: "Sunita", tag: "Rural Bihar", icon: "home",
-    text: "मेरा नाम सुनीता है। मेरे पति रमेश बिल्डिंग में मज़दूर थे, 40 साल के थे, पिछले महीने गुज़र गए। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। बेटा 12 साल, बेटी 7 साल, दोनों स्कूल जाते हैं। हमारे पास BPL राशन कार्ड है, महीने में 3000 रुपये की कमाई होती है। मैं आठवीं तक पढ़ी हूँ, सिलाई आती है। ससुराल वालों ने डेथ सर्टिफिकेट रख लिया, मेरे पास सिर्फ़ आधार है।",
-  },
-  {
-    id: "kavita", lang: "hi", name: "Kavita", tag: "Graduate · ex-private sector", icon: "briefcase",
-    text: "मेरा नाम कविता है, मैं उत्तर प्रदेश के लखनऊ से हूँ, 33 साल की हूँ। मेरे पति एक प्राइवेट कंपनी में अकाउंटेंट थे, उनका PF कटता था, सड़क दुर्घटना में उनकी मौत हो गई। मेरी 6 साल की एक बेटी है। मैंने B.Com किया है और शादी से पहले 4 साल Tally पर अकाउंट्स का काम किया। मैं घर से काम करना चाहती हूँ।",
-  },
-  {
-    id: "lakshmi", lang: "te", name: "Lakshmi", tag: "Telangana farmer", icon: "sparkle",
-    text: "నా పేరు లక్ష్మి. నా భర్త రైతు, ఆయన వయస్సు 45, గత నెల చనిపోయారు. ఆయన పేరు మీద రెండు ఎకరాల పొలం ఉంది. మాది తెలంగాణ, వరంగల్ జిల్లా. నా వయస్సు 42 ఏళ్ళు. అబ్బాయి 15 ఏళ్ళు, అమ్మాయి 10 ఏళ్ళు. మాకు తెల్ల రేషన్ కార్డు ఉంది, నెలకు 4000 రూపాయలు ఆదాయం. నేను పదో తరగతి చదివాను, టైలరింగ్ వచ్చు.",
-  },
-];
+type Persona = {
+  icon: IconName; tag: Record<string, string>; name: Record<string, string>; story: Record<string, string>;
+  answers: Record<string, string>; career?: Record<string, string | number>;
+};
+// The three demo widows, in all 7 languages, with the answers each would give
+// to Saathi's follow-up questions (shared with the backend tests).
+const PERSONAS = Object.entries(PERSONA_DATA as unknown as Record<string, Persona>).map(([id, p]) => ({ id, ...p }));
 
 const DOCS: { id: string; icon: IconName; hi: string; te: string; en: string }[] = [
   { id: "aadhaar", icon: "id", hi: "आधार", te: "ఆధార్", en: "Aadhaar" },
@@ -210,12 +207,23 @@ const ANSWER = {
   te: { yes: "అవును", no: "లేదు", dunno: "తెలియదు" },
   en: { yes: "yes", no: "no", dunno: "don't know" },
 };
+const CATEGORY: Record<string, { icon: IconName; rail: string; chip: string }> = {
+  pension: { icon: "wallet", rail: "bg-plum", chip: "bg-soft-pink text-plum" },
+  insurance: { icon: "shield", rail: "bg-emerald", chip: "bg-leaf-soft text-emerald" },
+  family_benefit: { icon: "users", rail: "bg-marigold", chip: "bg-amber-soft text-amber-800" },
+  children: { icon: "child", rail: "bg-marigold", chip: "bg-amber-soft text-amber-800" },
+  health: { icon: "heart", rail: "bg-[#b8334a]", chip: "bg-red-50 text-[#b8334a]" },
+  worker_death_benefit: { icon: "tools", rail: "bg-plum", chip: "bg-soft-pink text-plum" },
+  livelihood: { icon: "briefcase", rail: "bg-emerald", chip: "bg-leaf-soft text-emerald" },
+};
+const catOf = (c: { category?: string; beneficiary?: string }) =>
+  CATEGORY[c.beneficiary === "child" ? "children" : c.category || ""] || { icon: "file" as IconName, rail: "bg-plum", chip: "bg-soft-pink text-plum" };
 const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
 
 interface ResultClaim {
   scheme_id: string; name: string; display_name?: string; status: "confirmed" | "possible";
   value: number; one_time: boolean; children: number; beneficiary: string; to_check: string[];
-  source_url?: string; benefit?: string; online?: boolean; where?: string;
+  source_url?: string; benefit?: string; online?: boolean; where?: string; category?: string;
 }
 interface CareerItem {
   id: string; kind: string; title: string; title_en: string; what: string; notes?: string[]; how?: string;
@@ -233,6 +241,7 @@ interface Turn {
   expect?: Expect; action: "open_packet" | "open_papers" | null; claims?: ResultClaim[];
   confirmed_yearly?: number; confirmed_one_time?: number; career?: Career;
   heard?: { key: string; label: string; value: string }[];
+  asking?: string | null;
 }
 interface Guide {
   scheme_id: string; name: string; status: string; value: number; period: string; benefit: string; online: boolean;
@@ -264,6 +273,69 @@ function uiFor(lang: Lang): T {
 }
 const answerFor = (lang: Lang) => (isCore(lang) ? ANSWER[lang] : { ...ANSWER.en, ...(EXTRA[lang]?.answer || {}) }) as { yes: string; no: string; dunno: string };
 const docLabel = (d: (typeof DOCS)[number], lang: Lang) => (isCore(lang) ? d[lang] : EXTRA[lang]?.doc?.[d.id] || d.en);
+
+/** The plan's first screen: what she gets, split by who it's for, and her
+ *  case code as a ticket she shows at the counter. */
+function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer }: {
+  t: T; sums: { yearly: number; once: number }; claims: ResultClaim[]; careerCount: number; caseCode: string;
+  codeButton: React.ReactNode; onCareer: () => void;
+}) {
+  const kids = claims.filter((c) => c.beneficiary === "child" && !c.one_time).reduce((a, c) => a + c.value, 0);
+  const possible = claims.filter((c) => c.status === "possible" && c.beneficiary !== "child").reduce((a, c) => a + c.value, 0);
+  const parts = [
+    { label: t.forHer, value: sums.yearly, cls: "bg-marigold" },
+    { label: t.forKids, value: kids, cls: "bg-[#f2b24a]" },
+    { label: t.oneTime, value: sums.once, cls: "bg-[#7fd6b5]" },
+    { label: t.maybe, value: possible, cls: "bg-white/25" },
+  ].filter((p) => p.value > 0);
+  const total = parts.reduce((a, p) => a + p.value, 0) || 1;
+  return (
+    <div className="grid w-full gap-3 lg:grid-cols-[1.6fr_1fr]">
+      <div className="paper-grain overflow-hidden rounded-[28px] bg-plum p-6 text-white sm:p-7">
+        <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.sure} · {t.yearly}</div>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
+          <span className="font-serif text-5xl font-semibold leading-none text-marigold sm:text-6xl"><CountUp to={sums.yearly} run /></span>
+          {sums.once > 0 && <span className="font-serif text-2xl font-semibold text-white">+ <CountUp to={sums.once} run /> <span className="text-base font-normal text-white/70">{t.oneTime}</span></span>}
+        </div>
+        <div className="mt-5 flex h-3.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          {parts.map((p) => <span key={p.label} className={`${p.cls} h-full transition-[width] duration-700`} style={{ width: `${(p.value / total) * 100}%` }} />)}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+          {parts.map((p) => (
+            <div key={p.label} className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs text-white/70"><span className={`h-2.5 w-2.5 flex-none rounded-full ${p.cls}`} /><span className="truncate">{p.label}</span></div>
+              <div className="font-serif text-lg font-semibold">{inr(p.value)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-3">
+        {caseCode && (
+          <div className="relative overflow-hidden rounded-[24px] bg-ivory p-5 ring-2 ring-dashed ring-plum/25">
+            <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#faf6f0] ring-2 ring-plum/10" aria-hidden="true" />
+            <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#faf6f0] ring-2 ring-plum/10" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted">{t.ticket}</div>
+                <div className="mt-1 font-mono text-3xl font-bold tracking-[0.28em] text-plum">{caseCode}</div>
+                <div className="mt-1 text-sm text-muted">{t.showCode}</div>
+              </div>
+              <div className="rounded-full bg-plum">{codeButton}</div>
+            </div>
+          </div>
+        )}
+        <button onClick={onCareer} className="flex items-center gap-4 rounded-[24px] bg-emerald p-5 text-left text-white">
+          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-white/15"><Icon name="briefcase" className="h-6 w-6" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-serif text-3xl font-semibold leading-none">{careerCount}</span>
+            <span className="block text-sm text-white/85">{t.paths} · {t.tabCareer}</span>
+          </span>
+          <Icon name="right" className="h-5 w-5" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** While Saathi works: three steps that tick off, so waiting feels like progress. */
 function ThinkingSteps({ steps }: { steps: readonly string[] }) {
@@ -401,6 +473,11 @@ export default function SaathiApp() {
   const setLang = (l: Lang) => {
     setLangState(l);
     voice.setLang(LANGS.find((x) => x.code === l)!.voice);
+    guides.current = {};
+    // Mid-conversation: Saathi says where we are again, in the new language.
+    if (widowId && step !== "home" && !personaBusy) {
+      api<Turn>("/voice/lang", { widow_id: widowId, k: key, lang: l }).then((r) => applyTurn(r)).catch(() => {});
+    }
   };
 
   const say = useCallback((text: string, speak = true) => {
@@ -484,22 +561,31 @@ export default function SaathiApp() {
     }
   }, [widowId, lang, key, api, applyTurn, t.down]);
 
-  /** One-click demo: consent, then her story, then the plan. */
+  /** One-click demo, in whatever language is selected: consent, her story,
+   *  her honest answers to Saathi's questions, then the plan. */
   const runPersona = async (p: (typeof PERSONAS)[number]) => {
-    setLang(p.lang);
+    const L = lang;
     setPersonaBusy(p.id);
-    const first = await begin(p.lang);
+    const first = await begin(L);
     if (!first) return setPersonaBusy(null);
     setStep("talk");
-    setReply(p.text);
+    const story = p.story[L] || p.story.en;
+    setReply(story);
     try {
       const k = first.key || "";
-      const body = (text: string) => ({ widow_id: first.widow_id, text, lang: p.lang, k });
-      await api<Turn>("/voice/turn", body(answerFor(p.lang).yes));
-      let r = await api<Turn>("/voice/turn", body(p.text));
-      // Deciding questions: in a demo we answer "don't know" so the plan shows
-      // what is confirmed and what still needs a check.
-      for (let i = 0; i < 6 && !r.claims; i++) r = await api<Turn>("/voice/turn", body(answerFor(p.lang).dunno));
+      const A = answerFor(L);
+      const body = (text: string) => ({ widow_id: first.widow_id, text, lang: L, k });
+      await api<Turn>("/voice/turn", body(A.yes));
+      let r = await api<Turn>("/voice/turn", body(story));
+      for (let i = 0; i < 12 && !r.claims; i++) {
+        const a = p.answers[r.asking || ""] ?? "dunno";
+        r = await api<Turn>("/voice/turn", body(a === "yes" ? A.yes : a === "no" ? A.no : a === "dunno" ? A.dunno : a));
+      }
+      if (p.career) {
+        try {
+          r.career = await api<Career>("/career/profile", { widow_id: first.widow_id, k, lang: L, ...p.career });
+        } catch { /* the jobs tab will ask */ }
+      }
       applyTurn(r);
     } catch {
       setError(t.down);
@@ -931,40 +1017,45 @@ export default function SaathiApp() {
   );
 
   const schemeCard = (c: ResultClaim) => {
-    const active = speakingId === c.scheme_id;
     const maybe = c.status === "possible";
+    const look = catOf(c);
     return (
       <div key={c.scheme_id} role="button" tabIndex={0} onClick={() => openGuide(c)}
         onKeyDown={(e) => { if (e.key === "Enter") openGuide(c); }}
-        className={`fade-up cursor-pointer rounded-2xl bg-white p-4 ring-1 hover:ring-2 hover:ring-marigold/60 ${active ? "ring-2 ring-marigold" : "ring-line"}`}>
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="font-semibold leading-snug text-ink">{c.display_name || c.name}</div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
-              <span className={`font-serif text-xl font-semibold ${maybe ? "text-amber-800" : "text-emerald"}`}>{c.value ? inr(c.value) : "—"}</span>
-              <span className="text-muted">{c.one_time ? t.oneTime : t.perYear}</span>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${c.online ? "bg-leaf-soft text-emerald" : "bg-soft-pink text-plum"}`}>
-                <Icon name={c.online ? "laptop" : "building"} className="h-3.5 w-3.5" />{c.online ? t.online : t.office}
-              </span>
-              {c.children > 0 && <span className="inline-flex items-center gap-1 text-muted"><Icon name="child" className="h-3.5 w-3.5" />{c.children}</span>}
+        className="fade-up group relative flex cursor-pointer overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(61,20,43,0.45)] hover:ring-marigold/60">
+        <span className={`w-1.5 flex-none ${look.rail}`} aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 flex-col p-4">
+          <div className="flex items-start gap-3">
+            <span className={`flex h-10 w-10 flex-none items-center justify-center rounded-xl ${look.chip}`}><Icon name={look.icon} className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold leading-snug text-ink">{c.display_name || c.name}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${maybe ? "bg-amber-soft text-amber-800" : "bg-leaf-soft text-emerald"}`}>
+                  {maybe ? t.check : t.sure}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-muted">
+                  <Icon name={c.online ? "laptop" : "building"} className="h-3.5 w-3.5" />{c.online ? t.online : t.office}</span>
+                {c.children > 0 && <span className="inline-flex items-center gap-1 text-xs text-muted"><Icon name="child" className="h-3.5 w-3.5" />{c.children}</span>}
+              </div>
+            </div>
+            <div className="flex-none text-right">
+              <div className={`font-serif text-2xl font-semibold leading-none ${maybe ? "text-amber-800" : "text-emerald"}`}>{c.value ? inr(c.value) : "—"}</div>
+              <div className="mt-1 text-xs text-muted">{c.value ? (c.one_time ? t.oneTime : t.perYear) : ""}</div>
             </div>
           </div>
-          <button onClick={(e) => { e.stopPropagation(); openGuide(c, true); }} aria-label={`${t.listenAll}: ${c.display_name || c.name}`}
-            className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-soft-pink text-plum">
-            {guideLoading === c.scheme_id ? <Spinner className="h-5 w-5" /> : <Icon name="volume" className="h-5 w-5" />}
-          </button>
-        </div>
-        {maybe && c.to_check.length > 0 && (
-          <div className="mt-3 flex gap-2 rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-900">
-            <Icon name="search" className="mt-0.5 h-4 w-4 flex-none" /><span>{t.check}: {c.to_check.join(" · ")}</span>
+          {maybe && c.to_check.length > 0 && (
+            <div className="mt-3 flex gap-2 rounded-xl bg-amber-soft/70 px-3 py-2 text-sm text-amber-900">
+              <Icon name="search" className="mt-0.5 h-4 w-4 flex-none" /><span>{c.to_check.join(" · ")}</span>
+            </div>
+          )}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-plum px-3.5 py-1.5 text-sm font-semibold text-white group-hover:bg-marigold">
+              {t.howGet}<Icon name="right" className="h-4 w-4" /></span>
+            <button onClick={(e) => { e.stopPropagation(); openGuide(c, true); }} aria-label={`${t.listenAll}: ${c.display_name || c.name}`}
+              className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-soft-pink text-plum">
+              {guideLoading === c.scheme_id ? <Spinner className="h-5 w-5" /> : <Icon name="volume" className="h-5 w-5" />}
+            </button>
           </div>
-        )}
-        <div className="mt-2 flex items-center gap-1 text-sm font-semibold text-marigold"><Icon name="right" className="h-4 w-4" />{t.guideTap}</div>
-        {c.source_url && (
-          <a href={c.source_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-plum">
-            {t.source}: {c.source_url.includes("myscheme") ? "myScheme.gov.in" : new URL(c.source_url).hostname}<Icon name="external" className="h-3 w-3" />
-          </a>
-        )}
+        </div>
       </div>
     );
   };
@@ -1134,13 +1225,14 @@ export default function SaathiApp() {
               <div className="grid gap-3 sm:grid-cols-3">
                 {PERSONAS.map((p) => (
                   <button key={p.id} onClick={() => runPersona(p)} disabled={!!personaBusy}
+                    aria-label={`${p.name.en}: ${p.tag.en}`}
                     className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-line hover:ring-2 hover:ring-marigold">
                     <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-soft-pink text-plum group-hover:bg-marigold group-hover:text-white">
                       {personaBusy === p.id ? <Spinner className="h-5 w-5" /> : <Icon name={p.icon} className="h-5 w-5" />}
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-semibold text-ink">{p.name}</span>
-                      <span className="block text-sm leading-snug text-muted">{p.tag}</span>
+                      <span className="block font-semibold text-ink">{p.name[lang] || p.name.en}</span>
+                      <span className="block text-sm leading-snug text-muted">{p.tag[lang] || p.tag.en}</span>
                     </span>
                     <Icon name="play" className="ml-auto h-4 w-4 flex-none text-marigold" />
                   </button>
@@ -1191,7 +1283,7 @@ export default function SaathiApp() {
       {Progress}
       <div className="px-4">{Waking}</div>
 
-      <section className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 pt-6">
+      <section className={`mx-auto flex ${step === "plan" ? "max-w-5xl" : "max-w-3xl"} flex-col items-center gap-4 px-4 pt-6`}>
         {/* ───────────── 1. TALK */}
         {step === "talk" && (
           <>
@@ -1340,31 +1432,9 @@ export default function SaathiApp() {
         {/* ───────────── 3. PLAN */}
         {step === "plan" && (
           <>
-            <div className="paper-grain w-full overflow-hidden rounded-[28px] bg-plum p-6 text-white sm:p-7">
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.yearly}</div>
-                  <div className="font-serif text-2xl font-semibold text-marigold sm:text-4xl"><CountUp to={sums.yearly} run /></div>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.lump}</div>
-                  <div className="font-serif text-2xl font-semibold text-white sm:text-4xl"><CountUp to={sums.once} run /></div>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.paths}</div>
-                  <div className="font-serif text-2xl font-semibold text-[#7fd6b5] sm:text-4xl">{careerCount}</div>
-                </div>
-              </div>
-              {caseCode && (
-                <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10">
-                  <div>
-                    <div className="text-xs text-white/60">{t.code}</div>
-                    <div className="font-mono text-2xl font-bold tracking-[0.3em] text-marigold">{caseCode}</div>
-                  </div>
-                  {hearButton({ id: "code", dark: true, text: `${t.code}: ${caseCode.split("").join(" ")}`, label: t.replay })}
-                </div>
-              )}
-            </div>
+            <PlanHero t={t} sums={sums} claims={claims} careerCount={careerCount} caseCode={caseCode}
+              codeButton={caseCode ? hearButton({ id: "code", dark: true, text: `${t.code}: ${caseCode.split("").join(" ")}`, label: t.replay }) : null}
+              onCareer={() => setTab("career")} />
 
             <div role="tablist" className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line">
               {([["money", t.tabMoney, "wallet"], ["career", t.tabCareer, "briefcase"]] as const).map(([id, label, icon]) => (
@@ -1391,13 +1461,26 @@ export default function SaathiApp() {
                     <Icon name="right" className="h-5 w-5 text-muted" />
                   </button>
                 )}
+                <div className="w-full">
+                  <h3 className="mb-2 font-serif text-lg font-semibold text-ink">{t.nextSteps}</h3>
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    {([[t.ns1, t.ns1s, "file", () => setStep("papers")], [t.ns2, t.ns2s, "building", () => window.open(`/packet/${widowId}?k=${encodeURIComponent(key)}`, "_blank")],
+                      [t.ns3, t.ns3s, "clock", () => document.getElementById("track")?.scrollIntoView({ behavior: "smooth" })]] as const).map(([title, sub, icon, go], i) => (
+                      <button key={title} onClick={go} className="flex items-start gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-line hover:ring-marigold">
+                        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-plum font-serif text-base font-semibold text-marigold">{i + 1}</span>
+                        <span className="min-w-0"><span className="flex items-center gap-1.5 font-semibold text-ink"><Icon name={icon} className="h-4 w-4 text-marigold" />{title}</span>
+                          <span className="mt-0.5 block text-sm leading-snug text-muted">{sub}</span></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 {confirmed.length > 0 && <Section tone="leaf" icon="check" title={t.sure} />}
-                <div className="grid w-full gap-2.5">{confirmed.map(schemeCard)}</div>
+                <div className="grid w-full gap-3 lg:grid-cols-2">{confirmed.map(schemeCard)}</div>
                 {kidSchemes.length > 0 && <Section tone="gold" icon="child" title={t.forKids}
                   sub={`${t.kidsTotal}: ${inr(kidSchemes.filter((c) => !c.one_time).reduce((a, c) => a + c.value, 0))}`} />}
-                <div className="grid w-full gap-2.5">{kidSchemes.map(schemeCard)}</div>
+                <div className="grid w-full gap-3 lg:grid-cols-2">{kidSchemes.map(schemeCard)}</div>
                 {possible.length > 0 && <Section tone="amber" icon="search" title={t.maybe} />}
-                <div className="grid w-full gap-2.5">{possible.map(schemeCard)}</div>
+                <div className="grid w-full gap-3 lg:grid-cols-2">{possible.map(schemeCard)}</div>
 
                 <div className="mt-2 grid w-full grid-cols-2 gap-2.5">
                   <Link href={`/packet/${widowId}?k=${encodeURIComponent(key)}`} target="_blank"
@@ -1421,7 +1504,7 @@ export default function SaathiApp() {
                   </div>
                 </div>
 
-                <div className="w-full rounded-3xl bg-white p-5 ring-1 ring-line">
+                <div id="track" className="w-full scroll-mt-24 rounded-3xl bg-white p-5 ring-1 ring-line">
                   <div className="flex items-center justify-between">
                     <h3 className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="clock" className="h-5 w-5 text-marigold" />{t.track}</h3>
                     <button onClick={loadPlan} className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-plum ring-1 ring-line"><Icon name="refresh" className="h-4 w-4" />{t.refresh}</button>
