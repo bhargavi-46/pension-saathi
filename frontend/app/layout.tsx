@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Pension Saathi",
     description:
-      "The agent that finds every rupee a widow is owed — discovery, filing and tracking of government schemes, in her own language.",
+      "The agent that finds every rupee a widow is owed — found by voice, in her own language, with her papers checked before the office.",
   },
 };
 
