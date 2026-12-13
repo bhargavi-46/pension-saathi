@@ -14,6 +14,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bars, Icon, Spinner, type IconName } from "@/components/Icon";
+import { FloatChip, Marquee, MiniBar, MiniChips, MiniTicket, Reveal, Tile } from "@/components/Landing";
 import PhoneDemo, { CountUp } from "@/components/PhoneDemo";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
@@ -85,6 +86,8 @@ const UI = {
     confFor: "आपका पक्का हक़", mayAlso: "जाँच के बाद यह भी मिल सकता है", nothingYet: "अभी कुछ पक्का नहीं — कुछ और सवालों के जवाब से पता चलेगा", ofUpTo: "साल में ₹{max} तक में से पक्का", moreQ: "कुछ और सवालों के जवाब दें", moreQs: "{n} योजनाओं के लिए एक-दो जवाब चाहिए", kidsPart: "इसमें बच्चों के लिए", noMore: "अब कोई और सवाल नहीं — यही आपका प्लान है",
     pickMany: "(एक से ज़्यादा चुन सकती हैं)", careerSay: "बोलकर बताइए", careerSayEg: "जैसे: “मैं पढ़ी नहीं हूँ, सिलाई आती है, घर से काम चाहिए”",
     fAbout: "साथी क्या करती है और कैसे", fCounter: "CSC / ई-मित्र वालों के लिए: केस कोड से भरे फ़ॉर्म खोलें", fConsole: "एजेंट कंसोल", fConsoleSub: "जजों के लिए: AI हर कदम पर क्या कर रहा है", fData: "योजनाओं की जानकारी myScheme.gov.in और सरकारी विभागों के पेज से — हर योजना पर स्रोत लिंक",
+    eyebrow: "पूरे भारत की विधवा बहनों के लिए · 7 भाषाएँ", ctaSub: "मुफ़्त · कोई फ़ॉर्म नहीं · कागज़ सुरक्षित", sWidows: "भारत में विधवा लोग", sSchemes: "योजनाएँ उसके लिए जाँची जाती हैं", sLangs: "भाषाओं में बोल सकती है", sCode: "केस कोड, काउंटर पर दिखाने के लिए", srcCensus: "जनगणना 2011, PIB", chip1T: "Wispr Flow ने सुना", chip1S: "नाम और योजना के शब्द सही", chip2T: "69 योजनाएँ जाँचीं", chip2S: "पक्का बनाम जाँच के बाद", chip3T: "नाम की गलती पकड़ी", chip3S: "शपथ-पत्र तैयार", gets: "को मिलता है", perYr: "हर साल", once: "एक बार", jobs: "काम के रास्ते", whyE: "आवाज़ क्यों", whyT: "पैसा मौजूद है। फ़ॉर्म दीवार हैं।", why1T: "फ़ॉर्म मानते हैं कि वह पढ़ सकती है", why1B: "पेंशन, बीमा, बच्चों की योजनाएँ — सब एक लंबे फ़ॉर्म से शुरू होती हैं, ऐसी भाषा में जो शायद वह न पढ़ पाए।", why2T: "एक अक्षर का फ़र्क, आवेदन वापस", why2B: "पासबुक पर ‘सुनीता’ और आधार पर ‘सुनीता देवी’ — इतना ही काफ़ी है आवेदन लौटने के लिए।", why3T: "कोई नहीं बताता कि उसका हक़ कितना है", why3B: "बच्चों का हिस्सा, पति का बीमा, उसके लिए काम — आमतौर पर कोई जोड़ता ही नहीं।", doT: "एक बातचीत, सब कुछ", d1T: "वह एक बार बोलती है", d1B: "अपनी भाषा में। साथी दोहराती है कि उसने क्या सुना, ताकि वह ठीक कर सके।", d2T: "सिर्फ़ वही सवाल जिनसे पैसा तय होता है", d2B: "40 खाने नहीं — दो-चार सवाल, फिर उसका प्लान।", d3T: "69 योजनाएँ, ईमानदारी से", d3B: "पक्का पैसा गिना जाता है; बाकी में साफ़ लिखा है कि क्या जाँचना है।", d4T: "दफ़्तर से पहले कागज़ों की जाँच", d4B: "नाम की गलती पकड़ी, उसकी भाषा में शपथ-पत्र तैयार।", d5T: "दूसरी पारी", d5B: "विधवाओं को उम्र में छूट वाली नौकरियाँ, घर से काम, मनरेगा, ट्रेनिंग और लोन।", d6T: "काउंटर तक साथ", d6B: "केस कोड से किसी भी CSC पर उसके भरे फ़ॉर्म खुलते हैं।", holdE: "भरोसेमंद", holdT: "हर हाल में काम करे", h1: "Wispr Flow → Sarvam → ब्राउज़र: कोई न कोई ज़रूर सुनता है", h2: "AI व्यस्त? नियम फिर भी 7 भाषाएँ समझते हैं", h3: "धुंधली फ़ोटो? दोबारा माँगती है — कभी कुछ गढ़ती नहीं", h4: "‘पता नहीं’ कहने पर कभी अटकती नहीं", h5: "कागज़ एन्क्रिप्टेड, केस सिर्फ़ उसके लिंक से खुलता है", h6: "43 स्वचालित जाँचें, सब पास", finalT: "दबाइए और बोलिए। साथी सुन रही है।", finalB: "दो मिनट, अपने शब्दों में — और उसे पता चलता है कि उसका हर रुपया कहाँ है।",
+    playStory: "उसकी कहानी चलाएँ",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
@@ -135,6 +138,8 @@ const UI = {
     confFor: "మీకు ఖచ్చితంగా వచ్చేది", mayAlso: "తనిఖీ తర్వాత ఇది కూడా రావచ్చు", nothingYet: "ఇంకా ఏదీ ఖచ్చితం కాలేదు — మరికొన్ని ప్రశ్నలకు జవాబిస్తే తెలుస్తుంది", ofUpTo: "సంవత్సరానికి ₹{max} వరకు లో ఖచ్చితం", moreQ: "మరికొన్ని ప్రశ్నలకు జవాబివ్వండి", moreQs: "{n} పథకాలకు ఒకటి రెండు జవాబులు కావాలి", kidsPart: "ఇందులో పిల్లలకు", noMore: "ఇంకా ప్రశ్నలు లేవు — ఇదే మీ ప్లాన్",
     pickMany: "(ఒకటి కంటే ఎక్కువ ఎంచుకోవచ్చు)", careerSay: "మాట్లాడి చెప్పండి", careerSayEg: "ఉదా: “నేను చదువుకోలేదు, కుట్టు వచ్చు, ఇంటి నుండి పని కావాలి”",
     fAbout: "సాథీ ఏమి చేస్తుంది, ఎలా", fCounter: "CSC / మీసేవ వారి కోసం: కేస్ కోడ్‌తో నింపిన ఫారాలు తెరవండి", fConsole: "ఏజెంట్ కన్సోల్", fConsoleSub: "జడ్జీల కోసం: AI ప్రతి అడుగులో ఏమి చేస్తోంది", fData: "పథకాల సమాచారం myScheme.gov.in మరియు ప్రభుత్వ శాఖల పేజీల నుండి — ప్రతి పథకానికి మూల లింక్",
+    eyebrow: "భారతదేశంలోని వితంతు అక్కాచెల్లెళ్ల కోసం · 7 భాషలు", ctaSub: "ఉచితం · ఫారాలు లేవు · కాగితాలు భద్రం", sWidows: "భారతదేశంలో వితంతువులు", sSchemes: "పథకాలు ఆమె కోసం చూస్తారు", sLangs: "భాషల్లో మాట్లాడవచ్చు", sCode: "కేస్ కోడ్, కౌంటర్‌లో చూపించడానికి", srcCensus: "జనగణన 2011, PIB", chip1T: "Wispr Flow విన్నది", chip1S: "పేర్లు, పథకాల పదాలు సరిగ్గా", chip2T: "69 పథకాలు చూసింది", chip2S: "ఖచ్చితం vs తనిఖీ తర్వాత", chip3T: "పేరు తేడా పట్టుకుంది", chip3S: "అఫిడవిట్ సిద్ధం", gets: "కి వస్తుంది", perYr: "ప్రతి సంవత్సరం", once: "ఒకసారి", jobs: "పని మార్గాలు", whyE: "మాట ఎందుకు", whyT: "డబ్బు ఉంది. ఫారాలే గోడ.", why1T: "ఆమె చదవగలదని ఫారాలు అనుకుంటాయి", why1B: "పెన్షన్, బీమా, పిల్లల పథకాలు — అన్నీ పొడవైన ఫారంతో మొదలవుతాయి, ఆమె చదవలేని భాషలో.", why2T: "ఒక అక్షరం తేడా, దరఖాస్తు వెనక్కి", why2B: "పాస్‌బుక్‌లో ‘సునీత’, ఆధార్‌లో ‘సునీత దేవి’ — దరఖాస్తు తిరిగి రావడానికి అంతే చాలు.", why3T: "ఆమెకు ఎంత రావాలో ఎవరూ చెప్పరు", why3B: "పిల్లల వాటా, భర్త కట్టిన బీమా, ఆమె చేయగల పని — సాధారణంగా ఎవరూ లెక్కించరు.", doT: "ఒకే మాటలో అన్నీ", d1T: "ఆమె ఒకసారి మాట్లాడుతుంది", d1B: "తన భాషలో. సాథీ విన్నది తిరిగి చెబుతుంది, ఆమె సరిదిద్దవచ్చు.", d2T: "డబ్బు నిర్ణయించే ప్రశ్నలు మాత్రమే", d2B: "40 గడులు కాదు — రెండు నాలుగు ప్రశ్నలు, తర్వాత ఆమె ప్లాన్.", d3T: "69 పథకాలు, నిజాయితీగా", d3B: "ఖచ్చితమైన డబ్బు మాత్రమే లెక్కిస్తారు; మిగతా వాటికి ఏమి చూడాలో స్పష్టంగా.", d4T: "ఆఫీసు కంటే ముందే కాగితాల తనిఖీ", d4B: "పేరు తేడాలు పట్టుకుంటుంది, ఆమె భాషలో అఫిడవిట్.", d5T: "రెండో ఇన్నింగ్స్", d5B: "వితంతువులకు వయో సడలింపు ఉద్యోగాలు, ఇంటి నుండి పని, ఉపాధి హామీ, శిక్షణ, రుణాలు.", d6T: "కౌంటర్ వరకు తోడు", d6B: "కేస్ కోడ్‌తో ఏ CSC లోనైనా ఆమె నింపిన ఫారాలు తెరుచుకుంటాయి.", holdE: "నమ్మకమైనది", holdT: "ఏ పరిస్థితిలోనైనా పని చేస్తుంది", h1: "Wispr Flow → Sarvam → బ్రౌజర్: ఎవరో ఒకరు తప్పక వింటారు", h2: "AI బిజీనా? నియమాలు 7 భాషలూ అర్థం చేసుకుంటాయి", h3: "ఫోటో స్పష్టంగా లేదా? మళ్ళీ అడుగుతుంది — ఏదీ కల్పించదు", h4: "‘తెలియదు’ అంటే ఎప్పుడూ ఆగిపోదు", h5: "కాగితాలు ఎన్‌క్రిప్ట్, కేసు ఆమె లింక్‌తో మాత్రమే", h6: "43 ఆటోమేటిక్ తనిఖీలు, అన్నీ పాస్", finalT: "నొక్కి మాట్లాడండి. సాథీ వింటోంది.", finalB: "రెండు నిమిషాలు, తన మాటల్లో — ఆమెకు రావాల్సిన ప్రతి రూపాయి తెలుస్తుంది.",
+    playStory: "ఆమె కథ వినండి",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
@@ -185,6 +190,8 @@ const UI = {
     confFor: "Confirmed for you", mayAlso: "After a check, you may also get", nothingYet: "Nothing confirmed yet — a few more answers will tell", ofUpTo: "confirmed, of up to ₹{max} a year", moreQ: "Answer a few more questions", moreQs: "{n} schemes need one or two more answers", kidsPart: "of which for your children", noMore: "No more questions — this is your plan",
     pickMany: "(you can choose more than one)", careerSay: "Tell me by voice", careerSayEg: "e.g. “I never went to school, I know sewing, I want work from home”",
     fAbout: "What Saathi does and how", fCounter: "For CSC / e-Mitra operators: open her filled forms with the case code", fConsole: "Agent console", fConsoleSub: "For judges: what the AI does at every step", fData: "Scheme rules from myScheme.gov.in and government department pages — every scheme links to its source",
+    eyebrow: "For widows across India · 7 languages", ctaSub: "Free · no forms · your papers stay locked", sWidows: "widowed people in India", sSchemes: "schemes checked for her", sLangs: "languages she can speak", sCode: "case code to show at the counter", srcCensus: "Census 2011, via PIB", chip1T: "Heard by Wispr Flow", chip1S: "names and scheme words right", chip2T: "69 schemes checked", chip2S: "confirmed vs possible", chip3T: "Name mismatch caught", chip3S: "affidavit drafted", gets: "gets", perYr: "a year", once: "once", jobs: "job paths", whyE: "Why voice", whyT: "The money exists. The forms are the wall.", why1T: "Forms assume she can read", why1B: "Pension, insurance and child schemes all start with a long form in a language she may not read.", why2T: "One spelling difference sends it back", why2B: "‘Sunita’ on the passbook and ‘Sunita Devi’ on Aadhaar is enough for a claim to bounce.", why3T: "No one tells her what she’s owed", why3B: "Her children’s share, the insurance her husband paid for, work she could do — usually nobody adds it up.", doT: "One conversation does all of this", d1T: "She speaks once", d1B: "In her own language. Saathi says back what it heard, so she can correct it.", d2T: "Only the questions that decide money", d2B: "Not 40 fields — two to four questions, then her plan.", d3T: "69 schemes, honestly sorted", d3B: "Confirmed money is counted; the rest says exactly what to check.", d4T: "Papers checked before the office does", d4B: "Name mismatches caught, the affidavit drafted in her language.", d5T: "A second innings", d5B: "Jobs with widow age relaxation, work from home, MGNREGA, training and loans.", d6T: "Handed to the counter", d6B: "A case code opens her filled forms at any CSC.", holdE: "Live reliability", holdT: "Built to hold up — off-script", h1: "Wispr Flow → Sarvam → browser: someone always listens", h2: "AI busy? Built-in rules still understand 7 languages", h3: "Blurry photo? It asks again — never invents", h4: "‘I don’t know’ never traps her", h5: "Papers encrypted, case opens only with her link", h6: "43 automated checks, all passing", finalT: "Tap and speak. Saathi is listening.", finalB: "Two minutes, in her own words — and she knows every rupee she is owed.",
+    playStory: "Play her story",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
@@ -1399,73 +1406,191 @@ export default function SaathiApp() {
 
   // ───────────────────────────────────────────────────────── HOME
   if (step === "home") {
+    const OUTCOME: Record<string, { yr: number; once: number }> = {
+      sunita: { yr: 13200, once: 20000 }, kavita: { yr: 24000, once: 0 }, lakshmi: { yr: 24192, once: 520000 },
+    };
     return (
-      <main className="min-h-dvh bg-ivory text-ink">
+      <main className="min-h-dvh overflow-x-clip bg-ivory text-ink">
         {Header}
         {BrainDrawer}
         <div className="px-4">{Waking}</div>
-        <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:pt-14">
-          <div>
-            <div className="mb-5">{ModeSwitch}</div>
-            <h1 className={`font-serif font-semibold leading-[1.1] text-plum ${lang === "en" ? "text-[2.5rem] sm:text-6xl" : "text-[2.1rem] sm:text-5xl"}`}>
-              {t.h1a}<br /><span className="text-marigold">{t.h1b}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{t.lede}</p>
-            {mode === "family" && <p className="mt-3 flex max-w-xl gap-2 rounded-2xl bg-soft-pink px-4 py-3 text-plum"><Icon name="users" className="mt-0.5 h-5 w-5 flex-none" />{t.familyHint}</p>}
 
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
-              <Orb big onClick={startTalking} />
-              <div className="text-center sm:text-left">
-                <div className="font-serif text-2xl font-semibold text-plum">{t.tapSpeak}</div>
-                <div className="mt-1 text-muted">हिंदी · తెలుగు · English · Hinglish</div>
-              </div>
+        {/* ── Hero ─────────────────────────────────────────────── */}
+        <section className="hero-glow relative">
+          <div className="paper-grain absolute inset-0 opacity-60" aria-hidden="true" />
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:pt-16">
+            <div>
+              <Reveal>
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-plum ring-1 ring-plum/10">
+                  <span className="h-2 w-2 rounded-full bg-teal" />{t.eyebrow}
+                </span>
+              </Reveal>
+              <Reveal delay={80}>
+                <h1 className={`mt-5 font-serif font-semibold leading-[1.04] tracking-[-0.02em] text-plum ${lang === "en" ? "text-[2.6rem] sm:text-6xl lg:text-7xl" : "text-[2.2rem] sm:text-5xl lg:text-6xl"}`}>
+                  {t.h1a}<br /><span className="text-saffron">{t.h1b}</span>
+                </h1>
+              </Reveal>
+              <Reveal delay={160}><p className="mt-5 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">{t.lede}</p></Reveal>
+              <Reveal delay={220}><div className="mt-6">{ModeSwitch}</div></Reveal>
+              {mode === "family" && <p className="mt-3 flex max-w-xl gap-2 rounded-2xl bg-rose px-4 py-3 text-plum"><Icon name="users" className="mt-0.5 h-5 w-5 flex-none" />{t.familyHint}</p>}
+              <Reveal delay={280}>
+                <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+                  <Orb big onClick={startTalking} />
+                  <div className="text-center sm:text-left">
+                    <div className="font-serif text-2xl font-semibold text-plum">{t.tapSpeak}</div>
+                    <div className="mt-1 text-muted">{t.ctaSub}</div>
+                  </div>
+                </div>
+              </Reveal>
+              {ErrorBar}
             </div>
-
-            <div className="mt-9">
-              <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{t.try}</div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {PERSONAS.map((p) => (
-                  <button key={p.id} onClick={() => runPersona(p)} disabled={!!personaBusy}
-                    aria-label={`${p.name.en}: ${p.tag.en}`}
-                    className="group flex items-center gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-line hover:ring-2 hover:ring-marigold">
-                    <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-soft-pink text-plum group-hover:bg-marigold group-hover:text-white">
-                      {personaBusy === p.id ? <Spinner className="h-5 w-5" /> : <Icon name={p.icon} className="h-5 w-5" />}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-semibold text-ink">{p.name[lang] || p.name.en}</span>
-                      <span className="block text-sm leading-snug text-muted">{p.tag[lang] || p.tag.en}</span>
-                    </span>
-                    <Icon name="play" className="ml-auto h-4 w-4 flex-none text-marigold" />
-                  </button>
-                ))}
-              </div>
-            </div>
-            {ErrorBar}
-          </div>
-
-          {/* The picture: her whole journey, playing on a phone */}
-          <div className="self-center">
-            <PhoneDemo lang={isCore(lang) ? lang : "en"} />
-            <div className="mt-4 flex items-start justify-center gap-2 text-center text-sm text-muted"><Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />{t.trust}</div>
+            <Reveal delay={200} className="relative">
+              <FloatChip icon="mic" title={t.chip1T} sub={t.chip1S} className="-left-24 top-[7.5rem]" />
+              <FloatChip icon="search" title={t.chip2T} sub={t.chip2S} className="-right-4 top-1/2" delay={1.2} />
+              <FloatChip icon="scroll" title={t.chip3T} sub={t.chip3S} className="-left-20 bottom-24" delay={2.4} />
+              <PhoneDemo lang={isCore(lang) ? lang : "en"} />
+            </Reveal>
           </div>
         </section>
-        <section className="bg-plum px-4 py-12 text-white">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="font-serif text-3xl font-semibold">{t.how}</h2>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {t.work.map((w, i) => (
-                <div key={w} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/10">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-marigold font-serif text-lg font-semibold">{i + 1}</span>
-                    <Icon name={(["mic", "help", "wallet", "building"] as const)[i]} className="h-5 w-5 text-marigold" />
-                  </div>
-                  <p className="mt-3 text-[17px] leading-snug text-white/90">{w}</p>
+
+        <Marquee items={["नमस्ते", "నమస్కారం", "Namaste", "வணக்கம்", "ನಮಸ್ಕಾರ", "नमस्कार", "নমস্কার"]} />
+
+        {/* ── Proof numbers ───────────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 py-14">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {([["5.6 crore", t.sWidows, t.srcCensus], ["69", t.sSchemes, "myScheme.gov.in"], ["7", t.sLangs, "हिंदी · తెలుగు · English · +4"], ["1", t.sCode, "CSC · e-Mitra"]] as const).map(([n, label, src], i) => (
+              <Reveal key={label} delay={i * 80}>
+                <div className="h-full rounded-[24px] bg-white p-5 ring-1 ring-line">
+                  <div className="font-serif text-4xl font-semibold text-plum sm:text-5xl">{n}</div>
+                  <div className="mt-2 leading-snug text-ink">{label}</div>
+                  <div className="mt-1 text-xs text-muted">{src}</div>
                 </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Demo widows ─────────────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 pb-16">
+          <Reveal><h2 className="font-serif text-3xl font-semibold text-plum sm:text-4xl">{t.try}</h2></Reveal>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {PERSONAS.map((p, i) => {
+              const o = OUTCOME[p.id];
+              return (
+                <Reveal key={p.id} delay={i * 100}>
+                  <button onClick={() => runPersona(p)} disabled={!!personaBusy} aria-label={`${p.name.en}: ${p.tag.en}`}
+                    className="group flex h-full w-full flex-col rounded-[28px] bg-white p-5 text-left ring-1 ring-line transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(53,22,44,0.6)] hover:ring-saffron">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-gradient-to-br from-plum to-[#7a3b62] font-serif text-2xl font-semibold text-saffron">
+                        {personaBusy === p.id ? <Spinner className="h-6 w-6" /> : (p.name[lang] || p.name.en).slice(0, 1)}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-serif text-xl font-semibold text-ink">{p.name[lang] || p.name.en}</span>
+                        <span className="block text-sm leading-snug text-muted">{p.tag[lang] || p.tag.en}</span>
+                      </span>
+                    </div>
+                    <div className="mt-5 rounded-2xl bg-ivory p-4">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-muted">{t.sure}</div>
+                      <div className="mt-1 font-serif text-3xl font-semibold text-teal">{inr(o.yr)} <span className="font-sans text-sm font-normal text-muted">{t.perYr}</span></div>
+                      {o.once > 0 && <div className="font-serif text-lg font-semibold text-plum">+ {inr(o.once)} <span className="font-sans text-sm font-normal text-muted">{t.once}</span></div>}
+                      {p.id === "kavita" && <div className="font-serif text-lg font-semibold text-plum">+ {t.jobs}</div>}
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-2 self-start rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white group-hover:bg-saffron group-hover:text-plum">
+                      <Icon name="play" className="h-4 w-4" />{t.playStory}
+                    </span>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ── Why voice ───────────────────────────────────────── */}
+        <section className="bg-plum px-4 py-16 text-white">
+          <div className="mx-auto max-w-6xl">
+            <Reveal><span className="text-sm font-semibold uppercase tracking-wider text-saffron">{t.whyE}</span></Reveal>
+            <Reveal delay={80}><h2 className="mt-2 max-w-3xl font-serif text-3xl font-semibold leading-tight sm:text-5xl">{t.whyT}</h2></Reveal>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {([["file", t.why1T, t.why1B], ["alert", t.why2T, t.why2B], ["child", t.why3T, t.why3B]] as const).map(([icon, ti, b], i) => (
+                <Reveal key={ti} delay={i * 100}>
+                  <div className="h-full rounded-[24px] bg-white/[0.06] p-6 ring-1 ring-white/10">
+                    <Icon name={icon} className="h-7 w-7 text-saffron" />
+                    <h3 className="mt-4 font-serif text-xl font-semibold">{ti}</h3>
+                    <p className="mt-2 leading-relaxed text-white/75">{b}</p>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>
         </section>
-        <footer className="mx-auto max-w-6xl px-4 py-10">
+
+        {/* ── What one conversation does (bento) ──────────────── */}
+        <section className="mx-auto max-w-6xl px-4 py-16">
+          <Reveal><h2 className="font-serif text-3xl font-semibold text-plum sm:text-5xl">{t.doT}</h2></Reveal>
+          <div className="mt-8 grid gap-4 md:grid-cols-6">
+            <Reveal className="md:col-span-3"><Tile icon="mic" title={t.d1T} body={t.d1B} className="h-full">
+              <MiniChips items={[`${t.heardT}:`, "सुनीता", "Gaya, Bihar", "38", "2"]} /></Tile></Reveal>
+            <Reveal className="md:col-span-3" delay={80}><Tile icon="sparkle" title={t.d3T} body={t.d3B} dark className="h-full">
+              <MiniBar confirmed={13200} upTo={109200} label={t.perYr} /></Tile></Reveal>
+            <Reveal className="md:col-span-2" delay={0}><Tile icon="help" title={t.d2T} body={t.d2B} className="h-full" /></Reveal>
+            <Reveal className="md:col-span-2" delay={80}><Tile icon="shield" title={t.d4T} body={t.d4B} className="h-full">
+              <div className="rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-900">“सुनीता” / “सुनीता देवी” → {t.affidavit}</div></Tile></Reveal>
+            <Reveal className="md:col-span-2" delay={160}><Tile icon="building" title={t.d6T} body={t.d6B} className="h-full">
+              <MiniTicket code="FV6Q7R" label={t.ticket} /></Tile></Reveal>
+            <Reveal className="md:col-span-6" delay={0}><Tile icon="briefcase" title={t.d5T} body={t.d5B} dark>
+              <MiniChips dark items={["SSC · 35/38/40", "MGNREGA", "Work from home", "PMKVY", "Mudra", "e-Shram"]} /></Tile></Reveal>
+          </div>
+        </section>
+
+        {/* ── Built to hold up ────────────────────────────────── */}
+        <section className="bg-rose px-4 py-16">
+          <div className="mx-auto max-w-6xl">
+            <Reveal><span className="text-sm font-semibold uppercase tracking-wider text-teal">{t.holdE}</span></Reveal>
+            <Reveal delay={80}><h2 className="mt-2 font-serif text-3xl font-semibold text-plum sm:text-5xl">{t.holdT}</h2></Reveal>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {([["mic", t.h1], ["brain", t.h2], ["camera", t.h3], ["help", t.h4], ["lock", t.h5], ["check", t.h6]] as const).map(([icon, x], i) => (
+                <Reveal key={x} delay={i * 60}>
+                  <div className="flex h-full items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-teal-soft text-teal"><Icon name={icon} className="h-4 w-4" /></span>
+                    <span className="leading-snug text-ink">{x}</span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── How it works ────────────────────────────────────── */}
+        <section className="mx-auto max-w-6xl px-4 py-16">
+          <Reveal><h2 className="font-serif text-3xl font-semibold text-plum sm:text-4xl">{t.how}</h2></Reveal>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {t.work.map((w, i) => (
+              <Reveal key={w} delay={i * 80}>
+                <li className="relative h-full rounded-[24px] bg-white p-5 ring-1 ring-line">
+                  <span className="font-serif text-5xl font-semibold text-saffron/40">0{i + 1}</span>
+                  <Icon name={(["mic", "help", "wallet", "building"] as const)[i]} className="mt-2 h-6 w-6 text-plum" />
+                  <p className="mt-3 text-[17px] leading-snug text-ink">{w}</p>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+
+        {/* ── Final call to action ────────────────────────────── */}
+        <section className="px-4 pb-16">
+          <Reveal>
+            <div className="paper-grain mx-auto flex max-w-6xl flex-col items-center gap-6 overflow-hidden rounded-[36px] bg-plum px-6 py-14 text-center text-white">
+              <h2 className="max-w-2xl font-serif text-3xl font-semibold leading-tight sm:text-5xl">{t.finalT}</h2>
+              <p className="max-w-xl text-lg text-white/75">{t.finalB}</p>
+              <button onClick={startTalking} className="orb-glow flex h-24 w-24 items-center justify-center rounded-full bg-saffron text-plum" aria-label={t.tapSpeak}>
+                <Icon name="mic" className="h-10 w-10" strokeWidth={1.8} />
+              </button>
+              <div className="flex items-center gap-2 text-sm text-white/70"><Icon name="lock" className="h-4 w-4" />{t.trust}</div>
+            </div>
+          </Reveal>
+        </section>
+
+        <footer className="mx-auto max-w-6xl px-4 pb-12">
           <div className="grid gap-3 sm:grid-cols-3">
             {([["/about", "info", t.about, t.fAbout], ["/counter", "building", t.counter, t.fCounter],
               ["/dashboard/demo-widow", "brain", t.fConsole, t.fConsoleSub]] as const).map(([href, icon, title, sub]) => (
