@@ -12,7 +12,7 @@
 ![Schemes](https://img.shields.io/badge/schemes-69-d99a2b)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[**Live app**](https://pension-saathi-voice.vercel.app) · [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Pitch deck](docs/pitch/) · [Test report](docs/end-to-end-report.html)
+[**Live app**](https://pension-saathi-voice.vercel.app) · [Architecture](docs/ARCHITECTURE.md) · [API reference](docs/API.md) · [Pitch deck (PPTX)](docs/pitch/PensionSaathi_Final_Deck.pptx) · [Test report](docs/end-to-end-report.html)
 
 *India Runs on Voice · Scaler × Wispr Flow · Theme: Everyday access for all*
 
@@ -289,7 +289,7 @@ pension-saathi-voice/
 ├── docs/
 │   ├── ARCHITECTURE.md           Deep dive with diagrams
 │   ├── API.md                    Endpoint reference
-│   ├── pitch/                    Deck (PPTX + HTML) and demo script
+│   ├── pitch/                    Final deck (PPTX + PDF), earlier deck, demo script
 │   └── test-fixtures/personas/   Sample widows with specimen documents
 ├── .github/                      CI, issue and PR templates
 ├── docker-compose.yml · Dockerfile · render.yaml
