@@ -462,6 +462,43 @@ def match(profile: dict, lang: str = "en") -> dict:
     }
 
 
+_NO_WORK = re.compile(r"\b(no|nahi|nahin|never|kabhi nahi|nothing|none)\b|नहीं|नही|कभी नहीं|कुछ नहीं|లేదు|చేయలేదు|இல்லை|ಇಲ್ಲ|नाही|না", re.I)
+_EDU_NUM = [(r"\b(1[0-9]|[0-9])\b", None)]
+
+
+def understand(field: str, text: str, lang: str = "en") -> str | list[str] | None:
+    """Her spoken answer to one career question → the card id(s) it means."""
+    t = (text or "").strip()
+    if not t:
+        return None
+    low = t.lower()
+    labels = {"education_level": EDU_LABEL, "past_experience": EXP_LABEL, "work_preference": PREF_LABEL}[field]
+    if field == "work_preference":
+        found = [k for k, pat in _PREF_RULES if re.search(pat, t, re.I)]
+        found += [k for k, row in labels.items() if k not in found and any(v and v.lower() in low for v in row.values())]
+        extra = [("wfh", r"\bghar\b|घर|ఇంటి|ఇంట్లో|வீட்டில்|ಮನೆ|घरून|বাড়ি"), ("local_govt", r"sarkari|सरकारी|government|govt|ప్రభుత్వ|அரசு|ಸರ್ಕಾರ|सरकारी|সরকারি"),
+                 ("part_time", r"part|कुछ घंटे|थोड़ा समय|పార్ట్"), ("self_employed", r"dhandha|business|dukan|धंधा|दुकान|अपना काम|వ్యాపారం|சொந்த|ಸ್ವಂತ|व्यवसाय|ব্যবসা")]
+        found += [k for k, pat in extra if k not in found and re.search(pat, t, re.I)]
+        return found or None
+    rules = _EDU_RULES if field == "education_level" else _EXP_RULES
+    hit = _first(rules, t)
+    if hit:
+        return hit
+    for k, row in labels.items():
+        if any(v and v.lower() in low for v in row.values()):
+            return k
+    if field == "education_level":
+        m = re.search(r"\b(1[0-9]|[0-9])\b", t)
+        if m:
+            n = int(m.group(1))
+            return "12th" if n >= 12 else "10th" if n >= 10 else "below_10" if n >= 1 else "none"
+        if _NO_WORK.search(t):
+            return "none"
+    if field == "past_experience" and _NO_WORK.search(t):
+        return "none"
+    return None
+
+
 def options(lang: str = "en") -> dict:
     """Choices for the big cards in the app."""
     lang = lang if lang in EDU_LABEL["none"] else "en"

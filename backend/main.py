@@ -613,6 +613,22 @@ def career_options(lang: str = "hi") -> dict:
     return career.options(lang)
 
 
+class CareerUnderstandIn(BaseModel):
+    field: str
+    text: str
+    lang: str = "hi"
+
+
+@app.post("/career/understand")
+def career_understand(body: CareerUnderstandIn) -> dict:
+    """One spoken answer to one career question → which card(s) she meant."""
+    from services import career
+
+    if body.field not in ("education_level", "past_experience", "work_preference"):
+        raise HTTPException(400, "unknown field")
+    return {"value": career.understand(body.field, body.text, body.lang)}
+
+
 @app.post("/career/profile")
 def career_profile(body: CareerIn) -> dict:
     _case(body.widow_id, body.k)

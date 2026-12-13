@@ -85,6 +85,7 @@ const UI = {
     sampleTag: "नमूना (डेमो)",
     confFor: "आपका पक्का हक़", mayAlso: "जाँच के बाद यह भी मिल सकता है", nothingYet: "अभी कुछ पक्का नहीं — कुछ और सवालों के जवाब से पता चलेगा", ofUpTo: "साल में ₹{max} तक में से पक्का", moreQ: "कुछ और सवालों के जवाब दें", moreQs: "{n} योजनाओं के लिए एक-दो जवाब चाहिए", kidsPart: "इसमें बच्चों के लिए", noMore: "अब कोई और सवाल नहीं — यही आपका प्लान है",
     pickMany: "(एक से ज़्यादा चुन सकती हैं)", careerSay: "बोलकर बताइए", careerSayEg: "जैसे: “मैं पढ़ी नहीं हूँ, सिलाई आती है, घर से काम चाहिए”",
+    guideBtn: "साथी एक-एक करके पूछे", guideSub: "सवाल सुनिए और बोलकर जवाब दीजिए", qNum: "सवाल", youCanSay: "आप बोल सकती हैं:", gotIt: "ठीक है:", sayAgain: "माफ़ कीजिए, समझ नहीं पाई। फिर से बोलिए, या कार्ड दबाइए।", tapCard: "कृपया अपने जवाब वाला कार्ड दबाइए।", answerNow: "जवाब दीजिए", stopAsk: "रोकें", allDone: "धन्यवाद। अब आपके रास्ते दिखा रही हूँ।",
     fAbout: "साथी क्या करती है और कैसे", fCounter: "CSC / ई-मित्र वालों के लिए: केस कोड से भरे फ़ॉर्म खोलें", fConsole: "एजेंट कंसोल", fConsoleSub: "जजों के लिए: AI हर कदम पर क्या कर रहा है", fData: "योजनाओं की जानकारी myScheme.gov.in और सरकारी विभागों के पेज से — हर योजना पर स्रोत लिंक",
     eyebrow: "पूरे भारत की विधवा बहनों के लिए · 7 भाषाएँ", ctaSub: "मुफ़्त · कोई फ़ॉर्म नहीं · कागज़ सुरक्षित", sWidows: "भारत में विधवा लोग", sSchemes: "योजनाएँ उसके लिए जाँची जाती हैं", sLangs: "भाषाओं में बोल सकती है", sCode: "केस कोड, काउंटर पर दिखाने के लिए", srcCensus: "जनगणना 2011, PIB", chip1T: "Wispr Flow ने सुना", chip1S: "नाम और योजना के शब्द सही", chip2T: "69 योजनाएँ जाँचीं", chip2S: "पक्का बनाम जाँच के बाद", chip3T: "नाम की गलती पकड़ी", chip3S: "शपथ-पत्र तैयार", gets: "को मिलता है", perYr: "हर साल", once: "एक बार", jobs: "काम के रास्ते", whyE: "आवाज़ क्यों", whyT: "पैसा मौजूद है। फ़ॉर्म दीवार हैं।", why1T: "फ़ॉर्म मानते हैं कि वह पढ़ सकती है", why1B: "पेंशन, बीमा, बच्चों की योजनाएँ — सब एक लंबे फ़ॉर्म से शुरू होती हैं, ऐसी भाषा में जो शायद वह न पढ़ पाए।", why2T: "एक अक्षर का फ़र्क, आवेदन वापस", why2B: "पासबुक पर ‘सुनीता’ और आधार पर ‘सुनीता देवी’ — इतना ही काफ़ी है आवेदन लौटने के लिए।", why3T: "कोई नहीं बताता कि उसका हक़ कितना है", why3B: "बच्चों का हिस्सा, पति का बीमा, उसके लिए काम — आमतौर पर कोई जोड़ता ही नहीं।", doT: "एक बातचीत, सब कुछ", d1T: "वह एक बार बोलती है", d1B: "अपनी भाषा में। साथी दोहराती है कि उसने क्या सुना, ताकि वह ठीक कर सके।", d2T: "सिर्फ़ वही सवाल जिनसे पैसा तय होता है", d2B: "40 खाने नहीं — दो-चार सवाल, फिर उसका प्लान।", d3T: "69 योजनाएँ, ईमानदारी से", d3B: "पक्का पैसा गिना जाता है; बाकी में साफ़ लिखा है कि क्या जाँचना है।", d4T: "दफ़्तर से पहले कागज़ों की जाँच", d4B: "नाम की गलती पकड़ी, उसकी भाषा में शपथ-पत्र तैयार।", d5T: "दूसरी पारी", d5B: "विधवाओं को उम्र में छूट वाली नौकरियाँ, घर से काम, मनरेगा, ट्रेनिंग और लोन।", d6T: "काउंटर तक साथ", d6B: "केस कोड से किसी भी CSC पर उसके भरे फ़ॉर्म खुलते हैं।", holdE: "भरोसेमंद", holdT: "हर हाल में काम करे", h1: "Wispr Flow → Sarvam → ब्राउज़र: कोई न कोई ज़रूर सुनता है", h2: "AI व्यस्त? नियम फिर भी 7 भाषाएँ समझते हैं", h3: "धुंधली फ़ोटो? दोबारा माँगती है — कभी कुछ गढ़ती नहीं", h4: "‘पता नहीं’ कहने पर कभी अटकती नहीं", h5: "कागज़ एन्क्रिप्टेड, केस सिर्फ़ उसके लिंक से खुलता है", h6: "43 स्वचालित जाँचें, सब पास", finalT: "दबाइए और बोलिए। साथी सुन रही है।", finalB: "दो मिनट, अपने शब्दों में — और उसे पता चलता है कि उसका हर रुपया कहाँ है।",
     playStory: "उसकी कहानी चलाएँ",
@@ -137,6 +138,7 @@ const UI = {
     sampleTag: "నమూనా (డెమో)",
     confFor: "మీకు ఖచ్చితంగా వచ్చేది", mayAlso: "తనిఖీ తర్వాత ఇది కూడా రావచ్చు", nothingYet: "ఇంకా ఏదీ ఖచ్చితం కాలేదు — మరికొన్ని ప్రశ్నలకు జవాబిస్తే తెలుస్తుంది", ofUpTo: "సంవత్సరానికి ₹{max} వరకు లో ఖచ్చితం", moreQ: "మరికొన్ని ప్రశ్నలకు జవాబివ్వండి", moreQs: "{n} పథకాలకు ఒకటి రెండు జవాబులు కావాలి", kidsPart: "ఇందులో పిల్లలకు", noMore: "ఇంకా ప్రశ్నలు లేవు — ఇదే మీ ప్లాన్",
     pickMany: "(ఒకటి కంటే ఎక్కువ ఎంచుకోవచ్చు)", careerSay: "మాట్లాడి చెప్పండి", careerSayEg: "ఉదా: “నేను చదువుకోలేదు, కుట్టు వచ్చు, ఇంటి నుండి పని కావాలి”",
+    guideBtn: "సాథీ ఒక్కొక్కటిగా అడుగుతుంది", guideSub: "ప్రశ్న విని, మాట్లాడి సమాధానం చెప్పండి", qNum: "ప్రశ్న", youCanSay: "మీరు ఇలా చెప్పవచ్చు:", gotIt: "సరే:", sayAgain: "క్షమించండి, అర్థం కాలేదు. మళ్ళీ చెప్పండి, లేదా కార్డు నొక్కండి.", tapCard: "దయచేసి మీ సమాధానం ఉన్న కార్డు నొక్కండి.", answerNow: "సమాధానం చెప్పండి", stopAsk: "ఆపండి", allDone: "ధన్యవాదాలు. ఇప్పుడు మీ మార్గాలు చూపిస్తున్నాను.",
     fAbout: "సాథీ ఏమి చేస్తుంది, ఎలా", fCounter: "CSC / మీసేవ వారి కోసం: కేస్ కోడ్‌తో నింపిన ఫారాలు తెరవండి", fConsole: "ఏజెంట్ కన్సోల్", fConsoleSub: "జడ్జీల కోసం: AI ప్రతి అడుగులో ఏమి చేస్తోంది", fData: "పథకాల సమాచారం myScheme.gov.in మరియు ప్రభుత్వ శాఖల పేజీల నుండి — ప్రతి పథకానికి మూల లింక్",
     eyebrow: "భారతదేశంలోని వితంతు అక్కాచెల్లెళ్ల కోసం · 7 భాషలు", ctaSub: "ఉచితం · ఫారాలు లేవు · కాగితాలు భద్రం", sWidows: "భారతదేశంలో వితంతువులు", sSchemes: "పథకాలు ఆమె కోసం చూస్తారు", sLangs: "భాషల్లో మాట్లాడవచ్చు", sCode: "కేస్ కోడ్, కౌంటర్‌లో చూపించడానికి", srcCensus: "జనగణన 2011, PIB", chip1T: "Wispr Flow విన్నది", chip1S: "పేర్లు, పథకాల పదాలు సరిగ్గా", chip2T: "69 పథకాలు చూసింది", chip2S: "ఖచ్చితం vs తనిఖీ తర్వాత", chip3T: "పేరు తేడా పట్టుకుంది", chip3S: "అఫిడవిట్ సిద్ధం", gets: "కి వస్తుంది", perYr: "ప్రతి సంవత్సరం", once: "ఒకసారి", jobs: "పని మార్గాలు", whyE: "మాట ఎందుకు", whyT: "డబ్బు ఉంది. ఫారాలే గోడ.", why1T: "ఆమె చదవగలదని ఫారాలు అనుకుంటాయి", why1B: "పెన్షన్, బీమా, పిల్లల పథకాలు — అన్నీ పొడవైన ఫారంతో మొదలవుతాయి, ఆమె చదవలేని భాషలో.", why2T: "ఒక అక్షరం తేడా, దరఖాస్తు వెనక్కి", why2B: "పాస్‌బుక్‌లో ‘సునీత’, ఆధార్‌లో ‘సునీత దేవి’ — దరఖాస్తు తిరిగి రావడానికి అంతే చాలు.", why3T: "ఆమెకు ఎంత రావాలో ఎవరూ చెప్పరు", why3B: "పిల్లల వాటా, భర్త కట్టిన బీమా, ఆమె చేయగల పని — సాధారణంగా ఎవరూ లెక్కించరు.", doT: "ఒకే మాటలో అన్నీ", d1T: "ఆమె ఒకసారి మాట్లాడుతుంది", d1B: "తన భాషలో. సాథీ విన్నది తిరిగి చెబుతుంది, ఆమె సరిదిద్దవచ్చు.", d2T: "డబ్బు నిర్ణయించే ప్రశ్నలు మాత్రమే", d2B: "40 గడులు కాదు — రెండు నాలుగు ప్రశ్నలు, తర్వాత ఆమె ప్లాన్.", d3T: "69 పథకాలు, నిజాయితీగా", d3B: "ఖచ్చితమైన డబ్బు మాత్రమే లెక్కిస్తారు; మిగతా వాటికి ఏమి చూడాలో స్పష్టంగా.", d4T: "ఆఫీసు కంటే ముందే కాగితాల తనిఖీ", d4B: "పేరు తేడాలు పట్టుకుంటుంది, ఆమె భాషలో అఫిడవిట్.", d5T: "రెండో ఇన్నింగ్స్", d5B: "వితంతువులకు వయో సడలింపు ఉద్యోగాలు, ఇంటి నుండి పని, ఉపాధి హామీ, శిక్షణ, రుణాలు.", d6T: "కౌంటర్ వరకు తోడు", d6B: "కేస్ కోడ్‌తో ఏ CSC లోనైనా ఆమె నింపిన ఫారాలు తెరుచుకుంటాయి.", holdE: "నమ్మకమైనది", holdT: "ఏ పరిస్థితిలోనైనా పని చేస్తుంది", h1: "Wispr Flow → Sarvam → బ్రౌజర్: ఎవరో ఒకరు తప్పక వింటారు", h2: "AI బిజీనా? నియమాలు 7 భాషలూ అర్థం చేసుకుంటాయి", h3: "ఫోటో స్పష్టంగా లేదా? మళ్ళీ అడుగుతుంది — ఏదీ కల్పించదు", h4: "‘తెలియదు’ అంటే ఎప్పుడూ ఆగిపోదు", h5: "కాగితాలు ఎన్‌క్రిప్ట్, కేసు ఆమె లింక్‌తో మాత్రమే", h6: "43 ఆటోమేటిక్ తనిఖీలు, అన్నీ పాస్", finalT: "నొక్కి మాట్లాడండి. సాథీ వింటోంది.", finalB: "రెండు నిమిషాలు, తన మాటల్లో — ఆమెకు రావాల్సిన ప్రతి రూపాయి తెలుస్తుంది.",
     playStory: "ఆమె కథ వినండి",
@@ -189,6 +191,7 @@ const UI = {
     sampleTag: "Sample (demo)",
     confFor: "Confirmed for you", mayAlso: "After a check, you may also get", nothingYet: "Nothing confirmed yet — a few more answers will tell", ofUpTo: "confirmed, of up to ₹{max} a year", moreQ: "Answer a few more questions", moreQs: "{n} schemes need one or two more answers", kidsPart: "of which for your children", noMore: "No more questions — this is your plan",
     pickMany: "(you can choose more than one)", careerSay: "Tell me by voice", careerSayEg: "e.g. “I never went to school, I know sewing, I want work from home”",
+    guideBtn: "Saathi asks me, one by one", guideSub: "Listen to each question and answer by voice", qNum: "Question", youCanSay: "You can say:", gotIt: "Got it:", sayAgain: "Sorry, I didn't catch that. Please say it again, or tap a card.", tapCard: "Please tap the card with your answer.", answerNow: "Answer", stopAsk: "Stop", allDone: "Thank you. Now showing your pathways.",
     fAbout: "What Saathi does and how", fCounter: "For CSC / e-Mitra operators: open her filled forms with the case code", fConsole: "Agent console", fConsoleSub: "For judges: what the AI does at every step", fData: "Scheme rules from myScheme.gov.in and government department pages — every scheme links to its source",
     eyebrow: "For widows across India · 7 languages", ctaSub: "Free · no forms · your papers stay locked", sWidows: "widowed people in India", sSchemes: "schemes checked for her", sLangs: "languages she can speak", sCode: "case code to show at the counter", srcCensus: "Census 2011, via PIB", chip1T: "Heard by Wispr Flow", chip1S: "names and scheme words right", chip2T: "69 schemes checked", chip2S: "confirmed vs possible", chip3T: "Name mismatch caught", chip3S: "affidavit drafted", gets: "gets", perYr: "a year", once: "once", jobs: "job paths", whyE: "Why voice", whyT: "The money exists. The forms are the wall.", why1T: "Forms assume she can read", why1B: "Pension, insurance and child schemes all start with a long form in a language she may not read.", why2T: "One spelling difference sends it back", why2B: "‘Sunita’ on the passbook and ‘Sunita Devi’ on Aadhaar is enough for a claim to bounce.", why3T: "No one tells her what she’s owed", why3B: "Her children’s share, the insurance her husband paid for, work she could do — usually nobody adds it up.", doT: "One conversation does all of this", d1T: "She speaks once", d1B: "In her own language. Saathi says back what it heard, so she can correct it.", d2T: "Only the questions that decide money", d2B: "Not 40 fields — two to four questions, then her plan.", d3T: "69 schemes, honestly sorted", d3B: "Confirmed money is counted; the rest says exactly what to check.", d4T: "Papers checked before the office does", d4B: "Name mismatches caught, the affidavit drafted in her language.", d5T: "A second innings", d5B: "Jobs with widow age relaxation, work from home, MGNREGA, training and loans.", d6T: "Handed to the counter", d6B: "A case code opens her filled forms at any CSC.", holdE: "Live reliability", holdT: "Built to hold up — off-script", h1: "Wispr Flow → Sarvam → browser: someone always listens", h2: "AI busy? Built-in rules still understand 7 languages", h3: "Blurry photo? It asks again — never invents", h4: "‘I don’t know’ never traps her", h5: "Papers encrypted, case opens only with her link", h6: "43 automated checks, all passing", finalT: "Tap and speak. Saathi is listening.", finalB: "Two minutes, in her own words — and she knows every rupee she is owed.",
     playStory: "Play her story",
@@ -503,7 +506,15 @@ export default function SaathiApp() {
   const [career, setCareer] = useState<Career | null>(null);
   const [opts, setOpts] = useState<Options | null>(null);
   const [pick, setPick] = useState<{ education_level?: string; past_experience?: string; work_preference?: string[] }>({});
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
   const [careerVoice, setCareerVoice] = useState(false);
+  // Guided career interview: Saathi asks each question aloud and waits for her.
+  const [careerStep, setCareerStep] = useState<number | null>(null);
+  const careerStepRef = useRef<number | null>(null);
+  careerStepRef.current = careerStep;
+  const guidedNext = useRef<(() => void) | null>(null);
+  const guidedTries = useRef(0);
   const careerVoiceRef = useRef(false);
   careerVoiceRef.current = careerVoice;
   const [editCareer, setEditCareer] = useState(false);
@@ -629,6 +640,12 @@ export default function SaathiApp() {
 
   useEffect(() => {
     voice.onDoneSpeakingRef.current = () => {
+      const next = guidedNext.current;
+      if (next) {
+        guidedNext.current = null;
+        setTimeout(next, 300);
+        return;
+      }
       if (voice.supported && !sendingRef.current && emptyTries.current < 2 && step === "talk" && !personaBusy) {
         setTimeout(() => startListenRef.current(), 350);
       }
@@ -792,6 +809,7 @@ export default function SaathiApp() {
   // Saathi's questions go straight away; her story waits on screen for Send.
   const handleSaid = (raw: string) => {
     const said = raw.trim();
+    if (careerStepRef.current !== null) return void guidedAnswer(said || "");
     if (!said) {
       emptyTries.current += 1;
       return;
@@ -1018,10 +1036,69 @@ export default function SaathiApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, widowId, lang]);
 
-  const saveCareer = async () => {
+  const GUIDED: ("education_level" | "past_experience" | "work_preference")[] = ["education_level", "past_experience", "work_preference"];
+  const guidedQ = (i: number) => [t.eduQ, t.expQ, t.prefQ][i];
+  const guidedSpeak = (text: string, then: (() => void) | null) => {
+    guidedNext.current = then;
+    emptyTries.current = 2; // the normal talk loop must not start listening
+    voice.speakNow(text);
+  };
+  const askGuided = (i: number) => {
+    const field = GUIDED[i];
+    const labels = (opts?.[field] || []).map((o) => o.label).join(", ");
+    guidedTries.current = 0;
+    setCareerStep(i);
+    guidedSpeak(`${guidedQ(i)} ${t.youCanSay} ${labels}.`, () => startListenRef.current());
+  };
+  const startGuided = () => {
+    setCareerVoice(false);
+    voice.stopSpeaking();
+    askGuided(0);
+  };
+  const stopGuided = () => {
+    guidedNext.current = null;
+    setCareerStep(null);
+    stopListen();
+    voice.stopSpeaking();
+  };
+  const guidedAnswer = async (said: string) => {
+    const i = careerStepRef.current;
+    if (i === null) return;
+    const field = GUIDED[i];
+    let value: string | string[] | null = null;
+    if (said) {
+      try {
+        value = (await api<{ value: string | string[] | null }>("/career/understand", { field, text: said, lang })).value;
+      } catch { value = null; }
+    }
+    if (!value || (Array.isArray(value) && !value.length)) {
+      guidedTries.current += 1;
+      if (guidedTries.current < 2) return guidedSpeak(t.sayAgain, () => startListenRef.current());
+      return guidedSpeak(t.tapCard, null); // stays on this question; a tap moves on
+    }
+    const ids = Array.isArray(value) ? value : [value];
+    const label = ids.map((id) => (opts?.[field] || []).find((o) => o.id === id)?.label || id).join(", ");
+    const nextPick = { ...pickRef.current, [field]: field === "work_preference" ? ids : ids[0] };
+    pickRef.current = nextPick;
+    setPick(nextPick);
+    if (i < GUIDED.length - 1) return guidedSpeak(`${t.gotIt} ${label}.`, () => askGuided(i + 1));
+    setCareerStep(null);
+    guidedSpeak(`${t.gotIt} ${label}. ${t.allDone}`, null);
+    void saveCareer(nextPick);
+  };
+  // A tap during the interview answers the current question and moves on.
+  const guidedTapped = (field: string) => {
+    const i = careerStepRef.current;
+    if (i === null || GUIDED[i] !== field) return;
+    stopListen();
+    if (field === "work_preference") return; // she may tap several, then press the button
+    setTimeout(() => (i < GUIDED.length - 1 ? askGuided(i + 1) : setCareerStep(null)), 900);
+  };
+
+  const saveCareer = async (override?: typeof pick) => {
     setThinking(true);
     try {
-      const c = await api<Career>("/career/profile", { widow_id: widowId, k: key, lang, ...pick });
+      const c = await api<Career>("/career/profile", { widow_id: widowId, k: key, lang, ...(override || pick) });
       setCareer(c);
       setEditCareer(false);
     } catch (e) {
@@ -1285,8 +1362,8 @@ export default function SaathiApp() {
   );
 
   const choiceGrid = (field: "education_level" | "past_experience" | "work_preference", q: string, icons: Record<string, IconName>) => (
-    <div className="w-full">
-      <div className="mb-2 font-serif text-lg font-semibold text-ink">{q}{field === "work_preference" && <span className="ml-2 font-sans text-sm font-normal text-muted">{t.pickMany}</span>}</div>
+    <div className={`w-full rounded-2xl transition ${careerStep !== null && GUIDED[careerStep] === field ? "bg-rose/60 p-3 ring-2 ring-marigold" : careerStep !== null ? "opacity-50" : ""}`}>
+      <div className="mb-2 font-serif text-lg font-semibold text-ink">{careerStep !== null && GUIDED[careerStep] === field && <span className="mr-2 rounded-full bg-plum px-2 py-0.5 font-sans text-xs font-semibold text-white">{t.qNum} {careerStep + 1}/3</span>}{q}{field === "work_preference" && <span className="ml-2 font-sans text-sm font-normal text-muted">{t.pickMany}</span>}</div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(opts?.[field] || []).map((o) => {
           const multi = field === "work_preference";
@@ -1298,6 +1375,7 @@ export default function SaathiApp() {
             setPick((p) => multi
               ? { ...p, work_preference: on ? (p.work_preference || []).filter((x) => x !== o.id) : [...(p.work_preference || []), o.id] }
               : { ...p, [field]: o.id });
+            guidedTapped(field);
           };
           return (
             <button key={o.id} onClick={choose} aria-pressed={on}
@@ -1933,7 +2011,24 @@ export default function SaathiApp() {
                 {(!career?.complete || editCareer) ? (
                   <div className="fade-up grid w-full gap-5 rounded-3xl bg-white p-5 ring-1 ring-line">
                     <p className="flex gap-2 text-[17px] leading-relaxed text-ink"><Icon name="grad" className="mt-1 h-5 w-5 flex-none text-marigold" />{t.careerIntro}</p>
-                    <button onClick={() => { setCareerVoice(true); voice.stopSpeaking(); startListen(); }}
+                    {careerStep === null ? (
+                      <button onClick={startGuided}
+                        className="flex items-center gap-3 rounded-2xl bg-plum p-4 text-left text-white ring-2 ring-plum">
+                        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-marigold text-plum"><Icon name="volume" className="h-6 w-6" /></span>
+                        <span><span className="block text-lg font-semibold">{t.guideBtn}</span>
+                          <span className="block text-sm opacity-80">{t.guideSub}</span></span>
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-3 rounded-2xl bg-plum p-4 text-white">
+                        <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-full ${isListening ? "bg-[#b8334a]" : "bg-marigold text-plum"}`}><Icon name={isListening ? "mic" : "volume"} className="h-6 w-6" /></span>
+                        <span className="flex-1"><span className="block text-sm opacity-80">{t.qNum} {careerStep + 1}/3</span>
+                          <span className="block text-lg font-semibold">{isListening ? t.listening : guidedQ(careerStep)}</span>
+                          {voice.transcript && <span className="block text-sm opacity-80">{voice.transcript}</span>}</span>
+                        {!isListening && <button onClick={() => { voice.stopSpeaking(); guidedNext.current = null; startListen(); }} className="rounded-xl bg-white/15 px-3 py-2 text-sm font-semibold">{t.answerNow}</button>}
+                        <button onClick={stopGuided} className="rounded-xl bg-white/15 px-3 py-2 text-sm font-semibold">{t.stopAsk}</button>
+                      </div>
+                    )}
+                    <button onClick={() => { stopGuided(); setCareerVoice(true); voice.stopSpeaking(); startListen(); }}
                       className={`flex items-center gap-3 rounded-2xl p-4 text-left ring-2 ${careerVoice && isListening ? "bg-[#b8334a] text-white ring-[#b8334a]" : "bg-rose text-plum ring-rose"}`}>
                       <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-full ${careerVoice && isListening ? "bg-white/20" : "bg-plum text-saffron"}`}><Icon name="mic" className="h-6 w-6" /></span>
                       <span><span className="block text-lg font-semibold">{careerVoice && isListening ? t.listening : t.careerSay}</span>
@@ -1943,7 +2038,7 @@ export default function SaathiApp() {
                     {choiceGrid("education_level", t.eduQ, EDU_ICON)}
                     {choiceGrid("past_experience", t.expQ, EXP_ICON)}
                     {choiceGrid("work_preference", t.prefQ, PREF_ICON)}
-                    <button onClick={saveCareer} disabled={!pick.education_level || thinking}
+                    <button onClick={() => { stopGuided(); void saveCareer(); }} disabled={!pick.education_level || thinking}
                       className="flex items-center justify-center gap-2 rounded-2xl bg-plum py-4 text-lg font-semibold text-white">
                       {thinking ? <Spinner className="h-5 w-5" /> : <Icon name="sparkle" className="h-5 w-5 text-marigold" />}{t.showJobs}
                     </button>

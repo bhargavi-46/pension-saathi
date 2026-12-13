@@ -545,3 +545,13 @@ def test_children_in_story_are_not_asked_again(case):
     c.say("हाँ")
     r = c.say(SUNITA)  # "बेटा 12 साल, बेटी 7 साल" already in her story
     assert "बेटा है या बेटी" not in r["reply"]
+
+
+def test_career_spoken_answer_maps_to_a_card(client):
+    u = lambda f, t: client.post("/career/understand", json={"field": f, "text": t, "lang": "hi"}).json()["value"]
+    assert u("education_level", "दसवीं पास") == "10th"
+    assert u("education_level", "मैं पढ़ी नहीं हूँ") == "none"
+    assert u("past_experience", "सिलाई का काम") == "tailoring_business"
+    assert u("past_experience", "नहीं, कभी नौकरी नहीं की") == "none"
+    assert u("work_preference", "घर से काम और अपना धंधा") == ["wfh", "self_employed"]
+    assert u("education_level", "hmm") is None
