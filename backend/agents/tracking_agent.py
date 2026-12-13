@@ -23,6 +23,7 @@ from services.admin_routing import (
 # Poll often enough that a judge sees the file advance; each claim still only
 # moves when its elapsed time crosses the next milestone threshold.
 CHECK_INTERVAL_SECONDS = 20
+DEMO_WIDOWS = ("demo-widow",)
 
 # Realism guard: approvals take weeks-to-months in reality. The demo compresses
 # time, but at most this many claims per widow reach "received" in a session.
@@ -112,7 +113,11 @@ def _check_claims_once() -> None:
     — the file predictably moves Submission → Verification → Sanction → Payout —
     with one injected data-mismatch exception per widow along the way."""
     with SessionLocal() as db:
-        active = db.query(Claim).filter(Claim.status.in_(["filed", "tracking"])).all()
+        # SIMULATION, for the labelled demo dashboard only. Real cases are never
+        # moved by this loop: their status changes only when the counter records
+        # an office decision or she tells Saathi the money arrived.
+        active = db.query(Claim).filter(Claim.status.in_(["filed", "tracking"]),
+                                        Claim.widow_id.in_(DEMO_WIDOWS)).all()
         received_count: dict[str, int] = {}
         for row in db.query(Claim).filter(Claim.status == "received").all():
             received_count[row.widow_id] = received_count.get(row.widow_id, 0) + 1

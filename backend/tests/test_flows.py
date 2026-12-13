@@ -281,3 +281,70 @@ def test_long_text_is_spoken_in_pieces(monkeypatch):
     monkeypatch.setattr(voice.voice_service, "_sarvam_tts_one", lambda t, lang: got.append(t) or b"x")
     out = voice.voice_service._sarvam_tts("यह एक वाक्य है। " * 80, "hi")
     assert len(got) > 1 and all(len(t) <= 480 for t in got) and out == b"x" * len(got)
+
+
+def test_real_cases_are_never_moved_by_the_demo_simulation(case, client):
+    """Only the labelled demo case is advanced by the simulated tracker."""
+    from agents import tracking_agent
+    from db import Claim, SessionLocal
+    c = case("hi")
+    c.story(SUNITA)
+    r = client.post(f"/counter/case/{c.code}/file", headers={"X-Counter-Pin": "4321"},
+                    json={"pin": "4321", "claim_id": None, "ack_number": "RTPS/123", "office": "Block office"})
+    with SessionLocal() as db:
+        row = db.query(Claim).filter_by(widow_id=c.id).first()
+        row.status, row.filed_at, row.tracking_id = "filed", "2020-01-01T00:00:00+00:00", "T-1"
+        db.commit()
+        cid = row.id
+    tracking_agent._check_claims_once()
+    with SessionLocal() as db:
+        assert db.get(Claim, cid).status == "filed"
+
+
+def _wav(seconds=1.0):
+    import struct
+    import wave
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+        w.writeframes(b"".join(struct.pack("<h", 0) for _ in range(int(16000 * seconds))))
+    return buf.getvalue()
+
+
+def test_wispr_listen_sends_conversation_context(case, monkeypatch):
+    """Her answer goes to Wispr Flow with what Saathi asked, her name and scheme words."""
+    from services import voice
+    sent = {}
+
+    class Resp:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"text": "मेरा नाम सुनीता है", "detected_language": "hi"}
+
+    def fake_post(url, headers=None, json=None, timeout=None, **kw):
+        sent.update(url=url, headers=headers, body=json)
+        return Resp()
+
+    monkeypatch.setattr(voice, "WISPR_KEY", "test-key")
+    monkeypatch.setattr(voice.requests, "post", fake_post)
+    c = case("hi")
+    c.story(SUNITA)
+    r = c.c.post("/voice/listen", data={"lang": "hi", "widow_id": c.id, "k": c.key},
+                 files={"file": ("a.wav", _wav(), "audio/wav")}).json()
+    assert r["text"] == "मेरा नाम सुनीता है" and r["provider"] == "wispr"
+    body = sent["body"]
+    assert sent["headers"]["Authorization"] == "Bearer test-key"
+    assert body["language"] == ["hi"] and body["audio"]
+    ctx = body["context"]
+    assert ctx["app"]["type"] == "ai" and "PMJJBY" in ctx["dictionary_context"]
+    assert ctx["user_first_name"] == "सुनीता" and "Bihar" in ctx["dictionary_context"]
+    assert any(m["role"] == "assistant" for m in ctx["conversation"]["messages"])
+    assert c.c.get("/voice/capabilities").json()["listen_provider"] == "wispr"
+    # her case needs its key
+    assert c.c.post("/voice/listen", data={"lang": "hi", "widow_id": c.id},
+                    files={"file": ("a.wav", _wav(), "audio/wav")}).status_code == 403
+
+
+def test_listen_without_any_provider_says_so(client):
+    r = client.post("/voice/listen", data={"lang": "hi"}, files={"file": ("a.wav", _wav(), "audio/wav")}).json()
+    assert r["text"] == "" and r["provider"] is None  # the app then uses the browser's own recognition

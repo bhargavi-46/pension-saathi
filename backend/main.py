@@ -321,6 +321,7 @@ def voice_capabilities() -> dict:
     return {
         "server_stt": voice_service.stt_enabled,
         "server_tts": voice_service.tts_available(),
+        "listen_provider": voice_service.listen_provider(),
         "ai_extraction": not gemini_service.mock,
         "languages": {
             "full": list(voice_agent.FULL_LANGS),
@@ -342,6 +343,48 @@ async def voice_stt(lang: str = Form("hi"), file: UploadFile = File(...)) -> dic
     if not text:
         raise HTTPException(502, "Could not transcribe the audio.")
     return {"text": text}
+
+
+# Words a widow's answers are full of that generic speech recognition mangles.
+LISTEN_WORDS = ["Aadhaar", "PMJJBY", "PMSBY", "BPL", "Antyodaya", "ration card", "passbook", "death certificate",
+                "pension", "Saathi", "MGNREGA", "Anganwadi", "Tally", "B.Com", "CSC", "e-Mitra", "MeeSeva", "RTPS",
+                "Palanhar", "Aasara", "Rythu Bima", "EPF", "PF", "UAN", "Ayushman", "Mission Vatsalya", "Gram Panchayat"]
+
+
+@app.post("/voice/listen")
+async def voice_listen(lang: str = Form("hi"), widow_id: str | None = Form(None), k: str | None = Form(None),
+                       file: UploadFile = File(...)) -> dict:
+    """Her recorded answer (16 kHz WAV) -> text, via Wispr Flow (then Sarvam).
+    Saathi tells Wispr what it just asked, her name and place, and the scheme
+    words she is likely to say, so 'Sunita' doesn't come back as 'Suna'."""
+    lang = lang.split("-")[0]
+    wav = await file.read()
+    if len(wav) < 2000:
+        return {"text": "", "provider": None}
+    context: dict = {"app": {"name": "Pension Saathi", "type": "ai"}, "dictionary_context": list(LISTEN_WORDS)}
+    if widow_id:
+        _case(widow_id, k)
+        with SessionLocal() as db:
+            w = db.get(Widow, widow_id)
+            turns = (db.query(Conversation).filter_by(widow_id=widow_id)
+                     .order_by(Conversation.id.desc()).limit(6).all())
+            if w:
+                if w.name:
+                    context["user_first_name"] = w.name.split()[0]
+                context["dictionary_context"] += [x for x in (w.name, w.district, w.state) if x]
+            context["conversation"] = {
+                "id": widow_id, "participants": ["Saathi"],
+                "messages": [{"role": "assistant" if t.role == "agent" else "user", "content": t.content[:600]}
+                             for t in reversed(turns)],
+            }
+    out = voice_service.transcribe_wav(wav, lang, context)
+    if widow_id and out["text"]:
+        from db import log_action as _log
+
+        who = {"wispr": "Wispr Flow", "sarvam": "Sarvam"}.get(out["provider"] or "", out["provider"])
+        _log(widow_id, "voice", f"Heard by {who} in {out['ms']} ms: \"{out['text'][:120]}\"",
+             {"provider": out["provider"], "ms": out["ms"]})
+    return out
 
 
 class PapersIn(BaseModel):

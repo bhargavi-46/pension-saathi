@@ -26,6 +26,9 @@ ELEVEN_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
 # A multilingual voice id; override with your chosen ElevenLabs voice.
 ELEVEN_VOICE = os.getenv("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM").strip()
 SARVAM_KEY = os.getenv("SARVAM_API_KEY", "").strip()
+# Wispr Flow Voice Interface API (approval-only keys from platform.wisprflow.ai).
+WISPR_KEY = os.getenv("WISPR_API_KEY", "").strip()
+WISPR_URL = os.getenv("WISPR_API_URL", "https://platform-api.wisprflow.ai/api/v1/dash/api").strip()
 # Sarvam is the default for BOTH sides of the voice path — its voices are
 # tuned for Indian languages and accents, which is what our users speak.
 # Override either with TTS_PROVIDER / STT_PROVIDER (e.g. TTS_PROVIDER=elevenlabs).
@@ -48,6 +51,8 @@ class VoiceService:
     def __init__(self) -> None:
         self.tts_enabled = bool(ELEVEN_KEY or SARVAM_KEY)
         self.quota_out_until = 0.0  # Sarvam said "no credits": stop calling it for a while
+        self.stt_out_until = 0.0
+        self.wispr_out_until = 0.0
         self.stt_enabled = bool(SARVAM_KEY or ELEVEN_KEY)
         print(
             f"[voice] TTS: {'on' if self.tts_enabled else 'off'} ({TTS_PROVIDER}) | "
@@ -176,6 +181,61 @@ class VoiceService:
         )
         r.raise_for_status()
         return r.json().get("text", "")
+
+
+    # ------------------------------------------------ Listening (her answers)
+    def listen_provider(self) -> str | None:
+        """Who turns her recorded voice into text: Wispr Flow first, then Sarvam.
+        None means the browser's own speech recognition is used instead."""
+        if WISPR_KEY and time.time() >= self.wispr_out_until:
+            return "wispr"
+        if SARVAM_KEY and time.time() >= self.stt_out_until:
+            return "sarvam"
+        return None
+
+    def transcribe_wav(self, wav: bytes, lang: str, context: dict | None = None) -> dict:
+        """16 kHz WAV of her answer -> {"text", "provider", "language", "ms"}.
+        Tries Wispr Flow (with context about the conversation so names and
+        scheme words come out right), then Sarvam. Empty text if both fail."""
+        t0 = time.time()
+        if WISPR_KEY and time.time() >= self.wispr_out_until:
+            try:
+                out = self._wispr_stt(wav, lang, context or {})
+                if out.get("text", "").strip():
+                    return {"text": out["text"].strip(), "provider": "wispr",
+                            "language": out.get("detected_language") or lang, "ms": int((time.time() - t0) * 1000)}
+            except requests.HTTPError as e:
+                code = e.response.status_code if e.response is not None else 0
+                print(f"[voice] Wispr STT failed: {code} {(e.response.text[:200] if e.response is not None else '')}")
+                if code in (401, 402, 403, 429):
+                    self.wispr_out_until = time.time() + (60 if code == 429 else 900)
+            except Exception as e:
+                print(f"[voice] Wispr STT failed: {str(e)[:160]}")
+        if SARVAM_KEY and time.time() >= self.stt_out_until:
+            try:
+                text = self._sarvam_stt(("answer.wav", wav, "audio/wav"), lang)
+                if text.strip():
+                    return {"text": text.strip(), "provider": "sarvam", "language": lang,
+                            "ms": int((time.time() - t0) * 1000)}
+            except requests.HTTPError as e:
+                code = e.response.status_code if e.response is not None else 0
+                print(f"[voice] Sarvam STT failed: {code}")
+                if code in (402, 429):
+                    self.stt_out_until = time.time() + (60 if code == 429 else 900)
+            except Exception as e:
+                print(f"[voice] Sarvam STT failed: {str(e)[:160]}")
+        return {"text": "", "provider": None, "language": lang, "ms": int((time.time() - t0) * 1000)}
+
+    def _wispr_stt(self, wav: bytes, lang: str, context: dict) -> dict:
+        import base64
+
+        body = {"audio": base64.b64encode(wav).decode("ascii"), "context": context}
+        if lang:
+            body["language"] = [lang]  # forcing her chosen language is more accurate than auto-detect
+        r = requests.post(WISPR_URL, headers={"Authorization": f"Bearer {WISPR_KEY}", "Content-Type": "application/json"},
+                          json=body, timeout=30)
+        r.raise_for_status()
+        return r.json()
 
 
 voice_service = VoiceService()

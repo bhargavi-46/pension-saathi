@@ -14,6 +14,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bars, Icon, Spinner, type IconName } from "@/components/Icon";
+import PhoneDemo, { CountUp } from "@/components/PhoneDemo";
+import { useRecorder } from "@/hooks/useRecorder";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
 import { API_URL } from "@/lib/api";
 
@@ -31,7 +33,7 @@ const LANGS: { code: Lang; voice: VoiceLang; label: string }[] = [
 const UI = {
   hi: {
     h1a: "हर रुपया जो आपका हक़ है।", h1b: "हर दरवाज़ा जो अब भी खुला है।",
-    lede: "अपनी बात अपनी भाषा में बोलिए। साथी 67 सरकारी योजनाओं में आपकी पेंशन, बीमा और बच्चों की मदद ढूँढती है — और आपकी पढ़ाई के हिसाब से नौकरी के रास्ते भी।",
+    lede: "अपनी बात अपनी भाषा में बोलिए। साथी 69 सरकारी योजनाओं में आपकी पेंशन, बीमा और बच्चों की मदद ढूँढती है — और आपकी पढ़ाई के हिसाब से नौकरी के रास्ते भी।",
     tapSpeak: "दबाइए और अपनी भाषा में बोलिए", self: "अपने लिए", family: "किसी की मदद (परिवार)",
     familyHint: "आप परिवार की ओर से बोल रहे हैं — उनकी बात उनके शब्दों में बताइए।",
     try: "या एक नमूना कहानी आज़माइए — एक क्लिक में", brain: "AI एजेंट ब्रेन",
@@ -63,6 +65,8 @@ const UI = {
     pv1v: "₹42,000/साल + ₹2,00,000", pv2v: "नाम की गलती पकड़ी, शपथ-पत्र तैयार", pv3v: "8 नौकरी और कमाई के रास्ते",
     trust: "आपके शब्द और कागज़ सिर्फ़ आपके आवेदन के लिए। कागज़ों का डेटा एन्क्रिप्टेड रहता है।",
     counter: "CSC / दफ़्तर काउंटर", about: "जानकारी", startOver: "नई शुरुआत", source: "स्रोत", dup: "यह कागज़ किसी और केस में भी है — काउंटर पर जाँच होगी",
+    via: "Wispr Flow से सुन रही है", how: "कैसे काम करता है", work: ["बोलिए — Wispr Flow नाम और योजना के शब्द सही सुनता है", "साथी सिर्फ़ वही पूछती है जिससे पैसा तय होता है", "पेंशन, बीमा, बच्चों की मदद और काम — एक प्लान में", "केस कोड से CSC पर आवेदन, फिर पैसा आने तक साथ"],
+    steps3: ["आपकी बात समझी", "69 योजनाएँ जाँच रही हूँ", "बच्चों और काम के रास्ते देख रही हूँ"],
     retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
@@ -72,7 +76,7 @@ const UI = {
   },
   te: {
     h1a: "మీకు రావాల్సిన ప్రతి రూపాయి.", h1b: "ఇంకా తెరిచి ఉన్న ప్రతి దారి.",
-    lede: "మీ భాషలో మీ కథ చెప్పండి. సాథీ 67 ప్రభుత్వ పథకాలలో మీ పెన్షన్, బీమా, పిల్లల సహాయం వెతుకుతుంది — మీ చదువుకు తగ్గ ఉద్యోగ మార్గాలు కూడా.",
+    lede: "మీ భాషలో మీ కథ చెప్పండి. సాథీ 69 ప్రభుత్వ పథకాలలో మీ పెన్షన్, బీమా, పిల్లల సహాయం వెతుకుతుంది — మీ చదువుకు తగ్గ ఉద్యోగ మార్గాలు కూడా.",
     tapSpeak: "నొక్కి మీ భాషలో మాట్లాడండి", self: "నా కోసం", family: "ఎవరికైనా సహాయం (కుటుంబం)",
     familyHint: "మీరు కుటుంబం తరఫున మాట్లాడుతున్నారు — ఆమె కథను ఆమె మాటల్లో చెప్పండి.",
     try: "లేదా ఒక నమూనా కథ ప్రయత్నించండి — ఒక్క క్లిక్‌లో", brain: "AI ఏజెంట్ బ్రెయిన్",
@@ -104,6 +108,8 @@ const UI = {
     pv1v: "₹42,000/సం + ₹2,00,000", pv2v: "పేరు తప్పు పట్టుకుంది, అఫిడవిట్ సిద్ధం", pv3v: "8 ఉద్యోగ & సంపాదన మార్గాలు",
     trust: "మీ మాటలు, కాగితాలు మీ దరఖాస్తుల కోసం మాత్రమే. కాగితాల డేటా ఎన్‌క్రిప్ట్ చేయబడుతుంది.",
     counter: "CSC / ఆఫీసు కౌంటర్", about: "గురించి", startOver: "కొత్తగా మొదలు", source: "మూలం", dup: "ఈ కాగితం వేరే కేసులో కూడా ఉంది — కౌంటర్‌లో తనిఖీ",
+    via: "Wispr Flow తో వింటోంది", how: "ఇది ఎలా పనిచేస్తుంది", work: ["మాట్లాడండి — Wispr Flow పేర్లు, పథకాల పదాలు సరిగ్గా వింటుంది", "డబ్బు నిర్ణయించే ప్రశ్నలు మాత్రమే అడుగుతుంది", "పెన్షన్, బీమా, పిల్లల సహాయం, పని — ఒకే ప్లాన్‌లో", "కేస్ కోడ్‌తో CSC లో దరఖాస్తు, డబ్బు వచ్చేవరకు తోడు"],
+    steps3: ["మీ మాట అర్థమైంది", "69 పథకాలు చూస్తున్నాను", "పిల్లలు, పని మార్గాలు చూస్తున్నాను"],
     retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
@@ -113,7 +119,7 @@ const UI = {
   },
   en: {
     h1a: "Every rupee you're owed.", h1b: "Every door still open.",
-    lede: "Speak in your own language. Saathi checks 67 government schemes for your pension, insurance and children's support — and finds job paths that fit your education.",
+    lede: "Speak in your own language. Saathi checks 69 government schemes for your pension, insurance and children's support — and finds job paths that fit your education.",
     tapSpeak: "Tap & speak in your language", self: "For myself", family: "Helping someone (family)",
     familyHint: "You are speaking for a family member — tell her story in her words.",
     try: "Or try a demo story — one click", brain: "AI Agent Brain",
@@ -145,6 +151,8 @@ const UI = {
     pv1v: "₹42,000/yr + ₹2,00,000", pv2v: "Name mismatch caught, affidavit drafted", pv3v: "8 job & earning pathways",
     trust: "Your words and papers are used only for your applications. Document data is encrypted.",
     counter: "CSC / office counter", about: "About", startOver: "Start over", source: "Source", dup: "This paper is also in another case — the counter will check it",
+    via: "Listening with Wispr Flow", how: "How it works", work: ["Speak — Wispr Flow gets names and scheme words right", "Saathi asks only what decides the money", "Pension, insurance, children's support and work — one plan", "Case code at the CSC, then by her side until the money arrives"],
+    steps3: ["Understood you", "Checking 69 schemes", "Looking at children and work"],
     retake: "Photo not clear", personaRun: "Playing the story…",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
@@ -153,7 +161,7 @@ const UI = {
     trackHow: "Saathi is not yet connected directly to government offices. The counter files your application and adds the receipt number here. After the usual number of days Saathi asks whether the money came, and writes a complaint letter if it is late. You can also check bank payments on pfms.nic.in under 'Know Your Payments'.",
   },
 } as const;
-type T = { [K in keyof (typeof UI)["en"]]: string };
+type T = { [K in keyof (typeof UI)["en"]]: (typeof UI)["en"][K] extends readonly string[] ? readonly string[] : string };
 
 const PERSONAS: { id: string; lang: Lang; name: string; tag: string; icon: IconName; text: string }[] = [
   {
@@ -233,6 +241,27 @@ interface BrainEvent { id: number; agent_name: string; action: string; created_a
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
+/** While Saathi works: three steps that tick off, so waiting feels like progress. */
+function ThinkingSteps({ steps }: { steps: readonly string[] }) {
+  const [n, setN] = useState(1);
+  useEffect(() => {
+    const id = setInterval(() => setN((x) => Math.min(steps.length, x + 1)), 900);
+    return () => clearInterval(id);
+  }, [steps]);
+  return (
+    <div className="fade-up grid w-full max-w-sm gap-1.5 rounded-2xl bg-white p-3 ring-1 ring-line">
+      {steps.map((s, i) => (
+        <div key={s} className={`flex items-center gap-2 text-[15px] transition-opacity ${i < n ? "opacity-100" : "opacity-30"}`}>
+          <span className={`flex h-5 w-5 items-center justify-center rounded-full ${i < n - 1 ? "bg-emerald" : i === n - 1 ? "bg-marigold" : "bg-line"} text-white`}>
+            {i < n - 1 ? <Icon name="check" className="h-3 w-3" strokeWidth={3} /> : i === n - 1 ? <Spinner className="h-3 w-3" /> : null}
+          </span>
+          {s}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function SaathiApp() {
   const voice = useVoice("hi-IN");
   const [lang, setLangState] = useState<Lang>("hi");
@@ -271,6 +300,10 @@ export default function SaathiApp() {
   const [brainOpen, setBrainOpen] = useState(false);
   const [events, setEvents] = useState<BrainEvent[]>([]);
   const [resumeMode, setResumeMode] = useState(false);
+  // Who listens: Wispr Flow (best, with conversation context), Sarvam, or the browser.
+  const [listenVia, setListenVia] = useState<"wispr" | "sarvam" | "browser">("browser");
+  const [transcribing, setTranscribing] = useState(false);
+  const rec = useRecorder();
   const [heard, setHeard] = useState<{ key: string; label: string; value: string }[]>([]);
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideLoading, setGuideLoading] = useState<string | null>(null);
@@ -317,6 +350,7 @@ export default function SaathiApp() {
       if (!ok) return;
       fetch(`${API_URL}/voice/capabilities`).then((r) => (r.ok ? r.json() : null)).then((c) => {
         if (c) voice.setPreferServer(!!c.server_tts);
+        if (c?.listen_provider) setListenVia(c.listen_provider);
       }).catch(() => {});
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -348,6 +382,7 @@ export default function SaathiApp() {
       voice.setTranscript("");
       voice.stopListening();
     }
+    rec.cancel();
     emptyTries.current = 0;
     setReply(text);
     if (!speak) return;
@@ -358,7 +393,7 @@ export default function SaathiApp() {
   useEffect(() => {
     voice.onDoneSpeakingRef.current = () => {
       if (voice.supported && !sendingRef.current && emptyTries.current < 2 && step === "talk" && !personaBusy) {
-        setTimeout(() => voice.startListening(), 350);
+        setTimeout(() => startListenRef.current(), 350);
       }
     };
   }, [voice, step, personaBusy]);
@@ -447,26 +482,74 @@ export default function SaathiApp() {
     }
   };
 
-  // When the mic stops: answers go straight away; her story waits for Send.
-  useEffect(() => {
-    if (wasListening.current && !voice.listening) {
-      const said = voice.transcript.trim();
-      if (!said) emptyTries.current += 1;
-      else if (resumeRef.current) {
-        setResumeMode(false);
-        buildResume(said);
-      } else {
-        emptyTries.current = 0;
-        const cur = pendingRef.current;
-        if (cur && SEND_WORDS.test(said)) send(cur);
-        else if (RESET_WORDS.test(said)) setPending("");
-        else if (!cur && expectRef.current !== "free") send(said);
-        else {
-          setPending(cur ? `${cur} ${said}` : said);
-          setTimeout(() => voice.startListening(), 400);
-        }
-      }
+  // What she said (from Wispr Flow, Sarvam or the browser): answers to
+  // Saathi's questions go straight away; her story waits on screen for Send.
+  const handleSaid = (raw: string) => {
+    const said = raw.trim();
+    if (!said) {
+      emptyTries.current += 1;
+      return;
     }
+    if (resumeRef.current) {
+      setResumeMode(false);
+      return void buildResume(said);
+    }
+    emptyTries.current = 0;
+    const cur = pendingRef.current;
+    if (cur && SEND_WORDS.test(said)) send(cur);
+    else if (RESET_WORDS.test(said)) setPending("");
+    else if (!cur && expectRef.current !== "free") send(said);
+    else {
+      setPending(cur ? `${cur} ${said}` : said);
+      setTimeout(() => startListenRef.current(), 400); // listen for "भेजो" or more
+    }
+  };
+
+  /** Her recorded answer → Wispr Flow (with what Saathi asked) → text. */
+  const transcribe = async (wav: Blob | null) => {
+    if (!wav) return handleSaid("");
+    setTranscribing(true);
+    try {
+      const form = new FormData();
+      form.append("lang", lang);
+      if (widowId) { form.append("widow_id", widowId); form.append("k", key); }
+      form.append("file", wav, "answer.wav");
+      const r = await fetch(`${API_URL}/voice/listen`, { method: "POST", body: form });
+      const out = r.ok ? await r.json() : { text: "", provider: null };
+      if (!out.text && !out.provider) {
+        // Server listening isn't available right now: use the browser's own.
+        setListenVia("browser");
+        setError(t.again);
+        return;
+      }
+      handleSaid(out.text);
+    } catch {
+      setListenVia("browser");
+    } finally {
+      setTranscribing(false);
+    }
+  };
+
+  const startListen = () => {
+    if (listenVia !== "browser" && rec.supported) {
+      voice.setTranscript("");
+      return void rec.start(transcribe);
+    }
+    if (voice.supported) {
+      voice.setTranscript("");
+      voice.startListening();
+    }
+  };
+  const stopListen = () => {
+    if (rec.recording) rec.stop();
+    if (voice.listening) voice.stopListening();
+  };
+  const startListenRef = useRef(startListen);
+  startListenRef.current = startListen;
+
+  // Browser recognition finished: hand over what it heard.
+  useEffect(() => {
+    if (wasListening.current && !voice.listening) handleSaid(voice.transcript);
     wasListening.current = voice.listening;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice.listening, voice.transcript, send, voice]);
@@ -474,12 +557,9 @@ export default function SaathiApp() {
   const onMic = () => {
     voice.unlockAudio();
     emptyTries.current = 0;
-    if (voice.listening) return voice.stopListening();
+    if (voice.listening || rec.recording) return stopListen();
     voice.stopSpeaking();
-    if (voice.supported) {
-      voice.setTranscript("");
-      return voice.startListening();
-    }
+    if (voice.supported || (listenVia !== "browser" && rec.supported)) return startListen();
     setTyping(true);
   };
 
@@ -497,7 +577,7 @@ export default function SaathiApp() {
   /** Tap-to-hear: one voice at a time. */
   const hear = (id: string, text: string) => {
     voice.unlockAudio();
-    if (voice.listening) voice.stopListening();
+    if (voice.listening || rec.recording) stopListen();
     if (speakingId === id) {
       voice.stopSpeaking();
       return setSpeakingId(null);
@@ -527,7 +607,7 @@ export default function SaathiApp() {
     if (play) playGuide(g);
   };
   const playGuide = (g: Guide) => {
-    if (voice.listening) voice.stopListening();
+    if (voice.listening || rec.recording) stopListen();
     emptyTries.current = 2;
     if (speakingId === "guide") {
       voice.stopSpeaking();
@@ -668,7 +748,8 @@ export default function SaathiApp() {
   }, [brainOpen, widowId, key, api]);
 
   // ───────────────────────────────────────────────────────── pieces
-  const state = thinking || personaBusy ? "thinking" : voice.listening ? "listening" : voice.speaking || voice.loading ? "speaking" : "idle";
+  const isListening = voice.listening || rec.recording;
+  const state = thinking || personaBusy || transcribing ? "thinking" : isListening ? "listening" : voice.speaking || voice.loading ? "speaking" : "idle";
   const confirmed = claims.filter((c) => c.status === "confirmed" && c.beneficiary !== "child");
   const possible = claims.filter((c) => c.status === "possible" && c.beneficiary !== "child");
   const kidSchemes = claims.filter((c) => c.beneficiary === "child");
@@ -690,7 +771,11 @@ export default function SaathiApp() {
     const color = state === "listening" ? "bg-[#b8334a]" : state === "speaking" ? "bg-marigold" : state === "thinking" ? "bg-aubergine-light" : "bg-plum";
     return (
       <div className={`relative flex items-center justify-center ${big ? "h-44 w-44" : "h-36 w-36"}`}>
-        {state === "listening" && (<><span className="mic-ring bg-[#b8334a]" /><span className="mic-ring bg-[#b8334a]" style={{ animationDelay: "0.8s" }} /></>)}
+        {state === "listening" && !rec.recording && (<><span className="mic-ring bg-[#b8334a]" /><span className="mic-ring bg-[#b8334a]" style={{ animationDelay: "0.8s" }} /></>)}
+        {rec.recording && (
+          <span className="absolute inset-0 rounded-full bg-[#b8334a]/25 transition-transform duration-75"
+            style={{ transform: `scale(${1 + rec.level * 0.55})` }} />
+        )}
         <button onClick={onClick} aria-label={t.tapSpeak}
           className={`relative flex ${size} items-center justify-center rounded-full text-white ring-4 ring-white ${color} ${state === "idle" ? "orb-glow" : ""}`}>
           {state === "thinking" ? <Spinner className="h-12 w-12" /> : state === "speaking" ? <Bars className="h-12 w-12" />
@@ -1033,26 +1118,32 @@ export default function SaathiApp() {
             {ErrorBar}
           </div>
 
-          {/* Impact preview */}
-          <aside className="paper-grain self-start rounded-[28px] bg-plum p-6 text-white shadow-[0_30px_60px_-30px_rgba(61,20,43,0.8)] sm:p-7">
-            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-marigold"><Icon name="sparkle" className="h-4 w-4" />{t.previewT}</div>
-            <div className="mt-1 text-sm text-white/60">{t.previewSub}</div>
-            {([["wallet", t.pv1, t.pv1v, "text-marigold"], ["shield", t.pv2, t.pv2v, "text-white"], ["briefcase", t.pv3, t.pv3v, "text-[#7fd6b5]"]] as const).map(([icon, label, value, color]) => (
-              <div key={label} className="mt-4 flex items-start gap-3 rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/10">
-                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-white/10"><Icon name={icon} className="h-5 w-5 text-marigold" /></span>
-                <div>
-                  <div className="text-sm text-white/70">{label}</div>
-                  <div className={`font-serif text-xl font-semibold leading-snug ${color}`}>{value}</div>
-                </div>
-              </div>
-            ))}
-            <div className="mt-5 flex items-start gap-2 text-sm text-white/70"><Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />{t.trust}</div>
-          </aside>
+          {/* The picture: her whole journey, playing on a phone */}
+          <div className="self-center">
+            <PhoneDemo lang={lang} />
+            <div className="mt-4 flex items-start justify-center gap-2 text-center text-sm text-muted"><Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />{t.trust}</div>
+          </div>
         </section>
-        <footer className="mx-auto flex max-w-6xl flex-wrap justify-center gap-6 px-4 pb-10 text-sm text-muted">
+        <section className="bg-plum px-4 py-12 text-white">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="font-serif text-3xl font-semibold">{t.how}</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {t.work.map((w, i) => (
+                <div key={w} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/10">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-marigold font-serif text-lg font-semibold">{i + 1}</span>
+                    <Icon name={(["mic", "help", "wallet", "building"] as const)[i]} className="h-5 w-5 text-marigold" />
+                  </div>
+                  <p className="mt-3 text-[17px] leading-snug text-white/90">{w}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        <footer className="mx-auto flex max-w-6xl flex-wrap justify-center gap-6 px-4 py-10 text-sm text-muted">
           <Link href="/about" className="hover:text-plum">{t.about}</Link>
           <Link href="/counter" className="hover:text-plum">{t.counter}</Link>
-          <span>67 schemes · myScheme.gov.in</span>
+          <span>69 schemes · myScheme.gov.in</span>
         </footer>
       </main>
     );
@@ -1109,13 +1200,26 @@ export default function SaathiApp() {
             <p className="text-lg font-semibold text-plum">
               {state === "listening" ? t.listening : state === "speaking" ? t.speaking : state === "thinking" ? t.thinking : t.tap}
             </p>
-            {voice.listening && voice.transcript && !pending && <p className="max-w-md text-center text-lg text-muted">{voice.transcript}</p>}
+            {rec.recording && (
+              <div className="flex h-8 items-end gap-1" aria-hidden="true">
+                {[0.5, 0.8, 1, 0.7, 0.9, 0.6, 1, 0.75, 0.55].map((k, i) => (
+                  <span key={i} className="w-1.5 rounded-full bg-[#b8334a] transition-[height] duration-75"
+                    style={{ height: `${Math.max(10, Math.min(100, rec.level * 140 * k + 8 * ((i % 3) + 1)))}%` }} />
+                ))}
+              </div>
+            )}
+            {listenVia === "wispr" && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-plum ring-1 ring-line">
+                <span className="h-2 w-2 rounded-full bg-emerald" />{t.via}</span>
+            )}
+            {(thinking || transcribing) && !personaBusy && <ThinkingSteps steps={t.steps3} />}
+            {isListening && voice.transcript && !pending && <p className="max-w-md text-center text-lg text-muted">{voice.transcript}</p>}
 
             {pending && (
               <div className="fade-up w-full rounded-3xl bg-white p-5 ring-2 ring-marigold/40">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted"><Icon name="chat" className="h-4 w-4" />{t.heard}</div>
-                  <button onClick={() => { voice.stopListening(); hear("mine", pending); }}
+                  <button onClick={() => { stopListen(); hear("mine", pending); }}
                     className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ${speakingId === "mine" ? "bg-marigold text-white" : "bg-soft-pink text-plum"}`}>
                     {speakingId === "mine" && voice.loading ? <Spinner className="h-4 w-4" /> : <Icon name={speakingId === "mine" ? "stop" : "volume"} className="h-4 w-4" />}{t.hearMine}
                   </button>
@@ -1124,9 +1228,9 @@ export default function SaathiApp() {
                   {pending}{voice.listening && voice.transcript ? <span className="text-muted"> {voice.transcript}</span> : ""}
                 </p>
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  <button onClick={() => { voice.stopListening(); send(pending); }} className="flex items-center justify-center gap-2 rounded-2xl bg-emerald py-4 text-lg font-semibold text-white">
+                  <button onClick={() => { rec.cancel(); voice.stopListening(); send(pending); }} className="flex items-center justify-center gap-2 rounded-2xl bg-emerald py-4 text-lg font-semibold text-white">
                     <Icon name="send" className="h-5 w-5" />{t.send}</button>
-                  <button onClick={() => { voice.stopListening(); voice.setTranscript(""); setPending(""); }} className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-medium text-ink ring-1 ring-line">
+                  <button onClick={() => { rec.cancel(); voice.stopListening(); voice.setTranscript(""); setPending(""); }} className="flex items-center justify-center gap-2 rounded-2xl bg-white py-4 text-lg font-medium text-ink ring-1 ring-line">
                     <Icon name="redo" className="h-5 w-5" />{t.again}</button>
                 </div>
                 <p className="mt-3 text-center text-sm text-muted">{t.sayHint}</p>
@@ -1208,11 +1312,11 @@ export default function SaathiApp() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.yearly}</div>
-                  <div className="font-serif text-2xl font-semibold text-marigold sm:text-4xl">{inr(sums.yearly)}</div>
+                  <div className="font-serif text-2xl font-semibold text-marigold sm:text-4xl"><CountUp to={sums.yearly} run /></div>
                 </div>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.lump}</div>
-                  <div className="font-serif text-2xl font-semibold text-white sm:text-4xl">{inr(sums.once)}</div>
+                  <div className="font-serif text-2xl font-semibold text-white sm:text-4xl"><CountUp to={sums.once} run /></div>
                 </div>
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.paths}</div>
@@ -1357,10 +1461,10 @@ export default function SaathiApp() {
                   <div className="flex items-center gap-2 font-serif text-xl font-semibold"><Icon name="file" className="h-5 w-5 text-marigold" />{t.resume}</div>
                   <p className="mt-1 text-white/75">{t.resumeSub}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button onClick={() => { setResumeMode(true); voice.stopSpeaking(); voice.setTranscript(""); voice.startListening(); }}
-                      disabled={!voice.supported}
-                      className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold ${resumeMode && voice.listening ? "bg-[#b8334a]" : "bg-marigold"} text-white`}>
-                      <Icon name="mic" className="h-5 w-5" />{resumeMode && voice.listening ? t.listening : t.resume}
+                    <button onClick={() => { setResumeMode(true); voice.stopSpeaking(); startListen(); }}
+                      disabled={!voice.supported && !(listenVia !== "browser" && rec.supported)}
+                      className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold ${resumeMode && isListening ? "bg-[#b8334a]" : "bg-marigold"} text-white`}>
+                      <Icon name="mic" className="h-5 w-5" />{resumeMode && isListening ? t.listening : t.resume}
                     </button>
                     <button onClick={() => buildResume()} className="flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-semibold text-white ring-1 ring-white/20">
                       {thinking ? <Spinner className="h-5 w-5" /> : <Icon name="printer" className="h-5 w-5" />}{t.makeResume}
