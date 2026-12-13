@@ -157,7 +157,7 @@ export default function About() {
           </div>
           <div>
             <div className="font-serif text-lg font-semibold text-plum">Project</div>
-            <p className="mt-1">Team Kairo · Scaler × Wispr Flow “India Runs on Voice” hackathon, 2026.</p>
+            <p className="mt-1">Team Kairo (Devraj &amp; Bhargavi) · Scaler × Wispr Flow “India Runs on Voice” hackathon, 2026.</p>
             <p className="mt-2 flex gap-4">
               <a href="https://github.com/bhargavi-46/pension-saathi-voice" className="font-semibold text-plum underline-offset-4 hover:underline">Source code</a>
               <Link href="/" className="font-semibold text-plum underline-offset-4 hover:underline">Open the app</Link>
