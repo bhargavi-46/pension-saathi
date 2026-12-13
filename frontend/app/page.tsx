@@ -374,7 +374,9 @@ export default function SaathiApp() {
       if (!ok) return;
       fetch(`${API_URL}/voice/capabilities`).then((r) => (r.ok ? r.json() : null)).then((c) => {
         if (c) voice.setPreferServer(!!c.server_tts);
-        if (c?.listen_provider) setListenVia(c.listen_provider);
+        // Record-and-send only for Wispr Flow; otherwise the browser listens live
+        // (no lost first answer if a paid provider has run out of credits).
+        if (c?.listen_provider === "wispr") setListenVia("wispr");
       }).catch(() => {});
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
