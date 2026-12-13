@@ -105,7 +105,7 @@ def test_career_cards_and_matching_rules(case):
     c = case("en")
     c.story("My name is Meena, I live in Jaipur district, Rajasthan, I am 36. My husband was a farmer. I have one son.")
     opts = c.c.get("/career/options?lang=te").json()
-    assert len(opts["education_level"]) == 8 and len(opts["past_experience"]) == 7 and len(opts["work_preference"]) == 4
+    assert len(opts["education_level"]) == 8 and len(opts["past_experience"]) == 8 and len(opts["work_preference"]) == 4
     r = c.post("/career/profile", education_level="bed_nursing", past_experience="teaching", work_preference="local_govt")
     assert r.status_code == 200 and "teacher" in {g["id"] for g in r.json()["govt"]}
     assert c.post("/career/profile", education_level="phd").status_code == 400
@@ -421,3 +421,26 @@ def test_demo_widows_in_every_language_reach_real_money(case):
             totals[lang] = (r["confirmed_yearly"], r["confirmed_one_time"])
             assert sum(totals[lang]) > 0, (pid, lang, [(x["scheme_id"], x["status"]) for x in r["claims"]])
         assert len(set(totals.values())) == 1, (pid, totals)  # same money whatever language she speaks
+
+
+
+def test_factory_or_domestic_worker_gets_matching_work():
+    from services import career
+    bg = career.read_background("मैं फ़ैक्ट्री में पैकिंग का काम करती थी। मैं आठवीं पास हूँ।")
+    assert bg["past_experience"] == "factory_labour"
+    m = career.match(dict(bg, age=35), "hi")
+    assert "factory_job" in {p["id"] for p in m["private"]} and "eshram" in {s["id"] for s in m["support"]}
+    assert career.read_background("मेरे पति फ़ैक्ट्री में थे।").get("past_experience") is None  # his job, not hers
+
+
+def test_answer_chip_values_parse(case):
+    """The quick-answer buttons send values the engine understands."""
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say("मेरे पति किसान थे। मैं बिहार से हूँ, मेरी उम्र 38 साल है, नाम गीता। दो बच्चे हैं।")
+    for _ in range(8):
+        if r.get("claims") is not None:
+            break
+        a = r.get("asking")
+        r = c.say({"annual_income": "2000", "husband_age": "50", "children": "son 12 years, daughter 7 years"}.get(a, "नहीं"))
+    assert r.get("claims") is not None

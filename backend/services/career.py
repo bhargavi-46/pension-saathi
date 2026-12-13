@@ -36,7 +36,8 @@ EDU_LABEL = {
     "bed_nursing": {"en": "B.Ed / Nursing", "hi": "बी.एड / नर्सिंग", "te": "బి.ఎడ్ / నర్సింగ్"},
 }
 
-EXPERIENCES = ["none", "teaching", "accounting", "healthcare", "office_admin", "it_bpo", "tailoring_business"]
+EXPERIENCES = ["none", "teaching", "accounting", "healthcare", "office_admin", "it_bpo", "tailoring_business",
+               "factory_labour"]
 EXP_LABEL = {
     "none": {"en": "No job before", "hi": "पहले नौकरी नहीं की", "te": "ఇంతకు ముందు ఉద్యోగం లేదు"},
     "teaching": {"en": "Teaching", "hi": "पढ़ाना", "te": "బోధన"},
@@ -45,6 +46,9 @@ EXP_LABEL = {
     "office_admin": {"en": "Office / Admin", "hi": "ऑफिस का काम", "te": "ఆఫీసు పని"},
     "it_bpo": {"en": "IT / BPO / Computer", "hi": "कंप्यूटर / कॉल सेंटर", "te": "కంప్యూటర్ / కాల్ సెంటర్"},
     "tailoring_business": {"en": "Tailoring / Small business", "hi": "सिलाई / छोटा धंधा", "te": "కుట్టు / చిన్న వ్యాపారం"},
+    "factory_labour": {"en": "Factory / farm / domestic work", "hi": "फ़ैक्ट्री / खेत / घरों में काम",
+                       "te": "ఫ్యాక్టరీ / పొలం / ఇళ్లలో పని", "ta": "தொழிற்சாலை / வயல் / வீட்டு வேலை",
+                       "kn": "ಕಾರ್ಖಾನೆ / ಹೊಲ / ಮನೆಗೆಲಸ", "mr": "कारखाना / शेत / घरकाम", "bn": "কারখানা / খেত / গৃহকর্ম"},
 }
 
 PREFERENCES = ["wfh", "local_govt", "part_time", "self_employed"]
@@ -73,6 +77,9 @@ _EXP_RULES: list[tuple[str, str]] = [
     ("healthcare", r"\b(nurse|hospital|clinic|pharmacy|caretaker|caregiver)\b|नर्स|अस्पताल|क्लिनिक|దవాఖాన|ఆసుపత్రి|నర్సు"),
     ("it_bpo", r"\b(bpo|call cent\w*|computer|software|it company|data entry|customer care)\b|कॉल सेंटर|कंप्यूटर|डेटा एंट्री|సాఫ్ట్‌వేర్|కంప్యూటర్|కాల్ సెంటర్"),
     ("office_admin", r"\b(office|reception\w*|clerk|admin\w*|typist)\b|ऑफिस|दफ़्तर|दफ्तर|क्लर्क|రిసెప్షన్|ఆఫీసు"),
+    ("factory_labour", r"\b(factory|mill|packing|garment|maid|domestic|housework|farm work|labou?r work)\b|फ़ैक्ट्री|फैक्ट्री|"
+                       r"कारखान|मज़दूरी करती|मजदूरी करती|खेत में काम|घरों में काम|बर्तन|ఫ్యాక్టరీ|కూలి పని|ఇళ్లలో పని|"
+                       r"தொழிற்சாலை|ಕಾರ್ಖಾನೆ|कारखाना|কারখানা"),
     ("tailoring_business", r"\b(tailor\w*|stitch\w*|boutique|shop|business|beauty parlou?r)\b|सिलाई|दर्ज़ी|दुकान|धंधा|ब्यूटी पार्लर|కుట్టు|టైలర్|షాప్|వ్యాపారం"),
 ]
 
@@ -258,6 +265,25 @@ PRIVATE = [
      "what": "Stitching for neighbours, boutiques and online sellers.",
      "fits": ["tailoring_business"], "modes": ["wfh", "self_employed", "part_time"],
      "pay": "₹5,000–₹20,000 a month", "bridge": "PM Vishwakarma gives tailors free training, a toolkit voucher and cheap loans."},
+    {"id": "factory_job", "kind": "private",
+     "title": {"en": "Factory / packing / garment unit job", "hi": "फ़ैक्ट्री / पैकिंग / गारमेंट यूनिट की नौकरी",
+               "te": "ఫ్యాక్టరీ / ప్యాకింగ్ / గార్మెంట్ యూనిట్ ఉద్యోగం", "ta": "தொழிற்சாலை / பேக்கிங் / ஆடை ஆலை வேலை",
+               "kn": "ಕಾರ್ಖಾನೆ / ಪ್ಯಾಕಿಂಗ್ / ಗಾರ್ಮೆಂಟ್ ಕೆಲಸ", "mr": "कारखाना / पॅकिंग / गारमेंट युनिट नोकरी",
+               "bn": "কারখানা / প্যাকিং / পোশাক কারখানার কাজ"},
+     "what": "Regular shift work in packing, food processing or garment units near home.",
+     "fits": ["factory_labour", "tailoring_business"], "modes": ["part_time", "local_govt"],
+     "pay": "Minimum wage, about ₹8,000–₹14,000 a month (varies by state)",
+     "bridge": "Ask for a written wage slip with ESI and PF. A free PMKVY course (sewing machine operator, packaging) helps you get hired.",
+     "warn": "Never pay an agent to get a factory job."},
+    {"id": "domestic_care", "kind": "private",
+     "title": {"en": "Cooking / housekeeping / elderly care", "hi": "खाना बनाना / घर का काम / बुज़ुर्गों की देखभाल",
+               "te": "వంట / ఇంటి పని / వృద్ధుల సంరక్షణ", "ta": "சமையல் / வீட்டு வேலை / முதியோர் பராமரிப்பு",
+               "kn": "ಅಡುಗೆ / ಮನೆಗೆಲಸ / ವೃದ್ಧರ ಆರೈಕೆ", "mr": "स्वयंपाक / घरकाम / वृद्धांची काळजी",
+               "bn": "রান্না / গৃহকর্ম / বয়স্কদের যত্ন"},
+     "what": "Work in nearby homes, part-time, often paid per household.",
+     "fits": ["factory_labour", "none"], "modes": ["part_time"],
+     "pay": "About ₹4,000–₹12,000 a month per household",
+     "bridge": "A short caregiver or cook course under PMKVY usually raises pay."},
     {"id": "home_food", "kind": "private",
      "title": {"en": "Home food / tiffin service", "hi": "घर का खाना / टिफ़िन सेवा", "te": "ఇంటి భోజనం / టిఫిన్ సేవ"},
      "what": "Cook for students, workers and offices nearby.",
@@ -302,6 +328,15 @@ SUPPORT = [
      "title": {"en": "PM Vishwakarma (tailors and artisans)", "hi": "पीएम विश्वकर्मा (दर्ज़ी और कारीगर)", "te": "పీఎం విశ్వకర్మ (దర్జీలు, కళాకారులు)"},
      "what": "Training with a daily stipend, a ₹15,000 toolkit voucher and low-interest loans for tailors and other trades.",
      "how": "Register at pmvishwakarma.gov.in through a CSC.", "link": "https://pmvishwakarma.gov.in", "fits": ["tailoring_business"]},
+    {"id": "eshram", "kind": "support",
+     "title": {"en": "e-Shram card (workers without PF)", "hi": "ई-श्रम कार्ड (बिना PF वाले कामगार)",
+               "te": "ఈ-శ్రమ్ కార్డు (PF లేని కార్మికులు)", "ta": "இ-ஷ்ரம் அட்டை (PF இல்லாத தொழிலாளர்)",
+               "kn": "ಇ-ಶ್ರಮ್ ಕಾರ್ಡ್ (PF ಇಲ್ಲದ ಕಾರ್ಮಿಕರು)", "mr": "ई-श्रम कार्ड (PF नसलेले कामगार)",
+               "bn": "ই-শ্রম কার্ড (PF ছাড়া শ্রমিক)"},
+     "what": "Free national registration for unorganised workers (factory, farm, domestic, tailoring) not covered by EPFO or ESIC. "
+             "It gives a worker ID and accident cover of up to ₹2 lakh; confirm current terms when you register.",
+     "how": "Register free at eshram.gov.in or any CSC with Aadhaar, a bank account and a mobile number.",
+     "link": "https://eshram.gov.in", "fits": ["factory_labour", "tailoring_business", "none"]},
     {"id": "ncs", "kind": "support",
      "title": {"en": "National Career Service job portal", "hi": "नेशनल करियर सर्विस पोर्टल", "te": "నేషనల్ కెరీర్ సర్వీస్ పోర్టల్"},
      "what": "Free government portal listing government and private jobs, job fairs and counselling.",
@@ -443,6 +478,7 @@ _SKILLS = {
     "office_admin": ["Front desk", "Filing and records", "MS Office"],
     "it_bpo": ["Customer support", "Computer use", "Data entry"],
     "tailoring_business": ["Stitching and alterations", "Customer handling", "Managing a small shop"],
+    "factory_labour": ["Packing and sorting", "Machine operation", "Working in shifts", "Teamwork"],
     "none": ["Household management", "Budgeting", "Caring for family"],
 }
 _LANG_NAMES = {"hi": "Hindi", "te": "Telugu", "en": "English", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi",

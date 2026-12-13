@@ -840,6 +840,23 @@ def _profile_view(widow: Widow, vp: VoiceProfile) -> dict:
     return p
 
 
+_SCRIPT_LANG = [(r"[\u0C00-\u0C7F]", "te"), (r"[\u0B80-\u0BFF]", "ta"), (r"[\u0C80-\u0CFF]", "kn"),
+                (r"[\u0980-\u09FF]", "bn"), (r"[\u0900-\u097F]", "hi")]
+
+
+def spoken_lang(text: str, current: str) -> str:
+    """The language she is actually speaking, from the script of her words.
+    Devanagari keeps Marathi if she chose Marathi; Latin text keeps her choice
+    (Hinglish is fine)."""
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < 4:
+        return current
+    for pat, lg in _SCRIPT_LANG:
+        if len(re.findall(pat, text)) > len(letters) * 0.5:
+            return "mr" if (lg == "hi" and current == "mr") else lg
+    return current
+
+
 def handle(widow_id: str, text: str, lang: str | None) -> dict:
     """One spoken turn. Returns {reply, stage, profile, claims?, action?}."""
     if not lang:
@@ -850,6 +867,8 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
     text = (text or "").strip()
     if not text:
         return {"widow_id": widow_id, "reply": say("greeting", lang), "stage": "story", "profile": None, "action": None}
+    # She switched language mid-conversation: answer in the language she speaks.
+    lang = spoken_lang(text, lang)
     _save_turn(widow_id, "user", text)
 
     with SessionLocal() as db:
@@ -1023,8 +1042,11 @@ def _reply(widow_id: str, reply: str, stage: str, action: str | None, profile: d
             widow, vp = _load(db, widow_id)
             profile = _profile_view(widow, vp)
             db.commit()
+    with SessionLocal() as db:
+        w = db.get(Widow, widow_id)
+        cur = _short_lang(w.language if w else None)
     out = {"widow_id": widow_id, "reply": reply, "stage": stage, "profile": profile, "action": action,
-           "expect": _expect(widow_id), "asking": _asking(widow_id)}
+           "expect": _expect(widow_id), "asking": _asking(widow_id), "lang": cur}
     if extra:
         out.update(extra)
     return out

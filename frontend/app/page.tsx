@@ -79,6 +79,7 @@ const UI = {
     steps3: ["आपकी बात समझी", "69 योजनाएँ जाँच रही हूँ", "बच्चों और काम के रास्ते देख रही हूँ"],
     retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
     forHer: "आपके लिए", nextSteps: "अब आगे क्या करें", ns1: "कागज़ तैयार करें", ns1s: "आधार, मृत्यु प्रमाण पत्र, पासबुक", ns2: "CSC / दफ़्तर जाएँ", ns2s: "केस कोड दिखाएँ — फ़ॉर्म भरे हुए हैं", ns3: "पैसा आने तक साथ", ns3s: "साथी याद दिलाएगी, देर हो तो शिकायत", howGet: "कैसे मिलेगा", showCode: "काउंटर पर यह कोड दिखाइए", ticket: "केस टिकट",
+    son: "बेटा", daughter: "बेटी", yrs: "साल", addChild: "जोड़ें", perMonth: "हर महीने",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
@@ -123,6 +124,7 @@ const UI = {
     steps3: ["మీ మాట అర్థమైంది", "69 పథకాలు చూస్తున్నాను", "పిల్లలు, పని మార్గాలు చూస్తున్నాను"],
     retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
     forHer: "మీ కోసం", nextSteps: "ఇప్పుడు ఏమి చేయాలి", ns1: "కాగితాలు సిద్ధం చేయండి", ns1s: "ఆధార్, మరణ ధృవీకరణ, పాస్‌బుక్", ns2: "CSC / ఆఫీసుకు వెళ్ళండి", ns2s: "కేస్ కోడ్ చూపించండి — ఫారాలు నింపి ఉన్నాయి", ns3: "డబ్బు వచ్చే వరకు తోడు", ns3s: "సాథీ గుర్తు చేస్తుంది, ఆలస్యమైతే ఫిర్యాదు", howGet: "ఎలా పొందాలి", showCode: "కౌంటర్‌లో ఈ కోడ్ చూపించండి", ticket: "కేస్ టికెట్",
+    son: "అబ్బాయి", daughter: "అమ్మాయి", yrs: "ఏళ్ళు", addChild: "చేర్చండి", perMonth: "నెలకు",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
@@ -167,6 +169,7 @@ const UI = {
     steps3: ["Understood you", "Checking 69 schemes", "Looking at children and work"],
     retake: "Photo not clear", personaRun: "Playing the story…",
     forHer: "For you", nextSteps: "What to do next", ns1: "Get papers ready", ns1s: "Aadhaar, death certificate, passbook", ns2: "Go to the CSC / office", ns2s: "Show the case code — forms are filled", ns3: "With you till the money comes", ns3s: "Saathi reminds you, complains if late", howGet: "How to get it", showCode: "Show this code at the counter", ticket: "Case ticket",
+    son: "Son", daughter: "Daughter", yrs: "yrs", addChild: "Add", perMonth: "a month",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
@@ -197,6 +200,7 @@ const EDU_ICON: Record<string, IconName> = {
 const EXP_ICON: Record<string, IconName> = {
   none: "home", teaching: "users", accounting: "rupee", healthcare: "shield",
   office_admin: "building", it_bpo: "laptop", tailoring_business: "tools",
+  factory_labour: "briefcase",
 };
 const PREF_ICON: Record<string, IconName> = { wfh: "home", local_govt: "building", part_time: "clock", self_employed: "sparkle" };
 
@@ -242,6 +246,7 @@ interface Turn {
   confirmed_yearly?: number; confirmed_one_time?: number; career?: Career;
   heard?: { key: string; label: string; value: string }[];
   asking?: string | null;
+  lang?: string;
 }
 interface Guide {
   scheme_id: string; name: string; status: string; value: number; period: string; benefit: string; online: boolean;
@@ -337,6 +342,76 @@ function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer
   );
 }
 
+/** Quick answers that fit the question: money ranges for income, age ranges
+ *  for ages, small counts for children, and a son/daughter + age picker. Each
+ *  range sends a value that sits safely inside it, so scheme limits (e.g. income
+ *  up to ₹5,000 a month, husband under 60) come out right. */
+function AnswerChips({ asking, expect, t, onSend, onDunno }: {
+  asking: string | null; expect: Expect; t: T; onSend: (s: string) => void; onDunno: () => void;
+}) {
+  const [kids, setKids] = useState<{ girl: boolean; age: number }[]>([]);
+  const [girl, setGirl] = useState<boolean | null>(null);
+  const chip = "min-h-14 rounded-2xl bg-white px-4 py-2 text-lg font-semibold text-plum ring-1 ring-line hover:ring-2 hover:ring-marigold";
+  let options: [string, string][] | null = null;
+  if (asking === "annual_income") {
+    options = [["₹0", "0"], ["< ₹1,000", "500"], ["₹1,000–3,000", "2000"], ["₹3,000–5,000", "4000"],
+      ["₹5,000–10,000", "7500"], ["> ₹10,000", "12000"]];
+  } else if (asking === "husband_age") {
+    options = [["< 40", "35"], ["40–59", "50"], ["60+", "65"]];
+  } else if (asking === "age") {
+    options = [["18–29", "25"], ["30–39", "35"], ["40–49", "45"], ["50–59", "55"], ["60+", "65"]];
+  } else if (asking === "children_count") {
+    options = ["0", "1", "2", "3", "4", "5"].map((n) => [n, n]);
+  }
+  if (expect === "children" && !options) {
+    return (
+      <div className="fade-up grid w-full gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
+        <div className="flex flex-wrap gap-2">
+          {kids.map((k, i) => (
+            <span key={i} className="inline-flex items-center gap-1.5 rounded-xl bg-leaf-soft px-3 py-1.5 font-semibold text-ink">
+              <Icon name="child" className="h-4 w-4 text-emerald" />{k.girl ? t.daughter : t.son} · {k.age} {t.yrs}
+              <button aria-label="remove" onClick={() => setKids(kids.filter((_, j) => j !== i))} className="ml-1 text-muted"><Icon name="x" className="h-3.5 w-3.5" /></button>
+            </span>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {[false, true].map((g) => (
+            <button key={String(g)} onClick={() => setGirl(g)} aria-pressed={girl === g}
+              className={`min-h-14 rounded-2xl text-lg font-semibold ring-2 ${girl === g ? "bg-plum text-white ring-plum" : "bg-white text-plum ring-line"}`}>
+              {g ? t.daughter : t.son}</button>
+          ))}
+        </div>
+        {girl !== null && (
+          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-9">
+            {Array.from({ length: 18 }, (_, i) => i).map((age) => (
+              <button key={age} onClick={() => { setKids([...kids, { girl, age }]); setGirl(null); }}
+                className="h-11 rounded-xl bg-ivory font-semibold text-plum ring-1 ring-line hover:ring-marigold">{age}</button>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <button disabled={!kids.length}
+            onClick={() => onSend(kids.map((k) => `${k.girl ? "daughter" : "son"} ${k.age} years`).join(", "))}
+            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald py-3.5 text-lg font-semibold text-white disabled:opacity-40">
+            <Icon name="send" className="h-5 w-5" />{t.send}</button>
+          <button onClick={onDunno} className="rounded-2xl bg-white px-4 text-lg text-muted ring-1 ring-line">{t.dunno}</button>
+        </div>
+      </div>
+    );
+  }
+  options = options || ["1", "2", "3", "4", "5"].map((n) => [n, n]);
+  return (
+    <div className="flex w-full flex-wrap justify-center gap-2">
+      {options.map(([label, value]) => (
+        <button key={label} onClick={() => onSend(value)} className={chip}>
+          {label}{asking === "annual_income" && <span className="ml-1 text-sm font-normal text-muted">{t.perMonth}</span>}
+        </button>
+      ))}
+      <button onClick={onDunno} className="min-h-14 rounded-2xl bg-white px-4 text-lg text-muted ring-1 ring-line">{t.dunno}</button>
+    </div>
+  );
+}
+
 /** While Saathi works: three steps that tick off, so waiting feels like progress. */
 function ThinkingSteps({ steps }: { steps: readonly string[] }) {
   const [n, setN] = useState(1);
@@ -370,6 +445,7 @@ export default function SaathiApp() {
   const [tab, setTab] = useState<Tab>("money");
   const [reply, setReply] = useState("");
   const [expect, setExpect] = useState<Expect>("free");
+  const [asking, setAsking] = useState<string | null>(null);
   const [pending, setPending] = useState("");
   const [thinking, setThinking] = useState(false);
   const [personaBusy, setPersonaBusy] = useState<string | null>(null);
@@ -408,6 +484,8 @@ export default function SaathiApp() {
   eventsRef.current = events;
 
   const t: T = useMemo(() => uiFor(lang), [lang]);
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const wasListening = useRef(false);
   const emptyTries = useRef(0);
   const sendingRef = useRef(false);
@@ -506,6 +584,12 @@ export default function SaathiApp() {
     if (r.key) setKey(r.key);
     if (r.case_code) setCaseCode(r.case_code);
     setExpect(r.expect || "free");
+    setAsking(r.asking || null);
+    // She spoke another language: the whole screen follows her.
+    if (r.lang && r.lang !== langRef.current && LANGS.some((l) => l.code === r.lang)) {
+      setLangState(r.lang as Lang);
+      voice.setLang(LANGS.find((l) => l.code === r.lang)!.voice);
+    }
     if (r.heard) setHeard(r.heard);
     if (r.claims) {
       setClaims(r.claims);
@@ -802,7 +886,7 @@ export default function SaathiApp() {
 
   useEffect(() => {
     if (tab !== "career" || !widowId) return;
-    if (!opts) api<Options>(`/career/options?lang=${lang}`).then(setOpts).catch(() => {});
+    api<Options>(`/career/options?lang=${lang}`).then(setOpts).catch(() => {}); // labels in the current language
     api<Career>(`/career/${widowId}?lang=${lang}&k=${encodeURIComponent(key)}`).then((c) => {
       setCareer(c);
       setPick({ education_level: c.profile.education_level, past_experience: c.profile.past_experience,
@@ -1312,12 +1396,7 @@ export default function SaathiApp() {
               </div>
             )}
             {(expect === "children" || expect === "number") && !pending && !personaBusy && (
-              <div className="flex w-full flex-wrap justify-center gap-2">
-                {(expect === "children" ? ["0", "1", "2", "3", "4"] : ["25", "30", "35", "40", "45", "50"]).map((n) => (
-                  <button key={n} onClick={() => send(n)} className="h-14 min-w-14 rounded-2xl bg-white px-4 text-xl font-semibold text-plum ring-1 ring-line hover:ring-marigold">{n}</button>
-                ))}
-                <button onClick={() => answer("dunno")} className="h-14 rounded-2xl bg-white px-4 text-lg text-muted ring-1 ring-line">{t.dunno}</button>
-              </div>
+              <AnswerChips asking={asking} expect={expect} t={t} onSend={send} onDunno={() => answer("dunno")} />
             )}
 
             <Orb onClick={onMic} />
