@@ -327,6 +327,24 @@ def voice_lang(body: LangIn) -> dict:
     return voice_agent.relang(body.widow_id, body.lang)
 
 
+class CorrectIn(BaseModel):
+    widow_id: str
+    field: str  # name | age | children_count | place | husband_occupation
+    value: str
+    lang: str | None = None
+    k: str | None = None
+
+
+@app.post("/voice/correct")
+def voice_correct(body: CorrectIn) -> dict:
+    """She tapped one thing Saathi understood and fixed it by hand."""
+    _case(body.widow_id, body.k)
+    try:
+        return voice_agent.correct(body.widow_id, body.field, body.value, body.lang)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
 @app.post("/voice/more")
 def voice_more(body: LangIn) -> dict:
     """Ask the follow-up questions that could confirm more schemes."""

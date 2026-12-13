@@ -8,6 +8,7 @@ const PATHS: Record<string, React.ReactNode> = {
   volume: (<><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></>),
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
   check: <path d="M20 6 9 17l-5-5" />,
+  pen: (<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>),
   x: (<><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>),
   help: (<><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></>),
   redo: (<><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>),

@@ -285,14 +285,24 @@ _PACKET = re.compile(r"(packet|paket|पैकेट|print|प्रिंट|�
 _PAPERS = re.compile(r"(photo|फ़ोटो|फोटो|kagaz dikha|कागज़ दिखा|कागज दिखा|documents? check|ఫోటో|కాగితాలు చూపి)", re.I)
 _RESTART = re.compile(r"(shuru se|start again|restart|फिर से शुरू|మళ్ళీ మొదలు)", re.I)
 
+_NAME_WORD = r"([A-Za-zऀ-෿]+(?:\s+(?:devi|kumari|bai|bibi|देवी|कुमारी|बाई|దేవి|కుమారి))?)"
 _NAME_PATTERNS = [
-    r"(?:mera naam|mera nam|my name is|my name's|i am|main|मेरा नाम|मैं|naa peru|నా పేరు|నేను|என் பெயர்|"
-    r"ನನ್ನ ಹೆಸರು|माझे नाव|माझं नाव|আমার নাম)\s+"
-    r"([A-Za-zऀ-෿]+(?:\s+(?:devi|kumari|bai|bibi|देवी|कुमारी|बाई|దేవి|కుమారి))?)",
+    # Strong: she says "my name is …".
+    r"(?:mera naam|mera nam|my name is|my name's|मेरा नाम|naa peru|నా పేరు|என் பெயர்|"
+    r"ನನ್ನ ಹೆಸರು|माझे नाव|माझं नाव|আমার নাম)\s*(?:hai|है|is)?\s+" + _NAME_WORD,
+    # A bare correction: "naam Sunita" / "नाम: सुनीता" — but not "pati ka naam Ramesh".
+    r"(?:^|[\s,.।])(?<!ka )(?<!का )(?<!की )(?<!ki )(?:naam|nam|नाम|name|పేరు)\s*(?:hai|है|is)?\s*[:\-]?\s+" + _NAME_WORD,
+    # Weak: "main Sunita hoon" / "I am Sunita" — only when the name closes the
+    # clause, so "मैं राजस्थान से हूँ" (I am FROM Rajasthan) is not a name.
+    r"(?:\bi am|\bi'm|\bmain|\bmai|मैं|నేను)\s+" + _NAME_WORD
+    + r"(?=\s*(?:$|[,.।!?]|hoon|hun|hu\b|hai\b|हूँ|हूं|है|ని|ను|and\b|aur\b|और|from\b|se\b|से|ji\b|जी))",
 ]
 _NOT_A_NAME = {
     "hai", "hoon", "hu", "hun", "है", "हूँ", "हूं", "widow", "vidhwa", "विधवा", "bihar", "the", "a", "ek",
     "bahut", "pareshan", "aapki", "aapke", "yahan", "abhi", "బాధలో", "ఒక", "విధవ", "here", "from",
+    "akeli", "अकेली", "garib", "गरीब", "परेशान", "बहुत", "भी", "तो", "अब", "fine", "ok", "okay", "theek",
+    "ठीक", "yes", "no", "haan", "हाँ", "नहीं", "nahi", "sorry", "बीमार", "bimar", "mother", "maa", "माँ",
+    "galat", "गलत", "sahi", "सही", "wrong", "correct",
 }
 _HUSBAND_NAME = re.compile(
     r"(?:mere pati|pati ka naam|husband(?:'s name)?(?: was| is)?|mere husband|पति का नाम|मेरे पति|"
@@ -427,12 +437,18 @@ def find_income(text: str) -> int | None:
     return None
 
 
+def _place_or_job(word: str) -> bool:
+    """'Rajasthan', 'राजस्थान', 'kisan' are places and jobs, never her name."""
+    state, _ = find_state(word)
+    return bool(state) or bool(find_occupation(word))
+
+
 def find_name(text: str) -> str | None:
     for pat in _NAME_PATTERNS:
         for m in re.finditer(pat, text, re.I):
             cand = m.group(1).strip().strip("।॥")
             first = cand.split()[0].lower()
-            if first not in _NOT_A_NAME and not first.isdigit() and len(first) > 1:
+            if first not in _NOT_A_NAME and not first.isdigit() and len(first) > 1 and not _place_or_job(cand):
                 return cand.title()
     return None
 
@@ -601,6 +617,8 @@ def parse_focused(field: str, text: str) -> dict:
                      if w.lower() not in _NOT_A_NAME | {"mera", "naam", "nam", "मेरा", "नाम", "my", "name", "is",
                                                          "నా", "పేరు", "ji", "जी"}]
             name = " ".join(words[:2]).title() if words else None
+            if name and _place_or_job(name):
+                name = None
         if name:
             return {"name": name}
     return {}
@@ -907,6 +925,7 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
     with SessionLocal() as db:
         widow, vp = _load(db, widow_id)
         pending = (widow.pending_question or "")
+        before = {k: getattr(widow, k) for k in CORRECTABLE}
         facts = extract_facts(text)
         if pending.startswith("story:"):
             for k, v in parse_focused(pending.split(":", 1)[1], text).items():
@@ -916,10 +935,11 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
         if pending.startswith("fact:"):
             fact = pending.split(":", 1)[1]
             # A short answer ("40", "हाँ") answers only the question asked —
-            # it must not be read as her own age or number of children.
+            # it must not be read as her own age or number of children. But an
+            # explicit correction ("नाम सुनीता", "उम्र 35 साल") is always kept.
             if len(text.split()) <= 4:
-                facts = {}
-            elif fact in ("husband_age", "annual_income"):
+                facts = {k: facts[k] for k in ("name", "state", "district", "age") if facts.get(k) not in (None, "")}
+            if fact in ("husband_age", "annual_income", "children"):
                 facts.pop("age", None)
             understood, value = parse_fact(fact, text)
             if understood and value is not None:
@@ -944,6 +964,14 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
             vp.data = json.dumps(ex, ensure_ascii=False)
         missing = _missing_field(widow, skipped)
         widow.pending_question = f"story:{missing}" if missing else None
+        # She corrected something Saathi already had ("नाम राजस्थान" → "सुनीता").
+        fixed = [k for k in CORRECTABLE if before.get(k) not in (None, "") and k in changed]
+        if fixed:  # say back everything from this message, new and corrected
+            fixed += [k for k in CORRECTABLE if k in changed and k not in fixed]
+        # …or said again what Saathi already has ("नाम सुनीता"): that is not "unclear".
+        restated = [k for k in CORRECTABLE if k not in changed and facts.get(k) not in (None, "")
+                    and facts.get(k) == getattr(widow, k)]
+        shown = profile_heard(widow, vp, lang) if (restated or any(k in changed for k in CORRECTABLE + ("education_level",))) else []
         profile = _profile_view(widow, vp)
         db.commit()
 
@@ -957,14 +985,33 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
     # understood, so she can catch "Suna" when she said "Sunita".
     heard = heard_items(facts, lang) if not pending.startswith("fact:") else []
     heard = heard if len(heard) >= 2 else []
+    def _pick(keys: list[str]) -> list[dict]:
+        return [i for i in shown if i["key"] in keys or (i["key"] == "place" and {"state", "district"} & set(keys))]
+    fixed_items = _pick(fixed)
+    kept_items = _pick(restated) if not fixed_items else []
 
     def with_heard(r: dict) -> dict:
-        if heard:
-            ack = say("ack", lang)
-            body = r["reply"][len(ack):].lstrip() if r["reply"].startswith(ack) else r["reply"]
+        ack = say("ack", lang)
+        body = r["reply"][len(ack):].lstrip() if r["reply"].startswith(ack) else r["reply"]
+        if fixed_items:
+            r["reply"] = fixed_line(fixed_items, lang) + " " + body
+        elif kept_items:
+            r["reply"] = fixed_line(kept_items, lang, "kept") + " " + body
+        elif heard:
             r["reply"] = heard_line(heard, lang) + " " + body
-            r["heard"] = heard
+        if shown:
+            r["heard"] = shown  # the card always shows what is saved now
+            r["fixed"] = [i["key"] for i in fixed_items]
         return r
+
+    if (fixed_items or kept_items) and pending.startswith("fact:") and not understood:
+        # She was correcting, not answering: confirm the fix, then ask the
+        # same question again — never "sorry, I didn't understand".
+        with SessionLocal() as db:
+            widow, _ = _load(db, widow_id)
+            widow.pending_question = pending
+            db.commit()
+        return with_heard(_reply(widow_id, _question(pending.split(":", 1)[1], lang), "story", None, profile))
 
     if missing:
         lead = say("ack", lang) + " " if changed else ""
@@ -985,15 +1032,94 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
     return with_heard(_engine_step(widow_id, lang))
 
 
+CORRECTABLE = ("name", "state", "district", "age", "children_count", "husband_occupation")
+
+
+def profile_heard(widow: Widow, vp: VoiceProfile, lang: str) -> list[dict]:
+    """Everything Saathi has saved about her now, as checkable chips."""
+    return heard_items({
+        "name": widow.name, "state": widow.state, "district": widow.district, "age": widow.age,
+        "children_count": widow.children_count, "husband_occupation": widow.husband_occupation,
+        "education_level": (vp.facts().get("career") or {}).get("education_level"),
+    }, lang)
+
+
+def fixed_line(items: list[dict], lang: str, kind: str = "fixed") -> str:
+    L = HEARD_LABEL.get(lang, HEARD_LABEL["en"])
+    stop = "। " if lang in ("hi", "mr") else ". "
+    return f"{L[kind]} " + ", ".join(f"{i['label']}: {i['value']}" for i in items) + stop.rstrip()
+
+
+def correct(widow_id: str, field: str, value: str, lang: str | None) -> dict:
+    """She tapped a chip on "What Saathi understood" and fixed it by hand."""
+    lang = _short_lang(lang)
+    value = (value or "").strip()
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        if not lang:
+            lang = _short_lang(widow.language)
+        new: dict = {}
+        if field == "name" and value:
+            new["name"] = value[:60].title()
+        elif field == "age":
+            n = parse_number(value)
+            if n is None or not 18 <= n <= 100:
+                raise ValueError("age must be a number from 18 to 100")
+            new["age"] = n
+        elif field == "children_count":
+            n = parse_number(value)
+            if n is None or not 0 <= n <= 15:
+                raise ValueError("children must be a number from 0 to 15")
+            new["children_count"] = n
+        elif field == "place" and value:
+            state, district = find_state(value)
+            new["state"] = state or value[:40].title()
+            # "Gaya, Bihar": the part before the comma is the district
+            first = value.split(",")[0].strip()
+            new["district"] = district or (first.title() if state and "," in value else None)
+            widow.district = new["district"]
+        elif field == "husband_occupation" and value:
+            new["husband_occupation"] = find_occupation(value) or value[:60]
+        else:
+            raise ValueError("cannot correct that field")
+        changed = _merge(widow, vp, new)
+        pq = widow.pending_question or ""
+        if pq.startswith("story:") and getattr(widow, pq[6:], None) not in (None, ""):
+            # That fix answered the question she was on: move to the next one.
+            missing = _missing_field(widow, vp.facts().get("skipped") or [])
+            widow.pending_question = pq = (f"story:{missing}" if missing else "engine")
+        ready = bool(vp.facts().get("results_ready"))
+        items = profile_heard(widow, vp, lang)
+        widow.language = f"{lang}-IN"
+        facts = engine_facts(widow, vp)
+        db.commit()
+    keys = {"place"} if field == "place" else set(new)
+    line = fixed_line([i for i in items if i["key"] in keys], lang)
+    log_action(widow_id, "voice", f"✏️ She corrected {field} by hand", {field: value})
+    if ready:
+        r = _publish(widow_id, lang, eligibility.evaluate(eligibility.catalog(), facts))
+    elif pq.startswith("fact:"):
+        r = _reply(widow_id, _question(pq[5:], lang), "story", None)
+    elif pq.startswith("story:"):
+        r = _reply(widow_id, say(f"ask_{pq[6:]}", lang), "story", None)
+    elif pq == "engine":
+        r = _engine_step(widow_id, lang)
+    else:
+        r = _reply(widow_id, say("greeting", lang), "story", None)
+    r["reply"] = line + " " + r["reply"]
+    r["heard"], r["fixed"], r["changed"] = items, sorted(keys), changed
+    return r
+
+
 HEARD_LABEL = {
     "hi": {"name": "नाम", "place": "जगह", "age": "उम्र", "children_count": "बच्चे", "husband_occupation": "पति का काम",
-           "education_level": "आपकी पढ़ाई", "lead": "मैंने यह सुना —", "fix": "कुछ गलत हो तो बोलकर ठीक कर दीजिए, जैसे 'मेरा नाम सुनीता है'।",
+           "education_level": "आपकी पढ़ाई", "lead": "मैंने यह सुना —", "fixed": "ठीक है, मैंने बदल दिया —", "kept": "जी, सही है —", "fix": "कुछ गलत हो तो बोलकर ठीक कर दीजिए, जैसे 'मेरा नाम सुनीता है'।",
            "years": "{n} साल"},
     "te": {"name": "పేరు", "place": "ఊరు", "age": "వయస్సు", "children_count": "పిల్లలు", "husband_occupation": "భర్త పని",
-           "education_level": "మీ చదువు", "lead": "నేను విన్నది —", "fix": "ఏదైనా తప్పుంటే చెప్పి సరిచేయండి, ఉదా. 'నా పేరు లక్ష్మి'.",
+           "education_level": "మీ చదువు", "lead": "నేను విన్నది —", "fixed": "సరే, మార్చాను —", "kept": "సరే, అదే ఉంది —", "fix": "ఏదైనా తప్పుంటే చెప్పి సరిచేయండి, ఉదా. 'నా పేరు లక్ష్మి'.",
            "years": "{n} ఏళ్ళు"},
     "en": {"name": "Name", "place": "Place", "age": "Age", "children_count": "Children", "husband_occupation": "Husband's work",
-           "education_level": "Your studies", "lead": "Here is what I heard —", "fix": "If anything is wrong, just say it again, like 'My name is Sunita'.",
+           "education_level": "Your studies", "lead": "Here is what I heard —", "fixed": "Done, I have corrected it —", "kept": "Yes, I have that —", "fix": "If anything is wrong, just say it again, like 'My name is Sunita'.",
            "years": "{n} years"},
 }
 OCC_LABEL = {

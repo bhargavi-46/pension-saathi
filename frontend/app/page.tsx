@@ -88,7 +88,7 @@ const UI = {
     fAbout: "साथी क्या करती है और कैसे", fCounter: "CSC / ई-मित्र वालों के लिए: केस कोड से भरे फ़ॉर्म खोलें", fConsole: "एजेंट कंसोल", fConsoleSub: "जजों के लिए: AI हर कदम पर क्या कर रहा है", fData: "योजनाओं की जानकारी myScheme.gov.in और सरकारी विभागों के पेज से — हर योजना पर स्रोत लिंक",
     eyebrow: "पूरे भारत की विधवा बहनों के लिए · 7 भाषाएँ", ctaSub: "मुफ़्त · कोई फ़ॉर्म नहीं · कागज़ सुरक्षित", sWidows: "भारत में विधवा लोग", sSchemes: "योजनाएँ उसके लिए जाँची जाती हैं", sLangs: "भाषाओं में बोल सकती है", sCode: "केस कोड, काउंटर पर दिखाने के लिए", srcCensus: "जनगणना 2011, PIB", chip1T: "Wispr Flow ने सुना", chip1S: "नाम और योजना के शब्द सही", chip2T: "69 योजनाएँ जाँचीं", chip2S: "पक्का बनाम जाँच के बाद", chip3T: "नाम की गलती पकड़ी", chip3S: "शपथ-पत्र तैयार", gets: "को मिलता है", perYr: "हर साल", once: "एक बार", jobs: "काम के रास्ते", whyE: "आवाज़ क्यों", whyT: "पैसा मौजूद है। फ़ॉर्म दीवार हैं।", why1T: "फ़ॉर्म मानते हैं कि वह पढ़ सकती है", why1B: "पेंशन, बीमा, बच्चों की योजनाएँ — सब एक लंबे फ़ॉर्म से शुरू होती हैं, ऐसी भाषा में जो शायद वह न पढ़ पाए।", why2T: "एक अक्षर का फ़र्क, आवेदन वापस", why2B: "पासबुक पर ‘सुनीता’ और आधार पर ‘सुनीता देवी’ — इतना ही काफ़ी है आवेदन लौटने के लिए।", why3T: "कोई नहीं बताता कि उसका हक़ कितना है", why3B: "बच्चों का हिस्सा, पति का बीमा, उसके लिए काम — आमतौर पर कोई जोड़ता ही नहीं।", doT: "एक बातचीत, सब कुछ", d1T: "वह एक बार बोलती है", d1B: "अपनी भाषा में। साथी दोहराती है कि उसने क्या सुना, ताकि वह ठीक कर सके।", d2T: "सिर्फ़ वही सवाल जिनसे पैसा तय होता है", d2B: "40 खाने नहीं — दो-चार सवाल, फिर उसका प्लान।", d3T: "69 योजनाएँ, ईमानदारी से", d3B: "पक्का पैसा गिना जाता है; बाकी में साफ़ लिखा है कि क्या जाँचना है।", d4T: "दफ़्तर से पहले कागज़ों की जाँच", d4B: "नाम की गलती पकड़ी, उसकी भाषा में शपथ-पत्र तैयार।", d5T: "दूसरी पारी", d5B: "विधवाओं को उम्र में छूट वाली नौकरियाँ, घर से काम, मनरेगा, ट्रेनिंग और लोन।", d6T: "काउंटर तक साथ", d6B: "केस कोड से किसी भी CSC पर उसके भरे फ़ॉर्म खुलते हैं।", holdE: "भरोसेमंद", holdT: "हर हाल में काम करे", h1: "Wispr Flow → Sarvam → ब्राउज़र: कोई न कोई ज़रूर सुनता है", h2: "AI व्यस्त? नियम फिर भी 7 भाषाएँ समझते हैं", h3: "धुंधली फ़ोटो? दोबारा माँगती है — कभी कुछ गढ़ती नहीं", h4: "‘पता नहीं’ कहने पर कभी अटकती नहीं", h5: "कागज़ एन्क्रिप्टेड, केस सिर्फ़ उसके लिंक से खुलता है", h6: "43 स्वचालित जाँचें, सब पास", finalT: "दबाइए और बोलिए। साथी सुन रही है।", finalB: "दो मिनट, अपने शब्दों में — और उसे पता चलता है कि उसका हर रुपया कहाँ है।",
     playStory: "उसकी कहानी चलाएँ",
-    heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
+    heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए, या उस पर टैप करके बदलिए", fixSave: "ठीक करें", fixCancel: "रहने दें", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
     packetWhat: "पैकेट = आपके भरे हुए फ़ॉर्म, कागज़ों की सूची, कहाँ जाना है और शपथ-पत्र — सब एक जगह। प्रिंट करके या फ़ोन में दिखाकर काउंटर पर ले जाइए।",
@@ -140,7 +140,7 @@ const UI = {
     fAbout: "సాథీ ఏమి చేస్తుంది, ఎలా", fCounter: "CSC / మీసేవ వారి కోసం: కేస్ కోడ్‌తో నింపిన ఫారాలు తెరవండి", fConsole: "ఏజెంట్ కన్సోల్", fConsoleSub: "జడ్జీల కోసం: AI ప్రతి అడుగులో ఏమి చేస్తోంది", fData: "పథకాల సమాచారం myScheme.gov.in మరియు ప్రభుత్వ శాఖల పేజీల నుండి — ప్రతి పథకానికి మూల లింక్",
     eyebrow: "భారతదేశంలోని వితంతు అక్కాచెల్లెళ్ల కోసం · 7 భాషలు", ctaSub: "ఉచితం · ఫారాలు లేవు · కాగితాలు భద్రం", sWidows: "భారతదేశంలో వితంతువులు", sSchemes: "పథకాలు ఆమె కోసం చూస్తారు", sLangs: "భాషల్లో మాట్లాడవచ్చు", sCode: "కేస్ కోడ్, కౌంటర్‌లో చూపించడానికి", srcCensus: "జనగణన 2011, PIB", chip1T: "Wispr Flow విన్నది", chip1S: "పేర్లు, పథకాల పదాలు సరిగ్గా", chip2T: "69 పథకాలు చూసింది", chip2S: "ఖచ్చితం vs తనిఖీ తర్వాత", chip3T: "పేరు తేడా పట్టుకుంది", chip3S: "అఫిడవిట్ సిద్ధం", gets: "కి వస్తుంది", perYr: "ప్రతి సంవత్సరం", once: "ఒకసారి", jobs: "పని మార్గాలు", whyE: "మాట ఎందుకు", whyT: "డబ్బు ఉంది. ఫారాలే గోడ.", why1T: "ఆమె చదవగలదని ఫారాలు అనుకుంటాయి", why1B: "పెన్షన్, బీమా, పిల్లల పథకాలు — అన్నీ పొడవైన ఫారంతో మొదలవుతాయి, ఆమె చదవలేని భాషలో.", why2T: "ఒక అక్షరం తేడా, దరఖాస్తు వెనక్కి", why2B: "పాస్‌బుక్‌లో ‘సునీత’, ఆధార్‌లో ‘సునీత దేవి’ — దరఖాస్తు తిరిగి రావడానికి అంతే చాలు.", why3T: "ఆమెకు ఎంత రావాలో ఎవరూ చెప్పరు", why3B: "పిల్లల వాటా, భర్త కట్టిన బీమా, ఆమె చేయగల పని — సాధారణంగా ఎవరూ లెక్కించరు.", doT: "ఒకే మాటలో అన్నీ", d1T: "ఆమె ఒకసారి మాట్లాడుతుంది", d1B: "తన భాషలో. సాథీ విన్నది తిరిగి చెబుతుంది, ఆమె సరిదిద్దవచ్చు.", d2T: "డబ్బు నిర్ణయించే ప్రశ్నలు మాత్రమే", d2B: "40 గడులు కాదు — రెండు నాలుగు ప్రశ్నలు, తర్వాత ఆమె ప్లాన్.", d3T: "69 పథకాలు, నిజాయితీగా", d3B: "ఖచ్చితమైన డబ్బు మాత్రమే లెక్కిస్తారు; మిగతా వాటికి ఏమి చూడాలో స్పష్టంగా.", d4T: "ఆఫీసు కంటే ముందే కాగితాల తనిఖీ", d4B: "పేరు తేడాలు పట్టుకుంటుంది, ఆమె భాషలో అఫిడవిట్.", d5T: "రెండో ఇన్నింగ్స్", d5B: "వితంతువులకు వయో సడలింపు ఉద్యోగాలు, ఇంటి నుండి పని, ఉపాధి హామీ, శిక్షణ, రుణాలు.", d6T: "కౌంటర్ వరకు తోడు", d6B: "కేస్ కోడ్‌తో ఏ CSC లోనైనా ఆమె నింపిన ఫారాలు తెరుచుకుంటాయి.", holdE: "నమ్మకమైనది", holdT: "ఏ పరిస్థితిలోనైనా పని చేస్తుంది", h1: "Wispr Flow → Sarvam → బ్రౌజర్: ఎవరో ఒకరు తప్పక వింటారు", h2: "AI బిజీనా? నియమాలు 7 భాషలూ అర్థం చేసుకుంటాయి", h3: "ఫోటో స్పష్టంగా లేదా? మళ్ళీ అడుగుతుంది — ఏదీ కల్పించదు", h4: "‘తెలియదు’ అంటే ఎప్పుడూ ఆగిపోదు", h5: "కాగితాలు ఎన్‌క్రిప్ట్, కేసు ఆమె లింక్‌తో మాత్రమే", h6: "43 ఆటోమేటిక్ తనిఖీలు, అన్నీ పాస్", finalT: "నొక్కి మాట్లాడండి. సాథీ వింటోంది.", finalB: "రెండు నిమిషాలు, తన మాటల్లో — ఆమెకు రావాల్సిన ప్రతి రూపాయి తెలుస్తుంది.",
     playStory: "ఆమె కథ వినండి",
-    heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
+    heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి, లేదా దానిపై నొక్కి మార్చండి", fixSave: "సరిచేయి", fixCancel: "వద్దు", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
     packetWhat: "ప్యాకెట్ = నింపిన ఫారాలు, కాగితాల జాబితా, ఎక్కడికి వెళ్ళాలి, అఫిడవిట్ — అన్నీ ఒకే చోట. ప్రింట్ చేసి లేదా ఫోన్‌లో చూపించి కౌంటర్‌కు తీసుకెళ్ళండి.",
@@ -192,7 +192,7 @@ const UI = {
     fAbout: "What Saathi does and how", fCounter: "For CSC / e-Mitra operators: open her filled forms with the case code", fConsole: "Agent console", fConsoleSub: "For judges: what the AI does at every step", fData: "Scheme rules from myScheme.gov.in and government department pages — every scheme links to its source",
     eyebrow: "For widows across India · 7 languages", ctaSub: "Free · no forms · your papers stay locked", sWidows: "widowed people in India", sSchemes: "schemes checked for her", sLangs: "languages she can speak", sCode: "case code to show at the counter", srcCensus: "Census 2011, via PIB", chip1T: "Heard by Wispr Flow", chip1S: "names and scheme words right", chip2T: "69 schemes checked", chip2S: "confirmed vs possible", chip3T: "Name mismatch caught", chip3S: "affidavit drafted", gets: "gets", perYr: "a year", once: "once", jobs: "job paths", whyE: "Why voice", whyT: "The money exists. The forms are the wall.", why1T: "Forms assume she can read", why1B: "Pension, insurance and child schemes all start with a long form in a language she may not read.", why2T: "One spelling difference sends it back", why2B: "‘Sunita’ on the passbook and ‘Sunita Devi’ on Aadhaar is enough for a claim to bounce.", why3T: "No one tells her what she’s owed", why3B: "Her children’s share, the insurance her husband paid for, work she could do — usually nobody adds it up.", doT: "One conversation does all of this", d1T: "She speaks once", d1B: "In her own language. Saathi says back what it heard, so she can correct it.", d2T: "Only the questions that decide money", d2B: "Not 40 fields — two to four questions, then her plan.", d3T: "69 schemes, honestly sorted", d3B: "Confirmed money is counted; the rest says exactly what to check.", d4T: "Papers checked before the office does", d4B: "Name mismatches caught, the affidavit drafted in her language.", d5T: "A second innings", d5B: "Jobs with widow age relaxation, work from home, MGNREGA, training and loans.", d6T: "Handed to the counter", d6B: "A case code opens her filled forms at any CSC.", holdE: "Live reliability", holdT: "Built to hold up — off-script", h1: "Wispr Flow → Sarvam → browser: someone always listens", h2: "AI busy? Built-in rules still understand 7 languages", h3: "Blurry photo? It asks again — never invents", h4: "‘I don’t know’ never traps her", h5: "Papers encrypted, case opens only with her link", h6: "43 automated checks, all passing", finalT: "Tap and speak. Saathi is listening.", finalB: "Two minutes, in her own words — and she knows every rupee she is owed.",
     playStory: "Play her story",
-    heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
+    heardT: "What Saathi understood", heardFix: "Wrong? Say it again, or tap it to change it", fixSave: "Fix it", fixCancel: "Cancel", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
     packetWhat: "The packet is your filled forms, the list of papers, where to go and the affidavit, all in one place. Print it or show it on the phone at the counter.",
@@ -267,6 +267,7 @@ interface Turn {
   expect?: Expect; action: "open_packet" | "open_papers" | null; claims?: ResultClaim[];
   confirmed_yearly?: number; confirmed_one_time?: number; career?: Career;
   heard?: { key: string; label: string; value: string }[];
+  fixed?: string[];
   asking?: string | null;
   lang?: string;
 }
@@ -528,6 +529,8 @@ export default function SaathiApp() {
   const [transcribing, setTranscribing] = useState(false);
   const rec = useRecorder();
   const [heard, setHeard] = useState<{ key: string; label: string; value: string }[]>([]);
+  const [fixed, setFixed] = useState<string[]>([]);
+  const [editing, setEditing] = useState<{ key: string; value: string } | null>(null);
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideLoading, setGuideLoading] = useState<string | null>(null);
   const guides = useRef<Record<string, Guide>>({});
@@ -644,7 +647,7 @@ export default function SaathiApp() {
       setLangState(r.lang as Lang);
       voice.setLang(LANGS.find((l) => l.code === r.lang)!.voice);
     }
-    if (r.heard) setHeard(r.heard);
+    if (r.heard) { setHeard(r.heard); setFixed(r.fixed || []); setEditing(null); }
     if (r.claims) {
       setClaims(r.claims);
       setSums({ yearly: r.confirmed_yearly || 0, once: r.confirmed_one_time || 0 });
@@ -713,6 +716,20 @@ export default function SaathiApp() {
     } finally {
       setThinking(false);
       sendingRef.current = false;
+    }
+  }, [widowId, lang, key, api, applyTurn, t.down]);
+
+  /** She tapped a chip on "What Saathi understood" and typed the right value. */
+  const correct = useCallback(async (field: string, value: string) => {
+    if (!widowId || !value.trim()) return;
+    setThinking(true);
+    setError(null);
+    try {
+      applyTurn(await api<Turn>("/voice/correct", { widow_id: widowId, k: key, lang, field, value: value.trim() }));
+    } catch {
+      setError(t.down);
+    } finally {
+      setThinking(false);
     }
   }, [widowId, lang, key, api, applyTurn, t.down]);
 
@@ -1627,10 +1644,29 @@ export default function SaathiApp() {
               <div className="fade-up w-full rounded-2xl bg-white p-4 ring-1 ring-emerald/30">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald"><Icon name="check" className="h-4 w-4" />{t.heardT}</div>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {heard.map((h) => (
+                  {heard.map((h) => h.key === "education_level" ? (
                     <span key={h.key} className="rounded-xl bg-leaf-soft px-3 py-1.5 text-[15px]"><span className="text-muted">{h.label}:</span> <b className="text-ink">{h.value}</b></span>
+                  ) : (
+                    <button key={h.key} type="button" onClick={() => setEditing({ key: h.key, value: h.key === "age" ? h.value.replace(/\D/g, "") : h.value })}
+                      aria-label={`${h.label}: ${h.value} — ${t.fixSave}`}
+                      className={`group inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-1.5 text-left text-[15px] transition hover:ring-2 hover:ring-marigold/50 ${fixed.includes(h.key) ? "bg-amber-soft ring-2 ring-marigold/60" : "bg-leaf-soft"} ${editing?.key === h.key ? "ring-2 ring-marigold" : ""}`}>
+                      <span className="text-muted">{h.label}:</span> <b className="text-ink">{h.value}</b>
+                      <Icon name="pen" className="h-3.5 w-3.5 text-muted opacity-60 group-hover:opacity-100" />
+                    </button>
                   ))}
                 </div>
+                {editing && (
+                  <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); void correct(editing.key, editing.value); }}>
+                    <input autoFocus value={editing.value} onChange={(e) => setEditing({ ...editing, value: e.target.value })}
+                      inputMode={editing.key === "age" || editing.key === "children_count" ? "numeric" : "text"}
+                      aria-label={heard.find((h) => h.key === editing.key)?.label}
+                      className="h-12 min-w-0 flex-1 rounded-xl bg-ivory px-4 text-lg outline-none ring-1 ring-line focus:ring-2 focus:ring-marigold" />
+                    <div className="flex gap-2">
+                      <button disabled={!editing.value.trim() || thinking} className="h-12 flex-1 rounded-xl bg-emerald px-5 font-semibold text-white disabled:opacity-50 sm:flex-none">{t.fixSave}</button>
+                      <button type="button" onClick={() => setEditing(null)} className="h-12 flex-1 rounded-xl bg-white px-4 text-ink ring-1 ring-line sm:flex-none">{t.fixCancel}</button>
+                    </div>
+                  </form>
+                )}
                 <p className="mt-2 flex items-center gap-1.5 text-sm text-muted"><Icon name="mic" className="h-4 w-4" />{t.heardFix}</p>
               </div>
             )}
@@ -1712,8 +1748,8 @@ export default function SaathiApp() {
             {typing && (
               <form className="flex w-full gap-2" onSubmit={(e) => { e.preventDefault(); send(typed); setTyped(""); }}>
                 <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t.type} aria-label={t.type}
-                  className="h-14 flex-1 rounded-full bg-white px-5 text-lg outline-none ring-1 ring-line focus:ring-2 focus:ring-marigold" />
-                <button className="flex h-14 w-14 items-center justify-center rounded-full bg-plum text-white" disabled={!typed.trim()} aria-label={t.send}><Icon name="send" className="h-5 w-5" /></button>
+                  className="h-14 min-w-0 flex-1 rounded-full bg-white px-5 text-lg outline-none ring-1 ring-line focus:ring-2 focus:ring-marigold" />
+                <button className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-plum text-white disabled:opacity-60" disabled={!typed.trim()} aria-label={t.send}><Icon name="send" className="h-5 w-5" /></button>
               </form>
             )}
           </>

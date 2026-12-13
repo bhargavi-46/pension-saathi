@@ -242,8 +242,50 @@ def test_saathi_says_back_what_it_heard(case):
     assert ("Suna" in r["reply"] or "सुना," in r["reply"]) and "मैंने यह सुना" in r["reply"]
     r = c.say("मेरा नाम सुनीता है, मैं राजस्थान के जयपुर से हूँ")
     assert r["profile"]["name"] == "सुनीता" and r["profile"]["state"] == "Rajasthan"
-    assert c.say("35")  # a one-word answer is not read back as a story
-    assert "heard" not in c.say("35")
+    r = c.say("35")  # a one-word answer is not read back as a story
+    assert "मैंने यह सुना" not in r["reply"]
+
+
+def test_place_is_never_her_name(case):
+    """'मैं राजस्थान से हूँ' means 'I am from Rajasthan', not 'my name is Rajasthan'."""
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say("मैं राजस्थान से हूँ, मेरी उम्र 32 साल है, मेरे 2 बच्चे हैं, पति किसान थे")
+    assert r["profile"]["name"] is None and r["profile"]["state"] == "Rajasthan"
+    assert r["asking"] == "name"
+    e = case("en")
+    e.say("yes")
+    assert e.say("I am Lakshmi from Telangana, 40 years, husband was a driver, 2 children")["profile"]["name"] == "Lakshmi"
+
+
+def test_correction_during_a_question_is_applied_not_misunderstood(case):
+    """Mid yes/no question she says 'my name is Sunita, age 35': Saathi fixes it,
+    says so, and asks the same question again — never 'sorry, I didn't understand'."""
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say("मेरा नाम सीता है, मैं बिहार से हूँ, उम्र 32 साल, 2 बच्चे, पति मज़दूर थे")
+    asking = r["asking"]
+    assert asking and r["expect"] == "yes_no"
+    r = c.say("मेरा नाम सुनीता है और उम्र 35 है")
+    assert "समझ नहीं पाई" not in r["reply"] and "बदल दिया" in r["reply"]
+    assert r["asking"] == asking and r["profile"]["name"] == "सुनीता" and r["profile"]["age"] == 35
+    assert {h["key"]: h["value"] for h in r["heard"]}["name"] == "सुनीता"
+    r = c.say("नाम सुनीता")  # saying it again is understood too
+    assert "समझ नहीं पाई" not in r["reply"] and r["asking"] == asking
+    r = c.say("उम्र 36 साल")  # a short correction is kept
+    assert r["profile"]["age"] == 36 and r["asking"] == asking
+
+
+def test_tap_to_correct_a_chip(case):
+    c = case("en")
+    c.say("yes")
+    c.say("I am from Telangana, 40 years, husband was a driver, 2 children")
+    r = c.post("/voice/correct", field="name", value="Laxmi Devi").json()
+    assert r["profile"]["name"] == "Laxmi Devi" and "corrected" in r["reply"] and r["asking"] != "name"
+    r = c.post("/voice/correct", field="place", value="Warangal, Telangana").json()
+    assert r["profile"]["district"] == "Warangal" and r["profile"]["state"] == "Telangana"
+    assert c.post("/voice/correct", field="age", value="abc").status_code == 422
+    assert c.post("/voice/correct", field="secret", value="x").status_code == 422
 
 
 def test_scheme_guide_step_by_step(case):
