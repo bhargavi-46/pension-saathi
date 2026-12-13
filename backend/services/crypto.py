@@ -39,12 +39,18 @@ def _load_key() -> bytes:
     raw = os.getenv("OCR_ENCRYPTION_KEY", "").strip()
     if raw:
         try:
-            key = base64.b64decode(raw)
+            key = base64.b64decode(raw, validate=True)
             if len(key) in (16, 24, 32):
                 return key
-            print(f"[crypto] OCR_ENCRYPTION_KEY wrong length ({len(key)} bytes) — regenerating")
         except Exception:
-            print("[crypto] OCR_ENCRYPTION_KEY not valid base64 — regenerating")
+            pass
+        # Any other text (a long passphrase): derive a 256-bit key from it, so
+        # the same text always gives the same key across restarts.
+        import hashlib
+
+        if len(raw) < 16:
+            print("[crypto] OCR_ENCRYPTION_KEY is short — use at least 16 characters")
+        return hashlib.sha256(raw.encode("utf-8")).digest()
     # Ephemeral key: fine for dev, and safer than "no encryption".
     return secrets.token_bytes(32)
 
