@@ -1060,6 +1060,23 @@ def _asking(widow_id: str) -> str | None:
     return pq.split(":", 1)[1] if ":" in pq else (pq or None)
 
 
+def more_questions(widow_id: str, lang: str) -> dict:
+    """'Answer a few more questions': ask up to 4 more of the facts that still
+    decide money (e.g. a daughter under 10, income), then update the plan."""
+    lang = _short_lang(lang)
+    with SessionLocal() as db:
+        widow, vp = _load(db, widow_id)
+        ex = vp.facts()
+        ex["extra_questions"] = int(ex.get("extra_questions") or 0) + 4
+        vp.data = json.dumps(ex, ensure_ascii=False)
+        widow.language = f"{lang}-IN"
+        db.commit()
+    r = _engine_step(widow_id, lang)
+    if r.get("stage") == "results" and r.get("claims") is not None:
+        r["no_more"] = True  # nothing left that would change the money
+    return r
+
+
 def relang(widow_id: str, lang: str) -> dict:
     """She switched language mid-conversation: say where we are again, in the
     new language — from the templates, no AI needed."""
@@ -1149,7 +1166,8 @@ def _engine_step(widow_id: str, lang: str) -> dict:
         asked = extra.get("asked", [])
         facts = engine_facts(widow, vp)
         results = eligibility.evaluate(eligibility.catalog(), facts)
-        q = eligibility.next_question(results, asked) if len(asked) < MAX_QUESTIONS else None
+        limit = MAX_QUESTIONS + int(extra.get("extra_questions") or 0)
+        q = eligibility.next_question(results, asked) if len(asked) < limit else None
         if q:
             asked.append(q)
             extra["asked"] = asked
@@ -1268,13 +1286,18 @@ def set_career(widow_id: str, fields: dict, lang: str) -> dict:
         widow, vp = _load(db, widow_id)
         ex = vp.facts()
         cr = ex.get("career") or {}
+        if fields.get("text"):  # she said it instead of tapping: read it from her words
+            for k, v in career.read_background(fields["text"]).items():
+                if fields.get(k) in (None, "", []):
+                    fields[k] = v
         for k in CAREER_KEYS:
             v = fields.get(k)
-            if v in (None, ""):
+            if v in (None, "", []):
                 continue
-            if k in CAREER_CHOICES and v not in CAREER_CHOICES[k]:
+            vals = v if isinstance(v, list) else [v]
+            if k in CAREER_CHOICES and any(x not in CAREER_CHOICES[k] for x in vals):
                 raise ValueError(f"unknown {k}: {v}")
-            cr[k] = v
+            cr[k] = vals if k == "work_preference" else v
         if widow.husband_occupation == "government job":
             cr["husband_govt"] = True
         ex["career"] = cr
@@ -1410,14 +1433,15 @@ def check_names(widow_id: str, lang: str) -> dict:
     if not issues:
         reply = say("names_ok", lang)
         declaration = None
+        declaration_en = None
     else:
         i = issues[0]
         reply = say("mismatch", lang,
                     doc_a=DOC_LABEL[i["doc_a"]].get(lang, DOC_LABEL[i["doc_a"]]["en"]), a=i["name_a"],
                     doc_b=DOC_LABEL[i["doc_b"]].get(lang, DOC_LABEL[i["doc_b"]]["en"]), b=i["name_b"])
-        declaration = self_declaration(widow_id, issues)
-        if lang != "en":
-            declaration = translate_many([declaration], lang)[0][0]
+        declaration_en = self_declaration(widow_id, issues, "en")
+        declaration = self_declaration(widow_id, issues, lang) if lang in DECL else (
+            translate_many([declaration_en], lang)[0][0] if lang != "en" else declaration_en)
         log_action(widow_id, "document",
                    f"⚠ Name mismatch: '{i['name_a']}' ({i['doc_a']}) vs '{i['name_b']}' ({i['doc_b']}) — "
                    "drafted a one-and-the-same self-declaration")
@@ -1427,10 +1451,33 @@ def check_names(widow_id: str, lang: str) -> dict:
         extra["name_issues"] = issues
         vp.data = json.dumps(extra, ensure_ascii=False)
         db.commit()
-    return {"names": names, "spoken_name": spoken, "issues": issues, "reply": reply, "declaration": declaration}
+    return {"names": names, "spoken_name": spoken, "issues": issues, "reply": reply, "declaration": declaration,
+            "declaration_en": declaration_en if issues else None}
 
 
-def self_declaration(widow_id: str, issues: list[dict]) -> str:
+DECL = {
+    "hi": ("स्व-घोषणा (एक ही व्यक्ति)\n\n"
+           "मैं, {full}, स्वर्गीय {husband} की पत्नी, निवासी {place}, घोषणा करती हूँ कि\n{variants}\n"
+           "ये दोनों नाम एक ही व्यक्ति के हैं, यानी मेरे ही हैं।\n\n"
+           "मैं यह घोषणा इसलिए कर रही हूँ ताकि विधवा पेंशन, बीमा और पारिवारिक लाभों के मेरे आवेदन\n"
+           "नाम लिखने में इस अंतर के कारण रुकें नहीं।\n\n"
+           "स्थान: ____________        तिथि: ____________\n\n"
+           "हस्ताक्षर / अंगूठे का निशान: ____________________\n\n"
+           "(कुछ दफ़्तर इसे स्टाम्प पेपर पर, नोटरी या राजपत्रित अधिकारी से प्रमाणित करवाते हैं।)",
+           "   • \"{a}\" जैसा मेरे {doc_a} पर लिखा है, और\n   • \"{b}\" जैसा मेरे {doc_b} पर लिखा है"),
+    "te": ("స్వీయ ప్రకటన (ఒకే వ్యక్తి)\n\n"
+           "నేను, {full}, దివంగత {husband} గారి భార్య, నివాసం {place}, ప్రకటిస్తున్నాను:\n{variants}\n"
+           "ఈ రెండు పేర్లూ ఒకే వ్యక్తివి, అంటే నావే.\n\n"
+           "వితంతు పింఛను, బీమా, కుటుంబ ప్రయోజనాల కోసం నా దరఖాస్తులు ఈ పేరు తేడా వల్ల\n"
+           "ఆగిపోకుండా ఉండేందుకు ఈ ప్రకటన చేస్తున్నాను.\n\n"
+           "స్థలం: ____________        తేదీ: ____________\n\n"
+           "సంతకం / వేలిముద్ర: ____________________\n\n"
+           "(కొన్ని కార్యాలయాలు దీన్ని స్టాంప్ పేపర్‌పై, నోటరీ లేదా గెజిటెడ్ అధికారి ధృవీకరణతో అడుగుతాయి.)",
+           "   • నా {doc_a} పై \"{a}\" అని, మరియు\n   • నా {doc_b} పై \"{b}\" అని రాసి ఉంది"),
+}
+
+
+def self_declaration(widow_id: str, issues: list[dict], lang: str = "en") -> str:
     with SessionLocal() as db:
         widow, vp = _load(db, widow_id)
         facts = vp.facts()
@@ -1438,6 +1485,13 @@ def self_declaration(widow_id: str, issues: list[dict]) -> str:
     full = max([i["name_a"] for i in issues] + [i["name_b"] for i in issues], key=len)
     husband = facts.get("husband_name") or _husband_from_certificate(widow_id) or "______________"
     place = ", ".join(x for x in (widow.district, widow.state) if x) or "______________"
+    if lang in DECL:
+        body, line = DECL[lang]
+        variants = "\n".join(line.format(a=i["name_a"], b=i["name_b"],
+                                          doc_a=DOC_LABEL[i["doc_a"]].get(lang, DOC_LABEL[i["doc_a"]]["en"]),
+                                          doc_b=DOC_LABEL[i["doc_b"]].get(lang, DOC_LABEL[i["doc_b"]]["en"]))
+                              for i in issues)
+        return body.format(full=full, husband=husband, place=place, variants=variants)
     variants = "\n".join(
         f"   • \"{i['name_a']}\" as written on my {DOC_LABEL[i['doc_a']]['en']}, and\n"
         f"   • \"{i['name_b']}\" as written on my {DOC_LABEL[i['doc_b']]['en']}"
@@ -1502,7 +1556,7 @@ def add_sample_documents(widow_id: str) -> list[str]:
 
     full = name if " " in name else f"{name} Devi" if re.search(r"[ऀ-ॿ]|^[A-Za-z]+$", name) else name
     mine = {
-        "death_certificate": {"deceased_name": husband or "(husband's name)", "place_of_death": place,
+        "death_certificate": {"deceased_name": husband, "place_of_death": place,
                               "issuing_authority": f"Registrar of Births & Deaths, {w.district or w.state or '—'}"},
         "aadhaar": {"name": full, "address": place},
         "bank_passbook": {"account_holder_name": name.split()[0]},

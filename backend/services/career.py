@@ -366,7 +366,9 @@ def match(profile: dict, lang: str = "en") -> dict:
     husband_govt (bool), state."""
     edu = profile.get("education_level")
     exp = profile.get("past_experience")
-    pref = profile.get("work_preference")
+    raw_pref = profile.get("work_preference")
+    prefs = [x for x in (raw_pref if isinstance(raw_pref, list) else [raw_pref]) if x]  # she can choose several
+    pref = prefs[0] if prefs else None
     age = profile.get("age")
     lang = lang if lang in EDU_LABEL["none"] else "en"
 
@@ -404,7 +406,7 @@ def match(profile: dict, lang: str = "en") -> dict:
             notes.append(f"Needs at least {EDU_LABEL[g['min_edu']]['en'].lower()}.")
         score = 3 if g["id"] == "compassionate" else 1
         score += 2 if exp in (g.get("boost") or []) else 0
-        score += 1 if (pref == "local_govt") else 0
+        score += 1 if "local_govt" in prefs else 0
         score -= 2 if age_status == "check" else 0
         govt.append({"id": g["id"], "kind": "govt", "title": _t(g, lang), "title_en": g["title"]["en"], "what": g["what"],
                      "notes": notes, "how": g["how"], "link": g["link"], "pay": g.get("pay"),
@@ -417,7 +419,7 @@ def match(profile: dict, lang: str = "en") -> dict:
             continue
         if _edu_ok(edu, p.get("min_edu")) is False:
             continue
-        score = 2 + (2 if pref in p.get("modes", []) else 0)
+        score = 2 + 2 * sum(1 for x in prefs if x in p.get("modes", []))
         private.append({"id": p["id"], "kind": "private", "title": _t(p, lang), "title_en": p["title"]["en"],
                         "what": p["what"], "pay": p["pay"], "bridge": p.get("bridge"), "warn": p.get("warn"),
                         "modes": p.get("modes", []), "wfh": "wfh" in p.get("modes", []), "score": score})
@@ -432,7 +434,7 @@ def match(profile: dict, lang: str = "en") -> dict:
     for s in SUPPORT:
         if s.get("fits") and exp not in s["fits"]:
             continue
-        if s.get("for") and not (pref in s["for"] or exp in s["for"]):
+        if s.get("for") and not (any(x in s["for"] for x in prefs) or exp in s["for"]):
             continue
         if _edu_ok(edu, s.get("min_edu")) is False:
             continue
@@ -448,11 +450,11 @@ def match(profile: dict, lang: str = "en") -> dict:
     private.sort(key=lambda x: -x["score"])
     return {
         "profile": {
-            "education_level": edu, "past_experience": exp, "work_preference": pref, "age": age,
+            "education_level": edu, "past_experience": exp, "work_preference": prefs, "age": age,
             "education_label": _lbl(EDU_LABEL, edu, lang), "experience_label": _lbl(EXP_LABEL, exp, lang),
-            "preference_label": _lbl(PREF_LABEL, pref, lang),
+            "preference_label": " · ".join(_lbl(PREF_LABEL, x, lang) or "" for x in prefs) or None,
         },
-        "complete": bool(edu and exp and pref),
+        "complete": bool(edu and exp and prefs),
         "fast": fast, "govt": govt[:6], "private": private[:5], "support": support,
         "count": len(fast) + len(govt[:6]) + len(private[:5]),
         "note": "Recruitment rules change with each notification. Always confirm age limits, fees and qualifications "
@@ -493,6 +495,7 @@ def build_resume(profile: dict, story: str = "", lang: str = "hi") -> dict:
     exp = profile.get("past_experience") or bg.get("past_experience")
     years = profile.get("experience_years") or bg.get("experience_years")
     pref = profile.get("work_preference") or bg.get("work_preference")
+    pref = pref[0] if isinstance(pref, list) and pref else (pref or None)
     spoken = (profile.get("spoken_lang") or lang or "hi")[:2]
     langs = [_LANG_NAMES.get(spoken, "Hindi")]
     deg = re.search(r"\b(B\.?\s?Com|B\.?\s?Sc(?: Nursing)?|B\.?\s?A|BCA|BBA|B\.?\s?Tech|B\.?\s?Ed|M\.?\s?Com|M\.?\s?A|MBA|MCA|M\.?\s?Sc|D\.?El\.?Ed|GNM|ANM|ITI)\b", story or "")

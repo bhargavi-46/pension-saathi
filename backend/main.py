@@ -327,6 +327,13 @@ def voice_lang(body: LangIn) -> dict:
     return voice_agent.relang(body.widow_id, body.lang)
 
 
+@app.post("/voice/more")
+def voice_more(body: LangIn) -> dict:
+    """Ask the follow-up questions that could confirm more schemes."""
+    _case(body.widow_id, body.k)
+    return voice_agent.more_questions(body.widow_id, body.lang)
+
+
 @app.get("/voice/capabilities")
 def voice_capabilities() -> dict:
     """Tells the browser which voice path to use. With no keys it uses the
@@ -570,7 +577,8 @@ class CareerIn(BaseModel):
     education_level: str | None = None
     past_experience: str | None = None
     experience_years: int | None = None
-    work_preference: str | None = None
+    work_preference: str | list[str] | None = None
+    text: str | None = None  # she said it instead of tapping
 
 
 class ResumeIn(BaseModel):

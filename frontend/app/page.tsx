@@ -82,6 +82,9 @@ const UI = {
     son: "बेटा", daughter: "बेटी", yrs: "साल", addChild: "जोड़ें", perMonth: "हर महीने",
     cTitle: "शुरू करने से पहले", c1: "आपकी बात और कागज़ सिर्फ़ आपके आवेदनों के लिए", c2: "कागज़ों की जानकारी ताले (एन्क्रिप्शन) में रहती है", c3: "आपका केस सिर्फ़ आपके अपने लिंक से खुलता है", agree: "हाँ, मैं सहमत हूँ", cNo: "अभी नहीं",
     sampleTag: "नमूना (डेमो)",
+    confFor: "आपका पक्का हक़", mayAlso: "जाँच के बाद यह भी मिल सकता है", nothingYet: "अभी कुछ पक्का नहीं — कुछ और सवालों के जवाब से पता चलेगा", ofUpTo: "साल में ₹{max} तक में से पक्का", moreQ: "कुछ और सवालों के जवाब दें", moreQs: "{n} योजनाओं के लिए एक-दो जवाब चाहिए", kidsPart: "इसमें बच्चों के लिए", noMore: "अब कोई और सवाल नहीं — यही आपका प्लान है",
+    pickMany: "(एक से ज़्यादा चुन सकती हैं)", careerSay: "बोलकर बताइए", careerSayEg: "जैसे: “मैं पढ़ी नहीं हूँ, सिलाई आती है, घर से काम चाहिए”",
+    fAbout: "साथी क्या करती है और कैसे", fCounter: "CSC / ई-मित्र वालों के लिए: केस कोड से भरे फ़ॉर्म खोलें", fConsole: "एजेंट कंसोल", fConsoleSub: "जजों के लिए: AI हर कदम पर क्या कर रहा है", fData: "योजनाओं की जानकारी myScheme.gov.in और सरकारी विभागों के पेज से — हर योजना पर स्रोत लिंक",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
@@ -129,6 +132,9 @@ const UI = {
     son: "అబ్బాయి", daughter: "అమ్మాయి", yrs: "ఏళ్ళు", addChild: "చేర్చండి", perMonth: "నెలకు",
     cTitle: "మొదలుపెట్టే ముందు", c1: "మీ మాటలు, కాగితాలు మీ దరఖాస్తుల కోసం మాత్రమే", c2: "కాగితాల వివరాలు ఎన్‌క్రిప్ట్ చేసి ఉంచుతాం", c3: "మీ కేసు మీ స్వంత లింక్‌తో మాత్రమే తెరుచుకుంటుంది", agree: "అవును, నేను ఒప్పుకుంటున్నాను", cNo: "ఇప్పుడు కాదు",
     sampleTag: "నమూనా (డెమో)",
+    confFor: "మీకు ఖచ్చితంగా వచ్చేది", mayAlso: "తనిఖీ తర్వాత ఇది కూడా రావచ్చు", nothingYet: "ఇంకా ఏదీ ఖచ్చితం కాలేదు — మరికొన్ని ప్రశ్నలకు జవాబిస్తే తెలుస్తుంది", ofUpTo: "సంవత్సరానికి ₹{max} వరకు లో ఖచ్చితం", moreQ: "మరికొన్ని ప్రశ్నలకు జవాబివ్వండి", moreQs: "{n} పథకాలకు ఒకటి రెండు జవాబులు కావాలి", kidsPart: "ఇందులో పిల్లలకు", noMore: "ఇంకా ప్రశ్నలు లేవు — ఇదే మీ ప్లాన్",
+    pickMany: "(ఒకటి కంటే ఎక్కువ ఎంచుకోవచ్చు)", careerSay: "మాట్లాడి చెప్పండి", careerSayEg: "ఉదా: “నేను చదువుకోలేదు, కుట్టు వచ్చు, ఇంటి నుండి పని కావాలి”",
+    fAbout: "సాథీ ఏమి చేస్తుంది, ఎలా", fCounter: "CSC / మీసేవ వారి కోసం: కేస్ కోడ్‌తో నింపిన ఫారాలు తెరవండి", fConsole: "ఏజెంట్ కన్సోల్", fConsoleSub: "జడ్జీల కోసం: AI ప్రతి అడుగులో ఏమి చేస్తోంది", fData: "పథకాల సమాచారం myScheme.gov.in మరియు ప్రభుత్వ శాఖల పేజీల నుండి — ప్రతి పథకానికి మూల లింక్",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
@@ -176,6 +182,9 @@ const UI = {
     son: "Son", daughter: "Daughter", yrs: "yrs", addChild: "Add", perMonth: "a month",
     cTitle: "Before we start", c1: "Your words and papers are used only for your applications", c2: "Details read from your papers are encrypted", c3: "Your case opens only with your own private link", agree: "Yes, I agree", cNo: "Not now",
     sampleTag: "Sample (demo)",
+    confFor: "Confirmed for you", mayAlso: "After a check, you may also get", nothingYet: "Nothing confirmed yet — a few more answers will tell", ofUpTo: "confirmed, of up to ₹{max} a year", moreQ: "Answer a few more questions", moreQs: "{n} schemes need one or two more answers", kidsPart: "of which for your children", noMore: "No more questions — this is your plan",
+    pickMany: "(you can choose more than one)", careerSay: "Tell me by voice", careerSayEg: "e.g. “I never went to school, I know sewing, I want work from home”",
+    fAbout: "What Saathi does and how", fCounter: "For CSC / e-Mitra operators: open her filled forms with the case code", fConsole: "Agent console", fConsoleSub: "For judges: what the AI does at every step", fData: "Scheme rules from myScheme.gov.in and government department pages — every scheme links to its source",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
@@ -240,7 +249,7 @@ interface CareerItem {
   link?: string; pay?: string; bridge?: string; warn?: string; wfh?: boolean; age_status?: string;
 }
 interface Career {
-  profile: { education_level?: string; past_experience?: string; work_preference?: string;
+  profile: { education_level?: string; past_experience?: string; work_preference?: string[];
     education_label?: string; experience_label?: string; preference_label?: string };
   complete: boolean; fast?: CareerItem[]; govt: CareerItem[]; private: CareerItem[]; support: CareerItem[]; count: number; note: string;
 }
@@ -262,7 +271,7 @@ interface Guide {
 interface DocRow { doc_type: string; source: string; verified: number }
 interface Issue { doc_a: string; name_a: string; doc_b: string; name_b: string; kind: string }
 interface TrackClaim {
-  id: number; name: string; status: string; status_label: string; value: number; ack_number?: string;
+  id: number; scheme_id?: string; name: string; status: string; status_label: string; value: number; ack_number?: string;
   office?: string; expected_by?: string; overdue: boolean; grievance?: string | null;
   events: { status: string; source: string; note?: string; at: string }[];
 }
@@ -285,40 +294,64 @@ function uiFor(lang: Lang): T {
 const answerFor = (lang: Lang) => (isCore(lang) ? ANSWER[lang] : { ...ANSWER.en, ...(EXTRA[lang]?.answer || {}) }) as { yes: string; no: string; dunno: string };
 const docLabel = (d: (typeof DOCS)[number], lang: Lang) => (isCore(lang) ? d[lang] : EXTRA[lang]?.doc?.[d.id] || d.en);
 
-/** The plan's first screen: what she gets, split by who it's for, and her
- *  case code as a ticket she shows at the counter. */
-function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer }: {
+/** The plan's first screen. Confirmed money and "possible after a check"
+ *  money are never mixed: confirmed is the big number; the bar shows how much
+ *  of the yearly money is already confirmed. */
+function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer, onMore }: {
   t: T; sums: { yearly: number; once: number }; claims: ResultClaim[]; careerCount: number; caseCode: string;
-  codeButton: React.ReactNode; onCareer: () => void;
+  codeButton: React.ReactNode; onCareer: () => void; onMore: () => void;
 }) {
-  const kids = claims.filter((c) => c.beneficiary === "child" && !c.one_time).reduce((a, c) => a + c.value, 0);
-  const possible = claims.filter((c) => c.status === "possible" && c.beneficiary !== "child").reduce((a, c) => a + c.value, 0);
-  const parts = [
-    { label: t.forHer, value: sums.yearly, cls: "bg-marigold" },
-    { label: t.forKids, value: kids, cls: "bg-[#f2b24a]" },
-    { label: t.oneTime, value: sums.once, cls: "bg-[#7fd6b5]" },
-    { label: t.maybe, value: possible, cls: "bg-white/25" },
-  ].filter((p) => p.value > 0);
-  const total = parts.reduce((a, p) => a + p.value, 0) || 1;
+  const poss = claims.filter((c) => c.status === "possible");
+  const possYearly = poss.filter((c) => !c.one_time).reduce((a, c) => a + c.value, 0);
+  const possOnce = poss.filter((c) => c.one_time).reduce((a, c) => a + c.value, 0);
+  const kidsPoss = poss.filter((c) => c.beneficiary === "child" && !c.one_time).reduce((a, c) => a + c.value, 0);
+  const upTo = sums.yearly + possYearly;
+  const pct = upTo ? Math.max(sums.yearly ? 4 : 0, (sums.yearly / upTo) * 100) : 0;
+  const nothing = !sums.yearly && !sums.once;
   return (
     <div className="grid w-full gap-3 lg:grid-cols-[1.6fr_1fr]">
       <div className="paper-grain overflow-hidden rounded-[28px] bg-plum p-6 text-white sm:p-7">
-        <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.sure} · {t.yearly}</div>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
-          <span className="font-serif text-5xl font-semibold leading-none text-marigold sm:text-6xl"><CountUp to={sums.yearly} run /></span>
-          {sums.once > 0 && <span className="font-serif text-2xl font-semibold text-white">+ <CountUp to={sums.once} run /> <span className="text-base font-normal text-white/70">{t.oneTime}</span></span>}
-        </div>
-        <div className="mt-5 flex h-3.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-          {parts.map((p) => <span key={p.label} className={`${p.cls} h-full transition-[width] duration-700`} style={{ width: `${(p.value / total) * 100}%` }} />)}
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-          {parts.map((p) => (
-            <div key={p.label} className="min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-white/70"><span className={`h-2.5 w-2.5 flex-none rounded-full ${p.cls}`} /><span className="truncate">{p.label}</span></div>
-              <div className="font-serif text-lg font-semibold">{inr(p.value)}</div>
+        <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.confFor}</div>
+        {nothing ? (
+          <p className="mt-2 font-serif text-2xl font-semibold leading-snug text-white">{t.nothingYet}</p>
+        ) : (
+          <div className="mt-1 grid gap-1">
+            {sums.yearly > 0 && (
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-serif text-5xl font-semibold leading-none text-saffron sm:text-6xl"><CountUp to={sums.yearly} run /></span>
+                <span className="text-lg text-white/80">{t.perYear}</span>
+              </div>
+            )}
+            {sums.once > 0 && (
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className={`font-serif font-semibold leading-none text-[#9fe3c9] ${sums.yearly ? "text-3xl" : "text-5xl sm:text-6xl"}`}>
+                  {sums.yearly ? "+ " : ""}<CountUp to={sums.once} run /></span>
+                <span className="text-lg text-white/80">{t.oneTime}</span>
+              </div>
+            )}
+          </div>
+        )}
+        {upTo > 0 && (
+          <div className="mt-5">
+            <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-white/15" aria-hidden="true">
+              <span className="h-full bg-saffron transition-[width] duration-700" style={{ width: `${pct}%` }} />
             </div>
-          ))}
-        </div>
+            <div className="mt-1.5 text-sm text-white/75">{inr(sums.yearly)} {t.ofUpTo.replace("{max}", Math.round(upTo).toLocaleString("en-IN"))}</div>
+          </div>
+        )}
+        {(possYearly > 0 || possOnce > 0) && (
+          <div className="mt-4 rounded-2xl bg-white/[0.07] p-3.5 ring-1 ring-white/10">
+            <div className="text-xs font-semibold uppercase tracking-wider text-white/60">{t.mayAlso}</div>
+            <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+              {possYearly > 0 && <span><b className="font-serif text-xl">{inr(possYearly)}</b> <span className="text-sm text-white/70">{t.perYear}</span></span>}
+              {possOnce > 0 && <span><b className="font-serif text-xl">{inr(possOnce)}</b> <span className="text-sm text-white/70">{t.oneTime}</span></span>}
+            </div>
+            {kidsPoss > 0 && <div className="mt-1 flex items-center gap-1.5 text-sm text-white/70"><Icon name="child" className="h-4 w-4 text-saffron" />{t.kidsPart}: {inr(kidsPoss)} {t.perYear}</div>}
+            <button onClick={onMore} className="mt-3 inline-flex items-center gap-2 rounded-full bg-saffron px-4 py-2 font-semibold text-plum">
+              <Icon name="help" className="h-4 w-4" />{t.moreQ}
+            </button>
+          </div>
+        )}
       </div>
       <div className="grid gap-3">
         {caseCode && (
@@ -335,7 +368,7 @@ function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer
             </div>
           </div>
         )}
-        <button onClick={onCareer} className="flex items-center gap-4 rounded-[24px] bg-emerald p-5 text-left text-white">
+        <button onClick={onCareer} className="flex items-center gap-4 rounded-[24px] bg-teal p-5 text-left text-white">
           <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-white/15"><Icon name="briefcase" className="h-6 w-6" /></span>
           <span className="min-w-0 flex-1">
             <span className="block font-serif text-3xl font-semibold leading-none">{careerCount}</span>
@@ -461,12 +494,16 @@ export default function SaathiApp() {
   const [resultsReady, setResultsReady] = useState(false);
   const [career, setCareer] = useState<Career | null>(null);
   const [opts, setOpts] = useState<Options | null>(null);
-  const [pick, setPick] = useState<{ education_level?: string; past_experience?: string; work_preference?: string }>({});
+  const [pick, setPick] = useState<{ education_level?: string; past_experience?: string; work_preference?: string[] }>({});
+  const [careerVoice, setCareerVoice] = useState(false);
+  const careerVoiceRef = useRef(false);
+  careerVoiceRef.current = careerVoice;
   const [editCareer, setEditCareer] = useState(false);
   const [docs, setDocs] = useState<DocRow[]>([]);
   const [dups, setDups] = useState<{ doc_type: string }[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [declaration, setDeclaration] = useState<string | null>(null);
+  const [declEn, setDeclEn] = useState<string | null>(null);
   const [showDecl, setShowDecl] = useState(false);
   const [askDigi, setAskDigi] = useState(false);
   const [offices, setOffices] = useState<{ office: string; schemes: string[] }[]>([]);
@@ -555,14 +592,16 @@ export default function SaathiApp() {
     return r.json();
   }, []);
 
+  /** Switching language: same page, no talking — every word on screen is
+   *  refreshed in the new language (see the effect on `lang` below). */
   const setLang = (l: Lang) => {
+    if (l === langRef.current) return;
+    voice.stopSpeaking();
+    setSpeakingId(null);
     setLangState(l);
     voice.setLang(LANGS.find((x) => x.code === l)!.voice);
     guides.current = {};
-    // Mid-conversation: Saathi says where we are again, in the new language.
-    if (widowId && step !== "home" && !personaBusy) {
-      api<Turn>("/voice/lang", { widow_id: widowId, k: key, lang: l }).then((r) => applyTurn(r)).catch(() => {});
-    }
+    setGuide(null);
   };
 
   const say = useCallback((text: string, speak = true) => {
@@ -586,7 +625,7 @@ export default function SaathiApp() {
     };
   }, [voice, step, personaBusy]);
 
-  const applyTurn = useCallback((r: Turn, speak = true) => {
+  const applyTurn = useCallback((r: Turn, speak = true, navigate = true) => {
     setWidowId(r.widow_id);
     if (r.key) setKey(r.key);
     if (r.case_code) setCaseCode(r.case_code);
@@ -594,7 +633,7 @@ export default function SaathiApp() {
     setAsking(r.asking || null);
     setStage(r.stage);
     // She spoke another language: the whole screen follows her.
-    if (r.lang && r.lang !== langRef.current && LANGS.some((l) => l.code === r.lang)) {
+    if (navigate && r.lang && r.lang !== langRef.current && LANGS.some((l) => l.code === r.lang)) {
       setLangState(r.lang as Lang);
       voice.setLang(LANGS.find((l) => l.code === r.lang)!.voice);
     }
@@ -604,13 +643,30 @@ export default function SaathiApp() {
       setSums({ yearly: r.confirmed_yearly || 0, once: r.confirmed_one_time || 0 });
       setResultsReady(true);
       if (r.career) setCareer(r.career);
-      setStep("plan");
-      setTab("money");
+      if (navigate) {
+        setStep("plan");
+        setTab("money");
+      }
     }
     say(r.reply, speak);
+    if (!navigate) return;
     if (r.action === "open_packet") { setStep("plan"); setTab("money"); }
     if (r.action === "open_papers") setStep("papers");
   }, [say]);
+
+  // Language changed with a case open: fetch Saathi's last words and the plan
+  // in the new language — silently, on the same page. A slower answer from an
+  // earlier switch is ignored.
+  const langSeq = useRef(0);
+  useEffect(() => {
+    if (!widowId || step === "home" || personaBusy) return;
+    const seq = ++langSeq.current;
+    api<Turn>("/voice/lang", { widow_id: widowId, k: key, lang })
+      .then((r) => { if (seq === langSeq.current && r.lang === langRef.current) applyTurn(r, false, false); })
+      .catch(() => {});
+    setHeard([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, personaBusy]);
 
   const begin = async (l: Lang): Promise<Turn | null> => {
     voice.unlockAudio();
@@ -652,6 +708,28 @@ export default function SaathiApp() {
       sendingRef.current = false;
     }
   }, [widowId, lang, key, api, applyTurn, t.down]);
+
+  /** "Answer a few more questions": Saathi asks what still decides money
+   *  (a daughter under 10, income…) and then updates the plan. */
+  const moreQuestions = async () => {
+    if (!widowId) return;
+    voice.unlockAudio();
+    setThinking(true);
+    try {
+      const r = await api<Turn & { no_more?: boolean }>("/voice/more", { widow_id: widowId, k: key, lang });
+      if (r.stage === "story") {
+        setStep("talk");
+        applyTurn(r);
+      } else {
+        applyTurn(r, false, false);
+        say(t.noMore);
+      }
+    } catch {
+      setError(t.down);
+    } finally {
+      setThinking(false);
+    }
+  };
 
   /** One-click demo, in whatever language is selected: consent, her story,
    *  her honest answers to Saathi's questions, then the plan. */
@@ -697,6 +775,15 @@ export default function SaathiApp() {
     if (resumeRef.current) {
       setResumeMode(false);
       return void buildResume(said);
+    }
+    if (careerVoiceRef.current) {
+      setCareerVoice(false);
+      return void api<Career>("/career/profile", { widow_id: widowId, k: key, lang, text: said }).then((c) => {
+        setCareer(c);
+        setPick({ education_level: c.profile.education_level, past_experience: c.profile.past_experience,
+          work_preference: c.profile.work_preference || [] });
+        setEditCareer(false);
+      }).catch(() => {});
     }
     emptyTries.current = 0;
     const cur = pendingRef.current;
@@ -827,7 +914,7 @@ export default function SaathiApp() {
     setDocs(r.documents);
     setDups(r.duplicates);
     setIssues(r.issues || []);
-    setDeclaration(r.declaration);
+    setDeclaration(r.declaration); setDeclEn((r as { declaration_en?: string | null }).declaration_en ?? null);
     say(r.reply, speak);
   };
   const papersCall = async (path: string) => {
@@ -876,16 +963,20 @@ export default function SaathiApp() {
       .then((r) => setTracking(r.claims)).catch(() => {});
     api<{ issues: Issue[]; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[]; reply: string }>(
       "/voice/papers/check", { widow_id: widowId, lang, k: key })
-      .then((r) => { setIssues(r.issues || []); setDeclaration(r.declaration); setDocs(r.documents); setDups(r.duplicates); })
+      .then((r) => { setIssues(r.issues || []); setDeclaration(r.declaration); setDeclEn((r as { declaration_en?: string | null }).declaration_en ?? null); setDocs(r.documents); setDups(r.duplicates); })
       .catch(() => {});
   }, [widowId, key, lang, api]);
+
+  useEffect(() => {
+    if (step === "plan" || step === "papers") loadPlan();
+  }, [lang, loadPlan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (step === "plan") loadPlan();
     if (step === "papers" && widowId) {
       api<{ issues: Issue[]; declaration: string | null; documents: DocRow[]; duplicates: { doc_type: string }[] }>(
         "/voice/papers/check", { widow_id: widowId, lang, k: key })
-        .then((r) => { setDocs(r.documents); setDups(r.duplicates); setIssues(r.issues || []); setDeclaration(r.declaration); })
+        .then((r) => { setDocs(r.documents); setDups(r.duplicates); setIssues(r.issues || []); setDeclaration(r.declaration); setDeclEn((r as { declaration_en?: string | null }).declaration_en ?? null); })
         .catch(() => {});
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -898,7 +989,7 @@ export default function SaathiApp() {
     api<Career>(`/career/${widowId}?lang=${lang}&k=${encodeURIComponent(key)}`).then((c) => {
       setCareer(c);
       setPick({ education_level: c.profile.education_level, past_experience: c.profile.past_experience,
-        work_preference: c.profile.work_preference });
+        work_preference: c.profile.work_preference || [] });
     }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, widowId, lang]);
@@ -1171,14 +1262,26 @@ export default function SaathiApp() {
 
   const choiceGrid = (field: "education_level" | "past_experience" | "work_preference", q: string, icons: Record<string, IconName>) => (
     <div className="w-full">
-      <div className="mb-2 font-serif text-lg font-semibold text-ink">{q}</div>
+      <div className="mb-2 font-serif text-lg font-semibold text-ink">{q}{field === "work_preference" && <span className="ml-2 font-sans text-sm font-normal text-muted">{t.pickMany}</span>}</div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(opts?.[field] || []).map((o) => {
-          const on = pick[field] === o.id;
+          const multi = field === "work_preference";
+          const on = multi ? (pick.work_preference || []).includes(o.id) : pick[field] === o.id;
+          const choose = () => {
+            // Say the card's name aloud, so a woman who can't read knows what she tapped.
+            emptyTries.current = 2;
+            voice.speakNow(o.label);
+            setPick((p) => multi
+              ? { ...p, work_preference: on ? (p.work_preference || []).filter((x) => x !== o.id) : [...(p.work_preference || []), o.id] }
+              : { ...p, [field]: o.id });
+          };
           return (
-            <button key={o.id} onClick={() => setPick((p) => ({ ...p, [field]: o.id }))} aria-pressed={on}
+            <button key={o.id} onClick={choose} aria-pressed={on}
               className={`flex min-h-[76px] flex-col items-start gap-1.5 rounded-2xl p-3 text-left ring-2 ${on ? "bg-plum text-white ring-plum" : "bg-white text-ink ring-line hover:ring-marigold"}`}>
-              <Icon name={icons[o.id] || "sparkle"} className={`h-5 w-5 ${on ? "text-marigold" : "text-plum"}`} />
+              <span className="flex w-full items-center justify-between">
+                <Icon name={icons[o.id] || "sparkle"} className={`h-6 w-6 ${on ? "text-marigold" : "text-plum"}`} />
+                {on ? <Icon name="check" className="h-5 w-5 text-marigold" strokeWidth={3} /> : <Icon name="volume" className="h-4 w-4 opacity-40" />}
+              </span>
               <span className="text-[15px] font-semibold leading-tight">{o.label}</span>
             </button>
           );
@@ -1219,6 +1322,12 @@ export default function SaathiApp() {
       <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 font-serif text-xl font-semibold text-plum"><Icon name="scroll" className="h-5 w-5 text-marigold" />{t.affidavit}</div>
         <pre className="mt-4 whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-ink">{declaration}</pre>
+        {declEn && declEn !== declaration && (
+          <>
+            <div className="mt-6 border-t border-dashed border-line pt-4 text-xs font-semibold uppercase tracking-wider text-muted">English copy for the office</div>
+            <pre className="mt-2 whitespace-pre-wrap font-serif text-[15px] leading-relaxed text-ink">{declEn}</pre>
+          </>
+        )}
         <div className="no-print mt-5 flex gap-2">
           <button onClick={() => window.print()} className="flex items-center gap-1.5 rounded-full bg-plum px-5 py-2.5 font-semibold text-white"><Icon name="printer" className="h-4 w-4" />{t.print}</button>
           <button onClick={() => setShowDecl(false)} className="rounded-full border border-line px-5 py-2.5">{t.close}</button>
@@ -1356,10 +1465,18 @@ export default function SaathiApp() {
             </div>
           </div>
         </section>
-        <footer className="mx-auto flex max-w-6xl flex-wrap justify-center gap-6 px-4 py-10 text-sm text-muted">
-          <Link href="/about" className="hover:text-plum">{t.about}</Link>
-          <Link href="/counter" className="hover:text-plum">{t.counter}</Link>
-          <span>69 schemes · myScheme.gov.in</span>
+        <footer className="mx-auto max-w-6xl px-4 py-10">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([["/about", "info", t.about, t.fAbout], ["/counter", "building", t.counter, t.fCounter],
+              ["/dashboard/demo-widow", "brain", t.fConsole, t.fConsoleSub]] as const).map(([href, icon, title, sub]) => (
+              <Link key={href} href={href} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line hover:ring-2 hover:ring-saffron">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-plum text-saffron"><Icon name={icon} className="h-5 w-5" /></span>
+                <span className="min-w-0"><span className="block font-semibold text-ink">{title}</span><span className="block text-sm leading-snug text-muted">{sub}</span></span>
+                <Icon name="right" className="ml-auto mt-2 h-4 w-4 flex-none text-muted" />
+              </Link>
+            ))}
+          </div>
+          <p className="mt-4 text-center text-sm text-muted">{t.fData}</p>
         </footer>
       </main>
     );
@@ -1539,7 +1656,7 @@ export default function SaathiApp() {
           <>
             <PlanHero t={t} sums={sums} claims={claims} careerCount={careerCount} caseCode={caseCode}
               codeButton={caseCode ? hearButton({ id: "code", dark: true, text: `${t.code}: ${caseCode.split("").join(" ")}`, label: t.replay }) : null}
-              onCareer={() => setTab("career")} />
+              onCareer={() => setTab("career")} onMore={moreQuestions} />
 
             <div role="tablist" className="grid w-full grid-cols-2 gap-1 rounded-2xl bg-white p-1 ring-1 ring-line">
               {([["money", t.tabMoney, "wallet"], ["career", t.tabCareer, "briefcase"]] as const).map(([id, label, icon]) => (
@@ -1619,7 +1736,7 @@ export default function SaathiApp() {
                     {tracking.filter((c) => c.status !== "possible").map((c) => (
                       <div key={c.id} className={`rounded-2xl p-4 ring-1 ${c.overdue ? "ring-red-300" : "ring-line"}`}>
                         <div className="flex items-start justify-between gap-2">
-                          <div className="font-medium">{c.name}</div>
+                          <div className="font-medium">{claims.find((x) => x.scheme_id === c.scheme_id)?.display_name || c.name}</div>
                           <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
                             c.status === "received" ? "bg-leaf-soft text-emerald" : c.overdue ? "bg-red-50 text-red-700" : "bg-soft-pink text-plum"}`}>
                             {c.overdue ? t.late : c.status_label}</span>
@@ -1655,6 +1772,13 @@ export default function SaathiApp() {
                 {(!career?.complete || editCareer) ? (
                   <div className="fade-up grid w-full gap-5 rounded-3xl bg-white p-5 ring-1 ring-line">
                     <p className="flex gap-2 text-[17px] leading-relaxed text-ink"><Icon name="grad" className="mt-1 h-5 w-5 flex-none text-marigold" />{t.careerIntro}</p>
+                    <button onClick={() => { setCareerVoice(true); voice.stopSpeaking(); startListen(); }}
+                      className={`flex items-center gap-3 rounded-2xl p-4 text-left ring-2 ${careerVoice && isListening ? "bg-[#b8334a] text-white ring-[#b8334a]" : "bg-rose text-plum ring-rose"}`}>
+                      <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-full ${careerVoice && isListening ? "bg-white/20" : "bg-plum text-saffron"}`}><Icon name="mic" className="h-6 w-6" /></span>
+                      <span><span className="block text-lg font-semibold">{careerVoice && isListening ? t.listening : t.careerSay}</span>
+                        <span className="block text-sm opacity-80">{t.careerSayEg}</span></span>
+                    </button>
+                    {careerVoice && voice.transcript && <p className="rounded-xl bg-ivory px-3 py-2 text-muted">{voice.transcript}</p>}
                     {choiceGrid("education_level", t.eduQ, EDU_ICON)}
                     {choiceGrid("past_experience", t.expQ, EXP_ICON)}
                     {choiceGrid("work_preference", t.prefQ, PREF_ICON)}

@@ -89,8 +89,8 @@ def test_graduate_private_sector_persona(case):
     ids = {x["scheme_id"] for x in r["claims"]}
     assert "eps" in ids and "pmjjby" in ids  # EPF family pension + insurance check
     car = c.get(f"/career/{c.id}?lang=en").json()
-    assert car["profile"] == {**car["profile"], "education_level": "graduate", "past_experience": "accounting",
-                              "work_preference": "wfh"}
+    assert car["profile"]["education_level"] == "graduate" and car["profile"]["past_experience"] == "accounting"
+    assert car["profile"]["work_preference"] == ["wfh"]
     govt = {g["id"] for g in car["govt"]}
     assert {"ssc_cgl", "bank_clerk"} <= govt
     assert any("widow" in n for g in car["govt"] for n in g["notes"])  # age relaxation explained
@@ -444,3 +444,29 @@ def test_answer_chip_values_parse(case):
         a = r.get("asking")
         r = c.say({"annual_income": "2000", "husband_age": "50", "children": "son 12 years, daughter 7 years"}.get(a, "नहीं"))
     assert r.get("claims") is not None
+
+
+
+def test_more_questions_after_the_plan(case):
+    c = case("hi")
+    r = c.story("मेरा नाम गीता है। मैं बिहार के गया ज़िले में रहती हूँ, उम्र 34 साल। मेरे पति मज़दूर थे, गुज़र गए। दो बच्चे हैं।")
+    possible_before = sum(1 for x in r["claims"] if x["status"] == "possible")
+    m = c.post("/voice/more").json()
+    if possible_before:
+        assert m["stage"] == "story" and m.get("asking")  # a real follow-up question
+        for _ in range(6):
+            if m.get("claims") is not None:
+                break
+            m = c.say({"children": "beti 8 saal, beta 12 saal", "annual_income": "2000", "husband_age": "40"}.get(m.get("asking"), "हाँ"))
+        assert m.get("claims") is not None
+
+
+
+def test_career_by_voice_and_multiple_preferences(case):
+    c = case("hi")
+    c.story(SUNITA)
+    r = c.post("/career/profile", text="मैं पढ़ी नहीं हूँ, सिलाई आती है, घर से काम चाहिए").json()
+    assert r["profile"]["education_level"] == "none" and r["profile"]["past_experience"] == "tailoring_business"
+    r = c.post("/career/profile", work_preference=["wfh", "part_time", "local_govt"]).json()
+    assert set(r["profile"]["work_preference"]) == {"wfh", "part_time", "local_govt"} and r["count"] > 0
+    assert any(p["id"] in ("tailoring", "home_food") for p in r["private"])  # work that needs no reading
