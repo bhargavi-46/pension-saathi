@@ -127,7 +127,7 @@ def test_missing_fact_pauses_then_resumes(case):
     asked = r["reply"]
     r = c.say("राजस्थान")
     assert r["reply"] != asked  # moved on to the next missing fact
-    for answer in ("35", "दो", "हाँ", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं"):
+    for answer in ("35", "दो", "बेटा 10 साल, बेटी 6 साल", "हाँ", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं"):
         if r.get("claims") is not None:
             break
         r = c.say(answer)
@@ -264,6 +264,8 @@ def test_correction_during_a_question_is_applied_not_misunderstood(case):
     c = case("hi")
     c.say("हाँ")
     r = c.say("मेरा नाम सीता है, मैं बिहार से हूँ, उम्र 32 साल, 2 बच्चे, पति मज़दूर थे")
+    assert r["asking"] == "children"  # two children: son or daughter, and ages
+    r = c.say("बेटा 10 साल, बेटी 6 साल")
     asking = r["asking"]
     assert asking and r["expect"] == "yes_no"
     r = c.say("मेरा नाम सुनीता है और उम्र 35 है")
@@ -512,3 +514,34 @@ def test_career_by_voice_and_multiple_preferences(case):
     r = c.post("/career/profile", work_preference=["wfh", "part_time", "local_govt"]).json()
     assert set(r["profile"]["work_preference"]) == {"wfh", "part_time", "local_govt"} and r["count"] > 0
     assert any(p["id"] in ("tailoring", "home_food") for p in r["private"])  # work that needs no reading
+
+
+# ── children: each child's sex and age is always asked ────────────────────
+def test_children_count_leads_to_sex_and_age_followup(case):
+    c = case("en")
+    c.say("yes")
+    r = c.say("My name is Meena. I live in Gaya, Bihar, I am 34. My husband was a labourer and he died. "
+              "I have two children.")
+    assert r["stage"] == "story" and r.get("claims") is None
+    assert "son or daughter" in r["reply"] and r.get("asking") == "children"
+    r = c.say("one son and one daughter")  # sex only: Saathi still needs the ages
+    assert "son or daughter" in r["reply"] or "age" in r["reply"]
+    r = c.say("son 12 years, daughter 7 years")
+    for _ in range(6):
+        if r.get("claims") is not None:
+            break
+        r = c.say("don't know")
+    assert r.get("claims") is not None
+    import json as _j
+    from db import SessionLocal
+    from db import VoiceProfile
+    with SessionLocal() as db:
+        kids = _j.loads(db.get(VoiceProfile, c.id).data)["facts"]["children"]
+    assert sorted((k["age"], k["girl"]) for k in kids) == [(7, True), (12, False)]
+
+
+def test_children_in_story_are_not_asked_again(case):
+    c = case("hi")
+    c.say("हाँ")
+    r = c.say(SUNITA)  # "बेटा 12 साल, बेटी 7 साल" already in her story
+    assert "बेटा है या बेटी" not in r["reply"]

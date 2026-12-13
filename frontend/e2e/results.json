@@ -1,51 +1,51 @@
 {
   "base": "http://localhost:3000",
-  "at": "2026-12-13T07:28:59.692Z",
+  "at": "2026-12-13T09:11:13.067Z",
   "results": [
     {
       "name": "1. /dashboard/demo-widow loads with no console errors and no 500s",
       "ok": true,
-      "ms": 3351
+      "ms": 3406
     },
     {
       "name": "2. hi: speak-or-type story → consent → plan in हिंदी",
       "ok": true,
-      "ms": 19617
+      "ms": 18980
     },
     {
       "name": "2. te: speak-or-type story → consent → plan in తెలుగు",
       "ok": true,
-      "ms": 14813
+      "ms": 15746
     },
     {
       "name": "2. en: speak-or-type story → consent → plan in English",
       "ok": true,
-      "ms": 10318
+      "ms": 10317
     },
     {
       "name": "3. Persona Sunita: one click → money plan with schemes",
       "ok": true,
-      "ms": 10704
+      "ms": 11681
     },
     {
       "name": "3. Persona Lakshmi: one click → money plan with schemes",
       "ok": true,
-      "ms": 11173
+      "ms": 10686
     },
     {
       "name": "4. Kavita (graduate, ex-private): EPF pension + insurance, govt age relaxation, private jobs, resume",
       "ok": true,
-      "ms": 10979
+      "ms": 11481
     },
     {
       "name": "5. Missing facts: Saathi pauses to ask, then resumes to the plan",
-      "ok": true,
-      "ms": 68006
+      "ok": false,
+      "error": "locator.waitFor: Timeout 120000ms exceeded."
     },
     {
       "name": "6. Junk/blurry upload handled (no 500) and Anita vs Sunita mismatch → affidavit",
       "ok": true,
-      "ms": 23795
+      "ms": 30427
     },
     {
       "name": "7. Papers are encrypted in the database (no plaintext names or Aadhaar numbers)",
@@ -55,22 +55,22 @@
     {
       "name": "11. Tamil: pick it from +4, consent with ஆம், tell the story, reach the plan",
       "ok": true,
-      "ms": 24179
+      "ms": 25799
     },
     {
       "name": "9. Saathi shows and says what it understood, and she can correct it by voice",
       "ok": true,
-      "ms": 4956
+      "ms": 5076
     },
     {
       "name": "10. Tapping a scheme opens a step-by-step guide and the full guide plays",
       "ok": true,
-      "ms": 23884
+      "ms": 14680
     },
     {
       "name": "8. Whole run: zero browser console errors and zero server 500s",
       "ok": true,
-      "ms": 1114
+      "ms": 1152
     }
   ],
   "consoleErrors": [],

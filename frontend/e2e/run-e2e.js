@@ -146,7 +146,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
     await typeTurn("राजस्थान, जयपुर");
     const q2 = await reply();
     must(q2 !== q1, "same question repeated");
-    for (const a of ["35", "दो", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं"]) {
+    for (const a of ["35", "दो", "बेटा 10 साल, बेटी 6 साल", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं", "पता नहीं"]) {
       if (await page.getByRole("tab").first().isVisible().catch(() => false)) break;
       await typeTurn(a);
     }

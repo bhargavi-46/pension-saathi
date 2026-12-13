@@ -611,6 +611,8 @@ def parse_focused(field: str, text: str) -> dict:
         if len(t) > 1:
             return {"husband_occupation": t[:60]}
     if field == "name":
+        if _DONT_KNOW.search(text) or parse_yes_no(text) is not None:
+            return {}  # "पता नहीं" / "हाँ" is never her name
         name = find_name(text)
         if not name:
             words = [w for w in re.findall(r"[A-Za-zऀ-෿]+", text)
@@ -638,8 +640,10 @@ _DONT_KNOW = re.compile(r"(pata nahi|pata nahin|nahi pata|नहीं पता
                         r"জানি না|জানিনা|জানা নেই|தெரியவில்லை|ತಿಳಿಯದು|ಗೊತ್ತಿಲ್ಲ|माहित नाही)", re.I)
 _NOTHING = re.compile(r"(kuch nahi|kuchh nahi|कुछ नहीं|कोई नहीं|koi nahi|nothing|no income|zero|ఏమీ లేదు|ఏం లేదు)", re.I)
 _THOUSAND = r"(hazaar|hazar|हज़ार|हजार|thousand|వేలు|వేల)"
-_SON = r"(beta|bete|ladka|son|boy|बेटा|बेटे|लड़का|abbayi|koduku|అబ్బాయి|కొడుకు)"
-_GIRL = r"(beti|bitiya|ladki|daughter|girl|बेटी|बिटिया|लड़की|ammayi|kuthuru|అమ్మాయి|కూతురు)"
+_SON = r"(beta|bete|ladka|son|boy|बेटा|बेटे|लड़का|abbayi|koduku|అబ్బాయి|కొడుకు|மகன்|ಮಗ(?!ಳ)|मुलगा|ছেলে)"
+_GIRL = r"(beti|bitiya|ladki|daughter|girl|बेटी|बिटिया|लड़की|ammayi|kuthuru|అమ్మాయి|కూతురు|மகள்|ಮಗಳು|मुलगी|মেয়ে)"
+_SONS_N = r"(bete|beta|ladke|ladka|sons?|boys?|बेटे|बेटा|लड़के|लड़का|abbayilu|abbayi|koduku|kodukulu|అబ్బాయిలు|అబ్బాయి|కొడుకులు|కొడుకు|மகன்கள்|மகன்|ಗಂಡುಮಕ್ಕಳು|ಮಗ(?!ಳ)|मुलगे|मुलगा|ছেলে)"
+_GIRLS_N = r"(betiyan|betiyaan|beti|ladkiyan|ladki|daughters?|girls?|बेटियाँ|बेटियां|बेटी|लड़कियाँ|लड़कियां|लड़की|ammayilu|ammayi|kuthurlu|అమ్మాయిలు|అమ్మాయి|కూతుళ్ళు|కూతురు|மகள்கள்|மகள்|ಹೆಣ್ಣುಮಕ್ಕಳು|ಮಗಳು|मुली|मुलगी|মেয়ে)"
 
 
 def parse_number(text: str) -> int | None:
@@ -666,14 +670,77 @@ def parse_children(text: str) -> list[dict]:
     """'बेटा 8 साल, बेटी 5 साल' / 'son 8, daughter 5' / '8 aur 5 saal' → [{age, girl}]."""
     t = _digits(text)
     kids = []
-    for m in re.finditer(rf"({_SON}|{_GIRL})\D{{0,14}}?(\d{{1,2}})", t, re.I):
+    for m in re.finditer(rf"({_SON}|{_GIRL})\D{{0,14}}?(\d{{1,2}})(?!\d)(?!\s*(?:{_SONS_N}|{_GIRLS_N}))", t, re.I):
         word, age = m.group(1), int(m.group(m.lastindex))
         if age <= 25:
             kids.append({"age": age, "girl": bool(re.fullmatch(_GIRL, word, re.I))})
     if not kids:
+        # "do bete ek beti" / "2 sons 1 daughter": we know boys and girls, not ages yet
+        for word, girl in ((_SONS_N, False), (_GIRLS_N, True)):
+            for m in re.finditer(rf"{_NUM_TOKEN}\s*{word}", t, re.I):
+                kids += [{"age": None, "girl": girl} for _ in range(min(_to_int(m.group(1)) or 0, 10))]
+        if not kids:
+            for m in re.finditer(rf"(?<![\w\d]){_SON}(?![\w])|(?<![\w\d]){_GIRL}(?![\w])", t, re.I):
+                if not re.search(r"\d", t):
+                    kids.append({"age": None, "girl": bool(re.fullmatch(_GIRL, m.group(0), re.I))})
+    if not kids:
         nums = [int(n) for n in re.findall(r"\d{1,2}", t) if int(n) <= 25]
         kids = [{"age": n, "girl": None} for n in nums]
     return kids
+
+
+def children_complete(count: int | None, kids: list | None) -> bool:
+    """Do we know, for every child she has, whether it's a son or daughter and the age?"""
+    if not count:
+        return True
+    kids = kids or []
+    return len(kids) >= count and all(k.get("age") is not None and k.get("girl") is not None for k in kids)
+
+
+def merge_children(old: list | None, new: list, count: int | None) -> list:
+    """Combine a follow-up answer with what she said before."""
+    old = old or []
+    if not old or (count and len(new) >= count):
+        return new
+    # fill gaps: a child we knew only as 'daughter' now gets her age, etc.
+    out = [dict(k) for k in old]
+    rest = []
+    for k in new:
+        slot = next((o for o in out if (o.get("age") is None and k.get("age") is not None
+                                        and o.get("girl") in (None, k.get("girl")))
+                     or (o.get("girl") is None and k.get("girl") is not None
+                         and o.get("age") in (None, k.get("age")))), None)
+        if slot is not None:
+            slot.update({x: v for x, v in k.items() if v is not None})
+        else:
+            rest.append(k)
+    out += rest
+    if count and len(out) > count and len(new) <= count:
+        return new
+    return out
+
+
+KIDS_Q = {
+    "hi": "आपने बताया {n} बच्चे हैं। हर बच्चे के बारे में बताइए — बेटा है या बेटी, और उम्र कितनी है। जैसे: 'बेटा 12 साल, बेटी 7 साल'। बेटियों के लिए अलग योजनाएँ हैं, इसलिए यह ज़रूरी है।",
+    "te": "మీకు {n} మంది పిల్లలు అన్నారు. ప్రతి బిడ్డ గురించి చెప్పండి — అబ్బాయా అమ్మాయా, వయస్సు ఎంత. ఉదా: 'అబ్బాయి 12 ఏళ్ళు, అమ్మాయి 7 ఏళ్ళు'. అమ్మాయిలకు ప్రత్యేక పథకాలు ఉన్నాయి.",
+    "en": "You said you have {n} children. For each child, tell me: son or daughter, and how old. For example: 'son 12 years, daughter 7 years'. Some schemes are only for daughters, so this matters.",
+}
+KIDS_Q_MORE = {
+    "hi": "धन्यवाद। बाकी बच्चों के बारे में भी बताइए — बेटा या बेटी, और उम्र।",
+    "te": "ధన్యవాదాలు. మిగతా పిల్లల గురించి కూడా చెప్పండి — అబ్బాయా అమ్మాయా, వయస్సు.",
+    "en": "Thank you. Now tell me about the other children too: son or daughter, and their age.",
+}
+
+
+def _DONT_KNOW_KIDS(extra: dict) -> bool:
+    return bool(extra.get("kids_unknown"))
+
+
+def kids_question(lang: str, count: int, first: bool) -> str:
+    q = (KIDS_Q if first else KIDS_Q_MORE)
+    if lang in q:
+        return q[lang].format(n=count)
+    return say_text(q["en"].format(n=count), lang)
 
 
 def parse_fact(fact: str, text: str) -> tuple[bool, object]:
@@ -942,7 +1009,13 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
             if fact in ("husband_age", "annual_income", "children"):
                 facts.pop("age", None)
             understood, value = parse_fact(fact, text)
+            if fact == "children" and understood and value is None:
+                ex = vp.facts()
+                ex["kids_unknown"] = True
+                vp.data = json.dumps(ex, ensure_ascii=False)
             if understood and value is not None:
+                if fact == "children":
+                    value = merge_children(vp.facts().get("facts", {}).get("children"), value, widow.children_count)
                 facts[fact] = value
         facts["_text"] = text
         changed = _merge(widow, vp, facts)
@@ -1292,8 +1365,26 @@ def _engine_step(widow_id: str, lang: str) -> dict:
         asked = extra.get("asked", [])
         facts = engine_facts(widow, vp)
         results = eligibility.evaluate(eligibility.catalog(), facts)
+        # She said she has children: always learn each child's sex and age —
+        # daughters' and age-bound schemes depend on it. Not counted in the limit.
+        kid_asks = int(extra.get("kid_asks") or 0)
+        if widow.children_count and not children_complete(widow.children_count, facts.get("children")) \
+                and kid_asks < 2 and not (kid_asks and _DONT_KNOW_KIDS(extra)):
+            extra["kid_asks"] = kid_asks + 1
+            if kid_asks + 1 >= 2 and "children" not in asked:
+                asked.append("children")
+                extra["asked"] = asked
+            vp.data = json.dumps(extra, ensure_ascii=False)
+            widow.pending_question = "fact:children"
+            profile = _profile_view(widow, vp)
+            db.commit()
+            log_action(widow_id, "discovery",
+                       f"👧 She has {widow.children_count} children — asking each child's sex and age (daughter and age-based schemes)")
+            first = not facts.get("children")
+            lead = (say("ack", lang) + " ") if first and not asked else ""
+            return _reply(widow_id, lead + kids_question(lang, widow.children_count, first), "story", None, profile)
         limit = MAX_QUESTIONS + int(extra.get("extra_questions") or 0)
-        q = eligibility.next_question(results, asked) if len(asked) < limit else None
+        q = eligibility.next_question(results, asked) if len([a for a in asked if a != "children"]) < limit else None
         if q:
             asked.append(q)
             extra["asked"] = asked
