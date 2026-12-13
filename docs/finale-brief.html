@@ -83,6 +83,41 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywh
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Where the keys go (Render)</h2>
+  <div class="grid2">
+    <div class="card"><ol style="margin:0;padding-left:20px">
+      <li>Open <b>dashboard.render.com</b> and sign in.</li>
+      <li>Click the service <b>pension-saathi-voice-api</b>.</li>
+      <li>Left menu → <b>Environment</b> → <b>Add Environment Variable</b>.</li>
+      <li>Key <code>WISPR_API_KEY</code>, value = the key Wispr gives you. Add <code>OCR_ENCRYPTION_KEY</code> = any long random text. To change Sarvam, edit <code>SARVAM_API_KEY</code>.</li>
+      <li>Click <b>Save, rebuild and deploy</b>. Wait about 3 minutes, then open the site.</li>
+    </ol>
+    <p class="small">Vercel needs no keys (only <code>BACKEND_URL</code>, already set). Never paste keys in chat or in code.</p></div>
+    <div class="card"><h3>No Wispr key?</h3><p>Everything still works. Chrome's own speech recognition listens instead (you'll see no “Wispr Flow” badge). Tell judges honestly: “Wispr is wired in with conversation context; it switches on when the key is added.” Show the AI Agent Brain or the code if asked.</p>
+    <h3 style="margin-top:12px">Sarvam out of credits?</h3><p>Saathi speaks with the laptop's voice. Hindi and English sound fine on Chrome; Telugu may be missing on some laptops.</p></div>
+  </div>
+
+  <h2 style="margin-top:28px">Three test runs to present</h2>
+  <p class="small">Test papers are in the repo: <code>docs/test-fixtures/personas/</code> (download the folder to the laptop before you go up). Counter screen: <code>/counter</code>, PIN <code>4321</code>.</p>
+  <div class="grid2">
+    <div class="card"><span class="tag">Run A · Hindi voice · 90 s</span>
+      <p>Pick हिंदी → tap the big mic → tap हाँ → tap the mic and say:</p>
+      <p class="say">“मेरा नाम सुनीता है। मैं बिहार के गया ज़िले में रहती हूँ, मेरी उम्र 38 साल है। मेरे पति मज़दूर थे, 40 साल के थे, पिछले महीने गुज़र गए। दो बच्चे हैं, स्कूल जाते हैं। हमारे पास BPL राशन कार्ड है।”</p>
+      <p>Tap भेजें. Point at “साथी ने यह समझा”. Answer yes/no questions with नहीं, income with “कुछ नहीं”, and children's ages with “बेटा 12 साल, बेटी 7 साल”. Expected: <b>₹13,200/yr + ₹20,000</b>, children's Mission Vatsalya. Tap a scheme → “पूरा तरीका सुनिए”.</p></div>
+    <div class="card"><span class="tag">Run B · Telugu + papers · 90 s</span>
+      <p>Pick తెలుగు → tap “Lakshmi”. Expected: <b>₹24,192/yr + ₹5,20,000</b> (Aasara + Rythu Bima). Then step 2 (papers):</p>
+      <ul><li>Aadhaar tile → upload any non-photo file → “please retake” (no crash).</li>
+      <li>Aadhaar tile → <code>bihar-rural-laborer/aadhaar_widow.jpg</code></li>
+      <li>Passbook tile → <code>telangana-farmer/bank_passbook_widow.jpg</code></li></ul>
+      <p>Expected: name mismatch “Rani Devi / Anitha” → tap the affidavit button.</p></div>
+    <div class="card"><span class="tag">Run C · switch language + jobs · 60 s</span>
+      <p>Pick English → tap “Kavita”. Expected <b>₹24,000/yr</b> (EPF pension + UP widow pension). Now tap हिंदी at the top: Saathi says the plan again in Hindi. Open “मेरी दूसरी पारी”: SSC/bank jobs with widow age limits, accountant work-from-home, MGNREGA. Tap “बायोडाटा बनाएँ”: resume with B.Com, 4 years Tally.</p></div>
+    <div class="card"><span class="tag">Mentor off-script tries</span>
+      <p>Say “पता नहीं” to everything → Saathi moves on (national schemes). Pick தமிழ் from +4 and tap “Sunita” → the whole flow in Tamil. Open <code>/counter</code>, PIN 4321, type the case code from the plan → her filled forms appear.</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
   <h2>Round 1 · mentors (100 points)</h2>
   <div class="grid2">
     <div class="card"><span class="tag">Build depth · 50%</span><h3 style="margin-top:8px">Logic beyond the APIs</h3><ul>
@@ -96,7 +131,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywh
       <li>Junk or blurry photo → "please retake", never made-up data.</li>
       <li>AI rate-limited → rules take over (story and papers). Voice credits out → phone's voice.</li>
       <li>Wrong name heard → read back and corrected by voice.</li>
-      <li>38 automated checks pass (24 backend, 14 in a real browser, including Tamil end to end).</li>
+      <li>39 automated checks pass (25 backend, including all 3 demo widows in all 7 languages, and 14 in a real browser, including Tamil end to end).</li>
     </ul></div>
     <div class="card"><span class="tag">Voice-first flow · 15%</span><p>The whole journey runs on voice: consent, story, deciding questions, her name read back, the scheme guide read in full, the resume spoken. It's hands-free: the mic reopens after Saathi speaks and stops after a natural pause.</p></div>
     <div class="card"><span class="tag">User fit · 15%</span><p>Widows are owed pensions, insurance and child support, but the forms assume literacy and paperwork they often don't have, and a misspelt name is enough to get a claim sent back. Voice in her own language removes the form; the read-back and affidavit remove the name trap.</p></div>
