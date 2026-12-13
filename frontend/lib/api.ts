@@ -40,6 +40,9 @@ export interface Claim {
   scheme_name: string | null;
   status:
     | "discovered"
+    | "possible"
+    | "pending_office"
+    | "approved"
     | "needs_documents"
     | "action_needed"
     | "filed"

@@ -1,233 +1,184 @@
 "use client";
 
+/**
+ * Agent console for judges: the conversation, every agent step on a timeline,
+ * and the case numbers — all honest. "Filed" means the counter recorded a
+ * receipt; "received" means she or the counter said the money came. The
+ * pre-seeded demo case is labelled as a simulation.
+ */
+
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { api, AgentActionEvent, ChatMessage, Claim, NON_CASH_SCHEME_IDS } from "@/lib/api";
+import { Icon, Spinner, type IconName } from "@/components/Icon";
+import { api, API_URL, caseKey, type ChatMessage, type Claim } from "@/lib/api";
 
-const AGENTS = [
-  { id: "discovery", label: "Discovery", icon: "🔍" },
-  { id: "document", label: "Document", icon: "📄" },
-  { id: "filing", label: "Filing", icon: "📮" },
-  { id: "tracking", label: "Tracking", icon: "📡" },
-  { id: "voice", label: "Voice", icon: "🎙️" },
-] as const;
+interface Ev { id: number; agent_name: string; action: string; details: Record<string, unknown> | null; created_at: string }
 
-const AGENT_COLORS: Record<string, string> = {
-  discovery: "border-l-amber-400",
-  document: "border-l-sky-400",
-  filing: "border-l-emerald-400",
-  tracking: "border-l-violet-400",
-  voice: "border-l-rose-400",
-};
+const AGENTS: { id: string; label: string; icon: IconName; color: string; match: (a: string) => boolean }[] = [
+  { id: "voice", label: "Voice", icon: "mic", color: "bg-saffron", match: (a) => a === "voice" },
+  { id: "discovery", label: "Discovery", icon: "search", color: "bg-teal", match: (a) => a === "discovery" || a === "career" },
+  { id: "document", label: "Document", icon: "file", color: "bg-[#6f8fd6]", match: (a) => a === "document" },
+  { id: "counter", label: "Counter", icon: "building", color: "bg-[#c78bb3]", match: (a) => a === "filing" || a.startsWith("audit") },
+  { id: "tracking", label: "Follow-up", icon: "clock", color: "bg-[#e07a5f]", match: (a) => a === "tracking" },
+];
+const agentOf = (name: string) => AGENTS.find((a) => a.match(name)) || { id: name, label: name, icon: "info" as IconName, color: "bg-white/40" };
+const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu;
+const FILED = new Set(["filed", "pending_office", "approved", "tracking"]);
 
-export default function DashboardPage({
-  params,
-}: {
-  params: Promise<{ widowId: string }>;
-}) {
+export default function DashboardPage({ params }: { params: Promise<{ widowId: string }> }) {
   const { widowId } = use(params);
-  const [events, setEvents] = useState<AgentActionEvent[]>([]);
+  const isDemo = widowId === "demo-widow";
+  const [events, setEvents] = useState<Ev[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
-  const [totalValue, setTotalValue] = useState(0);
-  const [connected, setConnected] = useState(false);
-  const [expanded, setExpanded] = useState<number | null>(null);
-  const activeAgents = useRef<Map<string, number>>(new Map());
-  const [, forceRender] = useState(0);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<"loading" | "live" | "denied" | "offline">("loading");
+  const [open, setOpen] = useState<number | null>(null);
+  const lastId = useRef(0);
+  const chatBox = useRef<HTMLDivElement>(null);
 
-  // SSE subscription
   useEffect(() => {
-    const source = new EventSource(api.streamUrl(widowId));
-    source.onopen = () => setConnected(true);
-    source.onerror = () => setConnected(false);
-    source.onmessage = (e) => {
-      const event: AgentActionEvent = JSON.parse(e.data);
-      setEvents((prev) =>
-        prev.some((p) => p.id === event.id) ? prev : [event, ...prev].slice(0, 200)
-      );
-      activeAgents.current.set(event.agent_name, Date.now());
-      forceRender((n) => n + 1);
-    };
-    const pulseTimer = setInterval(() => forceRender((n) => n + 1), 2000);
-    return () => {
-      source.close();
-      clearInterval(pulseTimer);
-    };
-  }, [widowId]);
-
-  // Poll chat + claims every 3s (read-only preview)
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
+    let stop = false;
+    const k = caseKey();
+    const tick = async () => {
       try {
-        const [msgRes, claimRes] = await Promise.all([
-          api.getMessages(widowId),
-          api.getClaims(widowId),
-        ]);
-        if (cancelled) return;
-        setMessages(msgRes.messages);
-        setClaims(claimRes.claims);
-        setTotalValue(claimRes.total_annual_value);
+        const r = await fetch(`${API_URL}/agent/actions/${widowId}?after=${lastId.current}${k ? `&k=${encodeURIComponent(k)}` : ""}`, { cache: "no-store" });
+        if (r.status === 403) { setState("denied"); return; }
+        if (!r.ok) throw new Error();
+        const { events: fresh } = (await r.json()) as { events: Ev[] };
+        if (fresh.length) {
+          lastId.current = fresh[fresh.length - 1].id;
+          setEvents((prev) => [...prev, ...fresh.filter((e) => !prev.some((p) => p.id === e.id))]);
+        }
+        const [m, c] = await Promise.all([api.getMessages(widowId), api.getClaims(widowId)]);
+        setMessages(m.messages);
+        setClaims(c.claims);
+        setState("live");
       } catch {
-        /* backend offline — SSE indicator already shows it */
+        setState((s) => (s === "denied" ? s : "offline"));
       }
+      if (!stop) setTimeout(tick, 3000);
     };
-    load();
-    const timer = setInterval(load, 3000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    tick();
+    return () => { stop = true; };
   }, [widowId]);
 
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  // Scroll only the conversation panel, never the page.
+  useEffect(() => { const el = chatBox.current; if (el) el.scrollTop = el.scrollHeight; }, [messages.length]);
 
-  const filed = claims.filter((c) => c.status !== "discovered").length;
-  const completed = claims.filter((c) => c.status === "received");
-  // Cash DBT transfers only — an insurance-card activation (PM-JAY) is a
-  // benefit going live, not money credited, so it gets its own counter.
-  const paymentsReceived = completed.filter((c) => !NON_CASH_SCHEME_IDS.has(c.scheme_id)).length;
-  const benefitsActivated = completed.filter((c) => NON_CASH_SCHEME_IDS.has(c.scheme_id)).length;
+  const confirmed = claims.filter((c) => c.status !== "possible");
+  const possible = claims.filter((c) => c.status === "possible");
+  const filed = claims.filter((c) => FILED.has(c.status)).length;
+  const received = claims.filter((c) => c.status === "received").length;
+  const yearly = confirmed.reduce((a, c) => a + (c.estimated_annual_value || 0), 0);
+  const recent = Date.now() - 8000;
+  const activeAgents = new Set(events.filter((e) => new Date(e.created_at).getTime() > recent).map((e) => agentOf(e.agent_name).id));
+
+  if (state === "denied") {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-ivory p-6 text-center">
+        <div className="max-w-md rounded-3xl bg-white p-8 ring-1 ring-line">
+          <Icon name="lock" className="mx-auto h-10 w-10 text-plum" />
+          <h1 className="mt-3 font-serif text-2xl font-semibold text-plum">This case is private</h1>
+          <p className="mt-2 text-muted">Open the console from her app (AI Agent Brain → Full agent console), which carries her private link.</p>
+          <Link href="/dashboard/demo-widow" className="mt-5 inline-flex rounded-full bg-plum px-5 py-2.5 font-semibold text-white">Open the demo case</Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <div className="flex h-dvh flex-col bg-[#1a0b13] text-gray-100">
-      {/* Header */}
-      <header className="flex items-center justify-between border-b border-white/10 bg-aubergine px-4 py-3">
+    <main className="flex min-h-dvh flex-col bg-[#1e0c18] text-white lg:h-dvh lg:overflow-hidden">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-plum px-4 py-3">
         <div className="flex items-center gap-3">
-          <Link href="/" className="text-gold hover:text-gold-light">← </Link>
-          <h1 className="font-[family-name:var(--font-playfair)] text-lg font-bold text-gold">
-            Pension Saathi · Agent Console
-          </h1>
-          <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-xs text-gray-300">
-            {widowId}
-          </span>
+          <Link href="/" aria-label="Back to the app" className="rounded-full bg-white/10 p-2"><Icon name="left" className="h-4 w-4" /></Link>
+          <div>
+            <h1 className="font-serif text-lg font-semibold">Agent console</h1>
+            <div className="font-mono text-xs text-white/60">{widowId}</div>
+          </div>
+          {isDemo && (
+            <span className="rounded-full bg-saffron px-3 py-1 text-xs font-bold text-plum">Simulated demo case — status moves by itself</span>
+          )}
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <span className={`h-2 w-2 rounded-full ${connected ? "bg-green-400" : "bg-red-400"}`} />
-          {connected ? "live stream connected" : "connecting…"}
+        <div className="flex items-center gap-2 text-sm text-white/80">
+          <span className={`h-2.5 w-2.5 rounded-full ${state === "live" ? "bg-[#7fd6b5]" : state === "loading" ? "bg-saffron" : "bg-danger"}`} />
+          {state === "live" ? "Live" : state === "loading" ? "Connecting…" : "Server not reachable — retrying"}
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {/* Left: chat preview */}
-        <section className="flex h-56 flex-col border-b border-white/10 md:h-auto md:w-2/5 md:border-b-0 md:border-r">
-          <div className="border-b border-white/10 px-4 py-2 text-xs uppercase tracking-widest text-gray-400">
-            Widow&apos;s conversation (live)
+      <section className="grid grid-cols-2 gap-3 border-b border-white/10 px-4 py-4 sm:grid-cols-5">
+        {[
+          ["Confirmed schemes", String(confirmed.length), "text-[#7fd6b5]"],
+          ["Need a check", String(possible.length), "text-saffron"],
+          ["Yearly value (confirmed)", "₹" + yearly.toLocaleString("en-IN"), "text-saffron"],
+          ["Filed at a counter", String(filed), "text-white"],
+          ["Money received", String(received), "text-white"],
+        ].map(([label, value, color]) => (
+          <div key={label} className="rounded-2xl bg-white/[0.06] p-3 ring-1 ring-white/10">
+            <div className="text-xs text-white/60">{label}</div>
+            <div className={`font-serif text-2xl font-semibold ${color}`}>{value}</div>
           </div>
-          <div className="flex-1 space-y-2 overflow-y-auto bg-[#241019] p-3">
-            {messages.length === 0 && (
-              <div className="mt-6 text-center text-xs text-gray-500">
-                No conversation yet — open /chat to begin
-              </div>
-            )}
+        ))}
+      </section>
+
+      <div className="flex flex-wrap gap-2 px-4 pt-4" aria-label="Agents">
+        {AGENTS.map((a) => (
+          <span key={a.id} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ring-1 ${activeAgents.has(a.id) ? "bg-white/15 ring-saffron" : "ring-white/15 text-white/70"}`}>
+            <span className={`flex h-5 w-5 items-center justify-center rounded-full ${a.color} text-plum`}><Icon name={a.icon} className="h-3 w-3" strokeWidth={2.5} /></span>
+            {a.label}{activeAgents.has(a.id) && <span className="h-1.5 w-1.5 rounded-full bg-saffron animate-pulse-dot" />}
+          </span>
+        ))}
+      </div>
+
+      <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[1fr_1.4fr]">
+        <section className="flex max-h-[420px] min-h-[260px] flex-col overflow-hidden rounded-3xl bg-white/[0.04] ring-1 ring-white/10 lg:max-h-none">
+          <h2 className="border-b border-white/10 px-4 py-2.5 text-sm font-semibold text-white/80">Her conversation</h2>
+          <div ref={chatBox} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+            {state === "loading" && <div className="flex justify-center p-6"><Spinner className="h-6 w-6 text-saffron" /></div>}
+            {state !== "loading" && messages.length === 0 && <p className="p-6 text-center text-sm text-white/50">No conversation yet.</p>}
             {messages.map((m) => (
               <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[85%] rounded-lg px-3 py-1.5 text-xs ${
-                    m.role === "user" ? "bg-wa-green/80 text-white" : "bg-white/10"
-                  }`}
-                >
-                  {m.content}
+                <div className={`max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-sm bg-teal text-white" : "rounded-bl-sm bg-white/10"}`}>
+                  {m.content.replace(EMOJI, "")}
                 </div>
               </div>
             ))}
-            <div ref={chatEndRef} />
           </div>
         </section>
 
-        {/* Right: agent console */}
-        <section className="flex min-h-0 flex-1 flex-col">
-          {/* Agent chips */}
-          <div className="flex flex-wrap gap-2 border-b border-white/10 px-4 py-3">
-            {AGENTS.map((a) => {
-              const lastActive = activeAgents.current.get(a.id) ?? 0;
-              const isActive = Date.now() - lastActive < 6000;
+        <section className="flex min-h-[260px] flex-col overflow-hidden rounded-3xl bg-white/[0.04] ring-1 ring-white/10">
+          <h2 className="border-b border-white/10 px-4 py-2.5 text-sm font-semibold text-white/80">What the agents did</h2>
+          <ol className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+            {state !== "loading" && events.length === 0 && <li className="p-6 text-center text-sm text-white/50">Waiting for the first step…</li>}
+            {events.map((e, i) => {
+              const a = agentOf(e.agent_name);
               return (
-                <div
-                  key={a.id}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${
-                    isActive
-                      ? "border-gold bg-gold/20 text-gold-light"
-                      : "border-white/15 text-gray-400"
-                  }`}
-                >
-                  <span className={isActive ? "animate-pulse-dot" : ""}>{a.icon}</span>
-                  {a.label}
-                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-gold animate-pulse-dot" />}
-                </div>
+                <li key={e.id} className="relative flex gap-3 pb-4">
+                  {i < events.length - 1 && <span className="absolute left-[13px] top-7 h-full w-px bg-white/15" aria-hidden="true" />}
+                  <span className={`relative z-10 flex h-7 w-7 flex-none items-center justify-center rounded-full ${a.color} text-plum`}><Icon name={a.icon} className="h-3.5 w-3.5" strokeWidth={2.5} /></span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-2 text-xs text-white/50">
+                      <span className="font-semibold uppercase tracking-wide text-white/70">{a.label}</span>
+                      <time>{new Date(e.created_at).toLocaleTimeString()}</time>
+                    </div>
+                    <p className="mt-0.5 text-[15px] leading-relaxed">{e.action.replace(EMOJI, "").trim()}</p>
+                    {e.details && (
+                      <button onClick={() => setOpen(open === e.id ? null : e.id)} className="mt-1 text-xs font-semibold text-saffron underline-offset-4 hover:underline">
+                        {open === e.id ? "Hide details" : "Show details"}
+                      </button>
+                    )}
+                    {open === e.id && e.details && (
+                      <pre className="mt-2 overflow-x-auto rounded-xl bg-black/40 p-3 text-[11px] text-white/80">{JSON.stringify(e.details, null, 2)}</pre>
+                    )}
+                  </div>
+                </li>
               );
             })}
-          </div>
-
-          {/* Feed */}
-          <div className="flex-1 space-y-2 overflow-y-auto p-4">
-            {events.length === 0 && (
-              <div className="mt-10 text-center text-sm text-gray-500">
-                Waiting for agent activity…
-                <div className="mt-1 text-xs">
-                  Try the pre-seeded demo at{" "}
-                  <Link href="/dashboard/demo-widow" className="text-gold underline">
-                    /dashboard/demo-widow
-                  </Link>
-                </div>
-              </div>
-            )}
-            {events.map((e) => (
-              <div
-                key={e.id}
-                className={`animate-slide-in rounded-lg border-l-4 bg-white/5 p-3 ${AGENT_COLORS[e.agent_name] ?? "border-l-gray-400"}`}
-              >
-                <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span className="flex items-center gap-1.5 font-medium uppercase tracking-wide">
-                    {AGENTS.find((a) => a.id === e.agent_name)?.icon}{" "}
-                    {e.agent_name} agent
-                  </span>
-                  <span>{new Date(e.created_at).toLocaleTimeString()}</span>
-                </div>
-                <div className="mt-1 text-sm">{e.action}</div>
-                {e.details && (
-                  <button
-                    onClick={() => setExpanded(expanded === e.id ? null : e.id)}
-                    className="mt-1 text-xs text-gold hover:underline"
-                  >
-                    {expanded === e.id ? "hide details" : "show details"}
-                  </button>
-                )}
-                {expanded === e.id && e.details && (
-                  <pre className="mt-2 overflow-x-auto rounded bg-black/40 p-2 text-[10px] text-gray-300">
-                    {JSON.stringify(e.details, null, 2)}
-                  </pre>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Summary bar */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-gold/30 bg-aubergine px-4 py-3 text-sm">
-            <span>
-              Schemes found: <b className="text-gold-light">{claims.length}</b>
-            </span>
-            <span>
-              Filed: <b className="text-gold-light">{filed}</b>
-            </span>
-            <span>
-              Payments received: <b className="text-gold-light">{paymentsReceived}</b>
-            </span>
-            <span>
-              Benefits activated: <b className="text-gold-light">{benefitsActivated}</b>
-            </span>
-            <span className="ml-auto">
-              Annual value discovered:{" "}
-              <b className="font-[family-name:var(--font-playfair)] text-lg text-gold">
-                ₹{totalValue.toLocaleString("en-IN")}
-              </b>
-            </span>
-          </div>
+          </ol>
         </section>
       </div>
-    </div>
+      <p className="px-4 pb-4 text-xs text-white/50">
+        “Filed” counts only applications with a receipt number recorded at a counter. Real cases are never moved automatically.
+      </p>
+    </main>
   );
 }

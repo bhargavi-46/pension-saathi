@@ -9,6 +9,7 @@
  */
 
 import Link from "next/link";
+import { Icon, Spinner } from "@/components/Icon";
 import { useState } from "react";
 import { API_URL } from "@/lib/api";
 
@@ -100,43 +101,48 @@ export default function CounterPage() {
   const docState = (t: string) => data?.documents.find((d) => d.doc_type === t);
 
   return (
-    <main className="mx-auto max-w-4xl p-4 sm:p-6 text-[#1c1917]">
-      <header className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">Counter screen</h1>
-          <p className="text-sm text-stone-600">
-            For the CSC / e-Mitra / office operator. She tells you her 6-letter case code and brings her originals.
-          </p>
+    <main className="min-h-dvh bg-ivory text-ink">
+      <header className="bg-plum px-4 py-5 text-white">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-saffron"><Icon name="building" className="h-5 w-5" /></span>
+            <div>
+              <h1 className="font-serif text-2xl font-semibold">Counter screen</h1>
+              <p className="text-sm text-white/75">For the CSC / e-Mitra / office operator. She tells you her case code and brings her originals.</p>
+            </div>
+          </div>
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-white/30"><Icon name="left" className="h-4 w-4" />Saathi</Link>
         </div>
-        <Link href="/" className="text-sm underline">← Saathi</Link>
       </header>
-
-      <section className="mb-6 grid gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:grid-cols-4">
-        <label className="text-sm">
+      <div className="mx-auto max-w-4xl p-4 sm:p-6">
+      <form onSubmit={(e) => { e.preventDefault(); if (pin && code.trim().length >= 4) call(""); }}
+        className="mb-6 grid gap-4 rounded-3xl bg-white p-5 ring-1 ring-line sm:grid-cols-[1fr_1fr_1.2fr_auto]">
+        <label htmlFor="c-pin" className="text-sm font-semibold text-ink">
           Counter PIN
-          <input type="password" value={pin} onChange={(e) => setPin(e.target.value)}
-            className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="••••" />
+          <input id="c-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)} required
+            className="mt-1.5 h-12 w-full rounded-xl px-3 text-lg ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-saffron" placeholder="••••" />
         </label>
-        <label className="text-sm">
-          Your name / ID
-          <input value={operator} onChange={(e) => setOperator(e.target.value)}
-            className="mt-1 w-full rounded-lg border px-3 py-2" placeholder="CSC-VLE name" />
+        <label htmlFor="c-op" className="text-sm font-semibold text-ink">
+          Operator name / ID
+          <input id="c-op" value={operator} onChange={(e) => setOperator(e.target.value)}
+            className="mt-1.5 h-12 w-full rounded-xl px-3 ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-saffron" placeholder="e.g. CSC-VLE Ramesh" />
         </label>
-        <label className="text-sm">
+        <label htmlFor="c-code" className="text-sm font-semibold text-ink">
           Her case code
-          <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
-            className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-lg tracking-widest" placeholder="AB3K7Q" maxLength={8} />
+          <input id="c-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} required minLength={4}
+            className="mt-1.5 h-12 w-full rounded-xl px-3 font-mono text-xl tracking-[0.3em] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-saffron" placeholder="AB3K7Q" maxLength={8} />
         </label>
-        <button disabled={busy || !pin || code.trim().length < 4} onClick={() => call("")}
-          className="self-end rounded-xl bg-[#b45309] px-4 py-2.5 font-semibold text-white disabled:opacity-40">
-          {busy ? "…" : "Open case"}
+        <button type="submit" disabled={busy || !pin || code.trim().length < 4}
+          className="inline-flex h-12 items-center justify-center gap-2 self-end rounded-xl bg-plum px-6 font-semibold text-white disabled:opacity-40">
+          {busy ? <Spinner className="h-5 w-5" /> : <Icon name="right" className="h-5 w-5" />}Open case
         </button>
-        <p className="text-xs text-stone-500 sm:col-span-4">
-          Demo PIN is set by the server (COUNTER_PIN). Every action you take here is recorded in her case log with your name.
+        <p className="flex items-start gap-1.5 text-sm text-muted sm:col-span-4">
+          <Icon name="lock" className="mt-0.5 h-4 w-4 flex-none text-teal" />
+          The PIN is set on the server. Every action here is recorded in her case log with your name.
         </p>
-      </section>
+      </form>
 
-      {error && <p className="mb-4 rounded-xl bg-red-50 p-3 text-red-800">⚠️ {error}</p>}
+      {error && <p role="alert" className="mb-4 flex items-center gap-2 rounded-2xl bg-red-50 p-3 text-red-800"><Icon name="alert" className="h-5 w-5 flex-none" />{error}</p>}
 
       {data && (
         <>
@@ -153,7 +159,7 @@ export default function CounterPage() {
             </p>
             {data.duplicates.length > 0 && (
               <p className="mt-3 rounded-lg bg-red-50 p-2 text-sm text-red-800">
-                ⚠️ A document in this case is also used in another case. Check carefully before filing.
+                A document in this case is also used in another case. Check carefully before filing.
               </p>
             )}
           </section>
@@ -173,7 +179,7 @@ export default function CounterPage() {
                     <span>
                       {label}
                       <span className="block text-xs text-stone-500">
-                        {d ? (d.verified >= 2 ? "✔ original seen" : d.source.includes("digilocker") ? "from DigiLocker (simulated)" : d.source === "sample" ? "sample paper (demo)" : "photo uploaded") : "not on file"}
+                        {d ? (d.verified >= 2 ? "original seen" : d.source.includes("digilocker") ? "from DigiLocker (simulated)" : d.source === "sample" ? "sample paper (demo)" : "photo uploaded") : "not on file"}
                       </span>
                     </span>
                   </label>
@@ -230,7 +236,7 @@ export default function CounterPage() {
                         className="rounded-lg border px-3 py-2 text-sm" />
                       <button disabled={busy || !ack[c.id]?.ack || !ack[c.id]?.office}
                         onClick={() => call("/file", { claim_id: c.id, ack_number: ack[c.id].ack, office: ack[c.id].office })}
-                        className="rounded-lg bg-[#b45309] px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
+                        className="rounded-lg bg-plum px-3 py-2 text-sm font-semibold text-white disabled:opacity-40">
                         Mark filed
                       </button>
                     </div>
@@ -246,6 +252,7 @@ export default function CounterPage() {
           </p>
         </>
       )}
+      </div>
     </main>
   );
 }

@@ -1,41 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  /* Pension Saathi: warm ivory, deep plum, marigold, emerald */
-  --background: #faf6f0;
-  --foreground: #2a1020;
-  --aubergine: #3d142b;       /* deep plum */
-  --aubergine-light: #5c2745;
-  --gold: #d98a18;            /* marigold */
-  --gold-light: #f2b24a;
-  --soft-pink: #f3e9ec;       /* plum tint */
-  --wa-green: #075e54;
-  --wa-bubble: #dcf8c6;
-  --font-playfair: Georgia, "Times New Roman", "Noto Serif", serif;
+  /* Pension Saathi design tokens: one source of truth for every route */
+  --plum: #35162c;          /* trust, headings, primary navigation */
+  --plum-light: #55284a;
+  --saffron: #d69a3a;       /* primary actions, highlights */
+  --saffron-light: #ebbd6e;
+  --ivory: #fbf7f0;         /* page background */
+  --teal: #2f6f64;          /* progress, confirmed outcomes */
+  --teal-soft: #e2efec;
+  --rose: #f1e5e9;          /* secondary panels */
+  --ink: #241923;           /* body text */
+  --muted: #6c5a66;
+  --line: #e9ddd4;
+  --amber-soft: #fbf0dc;
+  --danger: #b3364b;
+
+  --background: var(--ivory);
+  --foreground: var(--ink);
+  --font-playfair: var(--font-fraunces), Georgia, "Noto Serif", serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-aubergine: var(--aubergine);
-  --color-aubergine-light: var(--aubergine-light);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
-  --color-soft-pink: var(--soft-pink);
-  --color-wa-green: var(--wa-green);
-  --color-wa-bubble: var(--wa-bubble);
-  --font-sans: var(--font-mukta), var(--font-telugu), ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  --color-ink: #2a1020;
-  --color-muted: #6f5d66;
-  --color-line: #ebe0d6;
-  --color-cream: #faf6f0;
-  --color-ivory: #faf6f0;
-  --color-plum: #3d142b;
-  --color-marigold: #d98a18;
-  --color-emerald: #157a5c;
-  --color-leaf: #157a5c;
-  --color-leaf-soft: #e3f2ec;
-  --color-amber-soft: #fcf1de;
+  /* current names */
+  --color-plum: var(--plum);
+  --color-saffron: var(--saffron);
+  --color-ivory: var(--ivory);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-rose: var(--rose);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  /* older names, mapped to the same tokens so every route stays consistent */
+  --color-aubergine: var(--plum);
+  --color-aubergine-light: var(--plum-light);
+  --color-gold: var(--saffron);
+  --color-gold-light: var(--saffron-light);
+  --color-marigold: var(--saffron);
+  --color-soft-pink: var(--rose);
+  --color-cream: var(--ivory);
+  --color-emerald: var(--teal);
+  --color-leaf: var(--teal);
+  --color-leaf-soft: var(--teal-soft);
+  --color-amber-soft: var(--amber-soft);
+  --color-wa-green: var(--teal);
+  --color-wa-bubble: var(--teal-soft);
+  --font-sans: var(--font-mukta), var(--font-telugu), "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Bengali", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --font-serif: var(--font-fraunces), var(--font-serif-deva), var(--font-telugu), "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Bengali", Georgia, "Noto Serif", serif;
 }
 
@@ -127,7 +141,7 @@ a:active {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--saffron);
   outline-offset: 2px;
 }
 button:disabled {
@@ -143,13 +157,13 @@ button:disabled {
 
 /* Mic orb: a soft marigold glow that breathes, so it reads as "tap me" */
 @keyframes breathe {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 138, 24, 0.45), 0 18px 40px -12px rgba(61, 20, 43, 0.55); }
-  50% { box-shadow: 0 0 0 22px rgba(217, 138, 24, 0), 0 18px 40px -12px rgba(61, 20, 43, 0.55); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 154, 58, 0.45), 0 18px 40px -12px rgba(53, 22, 44, 0.55); }
+  50% { box-shadow: 0 0 0 22px rgba(214, 154, 58, 0), 0 18px 40px -12px rgba(53, 22, 44, 0.55); }
 }
 .orb-glow { animation: breathe 2.6s ease-in-out infinite; }
 
 .paper-grain {
-  background-image: radial-gradient(rgba(61, 20, 43, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(53, 22, 44, 0.05) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
@@ -159,4 +173,8 @@ button:disabled {
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
+
 /**
  * Pre-filled application sheets, one per scheme she qualifies for, ready to
  * print and carry to the counter. Filled from what she said + her papers.
@@ -75,7 +77,7 @@ export default function FormsPage({ params }: { params: Promise<{ widowId: strin
           {forms.length} application sheet{forms.length === 1 ? "" : "s"} · case code <b className="font-mono">{p.case_code}</b>
         </p>
         <button onClick={() => window.print()} className="rounded-xl bg-[#b45309] px-4 py-2 font-semibold text-white">
-          🖨️ Print all
+          <Icon name="printer" className="h-4 w-4" />Print all
         </button>
       </div>
 

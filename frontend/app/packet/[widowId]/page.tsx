@@ -7,6 +7,7 @@
  */
 
 import { use, useCallback, useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
 import { API_URL, ONE_TIME_SCHEME_IDS } from "@/lib/api";
 
@@ -65,7 +66,7 @@ const T: Record<L, Record<string, string>> = {
     oneTime: "एक बार", perYear: "/ साल", risks: "आवेदन अक्सर इन वजहों से रुकता है", missing: "खोए कागज़ वापस पाना",
     decl: "नाम में अंतर — स्व-घोषणा पत्र", footer: "पेंशन साथी सरकारी नियमों के आधार पर सलाह देता है। अंतिम फ़ैसला दफ़्तर करता है।",
     ready: "आवेदन के लिए तैयार", needs_documents: "एक कागज़ की फ़ोटो चाहिए", action_needed: "दफ़्तर जाना होगा",
-    shared: "WhatsApp खुल गया ✓", notTranslated: "कुछ जानकारी अभी अंग्रेज़ी में है (AI अनुवाद उपलब्ध नहीं)।",
+    shared: "WhatsApp खुल गया", notTranslated: "कुछ जानकारी अभी अंग्रेज़ी में है (AI अनुवाद उपलब्ध नहीं)।",
     late: "दिवंगत", waSchemes: "योजनाएँ", waPapers: "साथ ले जाएँ", waDecl: "नाम में अंतर है — स्व-घोषणा पत्र पैकेट में है",
   },
   te: {
@@ -79,7 +80,7 @@ const T: Record<L, Record<string, string>> = {
     oneTime: "ఒకసారి", perYear: "/ సంవత్సరం", risks: "దరఖాస్తులు సాధారణంగా ఈ కారణాల వల్ల ఆగుతాయి", missing: "పోయిన కాగితాలు తిరిగి పొందడం",
     decl: "పేరులో తేడా — స్వీయ ప్రకటన", footer: "పెన్షన్ సాథీ ప్రభుత్వ నియమాల ఆధారంగా సలహా ఇస్తుంది. తుది నిర్ణయం ఆఫీసుదే.",
     ready: "దరఖాస్తుకు సిద్ధం", needs_documents: "ఒక కాగితం ఫోటో కావాలి", action_needed: "ఆఫీసుకు వెళ్ళాలి",
-    shared: "WhatsApp తెరుచుకుంది ✓", notTranslated: "కొంత సమాచారం ఇంకా ఆంగ్లంలో ఉంది (AI అనువాదం అందుబాటులో లేదు).",
+    shared: "WhatsApp తెరుచుకుంది", notTranslated: "కొంత సమాచారం ఇంకా ఆంగ్లంలో ఉంది (AI అనువాదం అందుబాటులో లేదు).",
     late: "దివంగత", waSchemes: "పథకాలు", waPapers: "తీసుకెళ్ళాల్సినవి", waDecl: "పేరులో తేడా ఉంది — స్వీయ ప్రకటన ప్యాకెట్‌లో ఉంది",
   },
   en: {
@@ -93,7 +94,7 @@ const T: Record<L, Record<string, string>> = {
     oneTime: "one-time", perYear: "/ year", risks: "Common rejection reasons", missing: "Getting missing papers back",
     decl: "Name mismatch — self-declaration", footer: "Pension Saathi gives guidance from public scheme rules. Final eligibility is decided by the office.",
     ready: "Ready to file", needs_documents: "Needs a photo of a document", action_needed: "Needs an office visit",
-    shared: "WhatsApp opened ✓", notTranslated: "", late: "Late", waSchemes: "Schemes", waPapers: "Papers to carry", waDecl: "Name mismatch found — self-declaration is in the packet",
+    shared: "WhatsApp opened", notTranslated: "", late: "Late", waSchemes: "Schemes", waPapers: "Papers to carry", waDecl: "Name mismatch found — self-declaration is in the packet",
   },
 };
 
@@ -210,21 +211,21 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
   const whatsappText = () => {
     const t = T[L_];
     const lines = [
-      `🙏 *${L_ === "hi" ? "पेंशन साथी" : L_ === "te" ? "పెన్షన్ సాథీ" : "Pension Saathi"} — ${t.title}*`,
+      `*${L_ === "hi" ? "पेंशन साथी" : L_ === "te" ? "పెన్షన్ సాథీ" : "Pension Saathi"} — ${t.title}*`,
       "",
-      `👤 *${p.name || "—"}*${place ? ` · ${place}` : ""}`,
-      `💰 *${t.totalLbl}:* ${inr(packet.total)} (${packet.schemes.length} ${t.schemes})`,
+      `*${p.name || "—"}*${place ? ` · ${place}` : ""}`,
+      `*${t.totalLbl}:* ${inr(packet.total)} (${packet.schemes.length} ${t.schemes})`,
       "",
-      `📋 *${t.waSchemes}:*`,
+      `*${t.waSchemes}:*`,
       ...packet.schemes.map((s, i) => `${i + 1}. ${s.name} — ${inr(s.amount)} ${amountLabel(s)}`),
       "",
-      `📍 *${t.where}:*`,
+      `*${t.where}:*`,
       ...packet.offices.map((o) => `• ${o.office}`),
     ];
     const docs = Array.from(new Set(packet.schemes.flatMap((s) => s.documents.map((d) => d.doc)))).slice(0, 6);
-    if (docs.length) lines.push("", `📄 *${t.waPapers}:*`, ...docs.map((d) => `• ${d}`));
-    if (packet.declaration) lines.push("", `⚠️ ${t.waDecl}`);
-    lines.push("", `🔗 ${typeof window !== "undefined" ? window.location.href : ""}`, "", `— ${L_ === "hi" ? "पेंशन साथी से भेजा गया" : L_ === "te" ? "పెన్షన్ సాథీ నుండి పంపబడింది" : "Sent from Pension Saathi"}`);
+    if (docs.length) lines.push("", `*${t.waPapers}:*`, ...docs.map((d) => `• ${d}`));
+    if (packet.declaration) lines.push("", `! ${t.waDecl}`);
+    lines.push("", `${typeof window !== "undefined" ? window.location.href : ""}`, "", `— ${L_ === "hi" ? "पेंशन साथी से भेजा गया" : L_ === "te" ? "పెన్షన్ సాథీ నుండి పంపబడింది" : "Sent from Pension Saathi"}`);
     return lines.join("\n");
   };
 
@@ -237,17 +238,17 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
   return (
     <main className="mx-auto max-w-3xl bg-white p-6 text-gray-900 print:p-0">
       <div className="sticky top-0 z-10 -mx-6 mb-6 flex flex-wrap items-center gap-2 bg-white/95 px-6 py-3 shadow-sm backdrop-blur print:hidden">
-        <button onClick={() => window.print()} className="btn rounded-full bg-aubergine px-5 py-2 text-white">
-          🖨️ {t.print}
+        <button onClick={() => window.print()} className="btn inline-flex items-center gap-2 rounded-full bg-aubergine px-5 py-2 text-white">
+          <Icon name="printer" className="h-4 w-4" />{t.print}
         </button>
-        <button onClick={shareWhatsApp} className="btn rounded-full bg-wa-green px-5 py-2 text-white">
-          🟢 {t.whatsapp}
+        <button onClick={shareWhatsApp} className="btn inline-flex items-center gap-2 rounded-full bg-wa-green px-5 py-2 text-white">
+          <Icon name="send" className="h-4 w-4" />{t.whatsapp}
         </button>
         <button
           onClick={() => say("all", wholeSpeech())}
-          className={`btn rounded-full px-5 py-2 ${speakingKey === "all" ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
+          className={`btn inline-flex items-center gap-2 rounded-full px-5 py-2 ${speakingKey === "all" ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
         >
-          {speakingKey === "all" ? `⏹ ${t.stop}` : `🔊 ${t.read}`}
+          <Icon name={speakingKey === "all" ? "stop" : "volume"} className="h-4 w-4" />{speakingKey === "all" ? t.stop : t.read}
         </button>
         {ownLang && ownLang !== "en" && (
           <div className="ml-auto flex overflow-hidden rounded-full border border-aubergine text-sm">
@@ -302,7 +303,7 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
       </section>
 
       <section className="mt-5">
-        <h2 className="text-lg font-bold text-aubergine">📍 {t.where}</h2>
+        <h2 className="text-lg font-bold text-aubergine"><Icon name="pin" className="mr-1 inline h-5 w-5 text-saffron" />{t.where}</h2>
         {packet.offices.map((o) => (
           <div key={o.office} className="mt-2 text-sm">
             <b>{o.office}</b> — {o.schemes.join(", ")}
@@ -311,7 +312,7 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
       </section>
 
       <section className="mt-5">
-        <h2 className="text-lg font-bold text-aubergine">📋 {t.carry}</h2>
+        <h2 className="text-lg font-bold text-aubergine"><Icon name="form" className="mr-1 inline h-5 w-5 text-saffron" />{t.carry}</h2>
         {packet.schemes.map((s, i) => {
           const key = `s${i}`;
           const active = speakingKey === key;
@@ -330,9 +331,9 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
                     onClick={() => say(key, schemeSpeech(s, i))}
                     aria-label={t.listen}
                     title={t.listen}
-                    className={`btn rounded-full px-3 py-1 text-xs print:hidden ${active ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
+                    className={`btn inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs print:hidden ${active ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
                   >
-                    {active ? `⏹ ${t.stop}` : `🔊 ${t.listen}`}
+                    <Icon name={active ? "stop" : "volume"} className="h-4 w-4" />{active ? t.stop : t.listen}
                   </button>
                 </div>
               </div>
@@ -349,7 +350,7 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
                 ))}
               </ul>
               {s.watch_out.length > 0 && (
-                <div className="mt-1 text-xs text-red-700">⚠️ {t.risks}: {s.watch_out.join("; ")}</div>
+                <div className="mt-1 text-xs text-red-700"><Icon name="alert" className="mr-1 inline h-3.5 w-3.5" />{t.risks}: {s.watch_out.join("; ")}</div>
               )}
             </div>
           );
@@ -358,7 +359,7 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
 
       {packet.recovery_steps.length > 0 && (
         <section className="mt-5 break-inside-avoid">
-          <h2 className="text-lg font-bold text-aubergine">🗂️ {t.missing}</h2>
+          <h2 className="text-lg font-bold text-aubergine"><Icon name="search" className="mr-1 inline h-5 w-5 text-saffron" />{t.missing}</h2>
           {packet.recovery_steps.map((r) => (
             <div key={r.doc} className="mt-2 text-sm">
               <b>{r.doc}:</b> {r.where}. <span className="text-gray-600">{r.bring}</span>
@@ -370,12 +371,12 @@ export default function PacketPage({ params }: { params: Promise<{ widowId: stri
       {packet.declaration && (
         <section className="mt-6 break-before-page">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-aubergine">✍️ {t.decl}</h2>
+            <h2 className="text-lg font-bold text-aubergine"><Icon name="scroll" className="mr-1 inline h-5 w-5 text-saffron" />{t.decl}</h2>
             <button
               onClick={() => say("decl", packet.declaration || "")}
-              className={`btn rounded-full px-3 py-1 text-xs print:hidden ${speakingKey === "decl" ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
+              className={`btn inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs print:hidden ${speakingKey === "decl" ? "animate-pulse bg-gold text-white" : "bg-soft-pink text-aubergine"}`}
             >
-              {speakingKey === "decl" ? `⏹ ${t.stop}` : `🔊 ${t.listen}`}
+              <Icon name={speakingKey === "decl" ? "stop" : "volume"} className="h-4 w-4" />{speakingKey === "decl" ? t.stop : t.listen}
             </button>
           </div>
           <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-gray-300 p-4 font-serif text-sm">{packet.declaration}</pre>

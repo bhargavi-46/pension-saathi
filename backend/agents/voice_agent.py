@@ -1484,21 +1484,36 @@ SAMPLE_DOCS = {
 
 
 def add_sample_documents(widow_id: str) -> list[str]:
+    """Sample papers for THIS case (her own name, place and husband), clearly
+    marked as samples. The passbook leaves out the surname on purpose — the
+    most common real-world rejection — so the mismatch check can be shown."""
     with SessionLocal() as db:
-        if db.get(Widow, widow_id) is None:
+        w = db.get(Widow, widow_id)
+        if w is None:
             raise ValueError("unknown widow")
+        _, vp = _load(db, widow_id)
+        husband = (vp.facts().get("husband_name") or "").strip()
+        name = (w.name or "Sample Name").strip()
+        place = ", ".join(x for x in (w.district, w.state) if x) or "—"
         have = {d.doc_type for d in db.query(Document).filter_by(widow_id=widow_id).all()}
         added = [t for t in SAMPLE_DOCS if t not in have]
         db.commit()
     from agents import case_agent
 
+    full = name if " " in name else f"{name} Devi" if re.search(r"[ऀ-ॿ]|^[A-Za-z]+$", name) else name
+    mine = {
+        "death_certificate": {"deceased_name": husband or "(husband's name)", "place_of_death": place,
+                              "issuing_authority": f"Registrar of Births & Deaths, {w.district or w.state or '—'}"},
+        "aadhaar": {"name": full, "address": place},
+        "bank_passbook": {"account_holder_name": name.split()[0]},
+    }
     for dtype in added:
-        data = dict(SAMPLE_DOCS[dtype])
+        data = dict(SAMPLE_DOCS[dtype], **mine.get(dtype, {}))
         if dtype == "death_certificate":  # unique per demo case, so the duplicate check stays quiet
             data["certificate_number"] = f"{data['certificate_number']}-{widow_id[:6]}"
         case_agent.save_document(widow_id, dtype, data, source="sample")
     if added:
-        log_action(widow_id, "document", f"📄 Loaded sample papers for the demo: {', '.join(added)}")
+        log_action(widow_id, "document", f"Loaded sample papers made for this case (demo): {', '.join(added)}")
     return added
 
 

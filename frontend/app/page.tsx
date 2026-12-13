@@ -80,6 +80,8 @@ const UI = {
     retake: "फ़ोटो साफ़ नहीं आई", personaRun: "कहानी सुनाई जा रही है…",
     forHer: "आपके लिए", nextSteps: "अब आगे क्या करें", ns1: "कागज़ तैयार करें", ns1s: "आधार, मृत्यु प्रमाण पत्र, पासबुक", ns2: "CSC / दफ़्तर जाएँ", ns2s: "केस कोड दिखाएँ — फ़ॉर्म भरे हुए हैं", ns3: "पैसा आने तक साथ", ns3s: "साथी याद दिलाएगी, देर हो तो शिकायत", howGet: "कैसे मिलेगा", showCode: "काउंटर पर यह कोड दिखाइए", ticket: "केस टिकट",
     son: "बेटा", daughter: "बेटी", yrs: "साल", addChild: "जोड़ें", perMonth: "हर महीने",
+    cTitle: "शुरू करने से पहले", c1: "आपकी बात और कागज़ सिर्फ़ आपके आवेदनों के लिए", c2: "कागज़ों की जानकारी ताले (एन्क्रिप्शन) में रहती है", c3: "आपका केस सिर्फ़ आपके अपने लिंक से खुलता है", agree: "हाँ, मैं सहमत हूँ", cNo: "अभी नहीं",
+    sampleTag: "नमूना (डेमो)",
     heardT: "साथी ने यह समझा", heardFix: "गलत है? बोलकर ठीक कीजिए", hearMine: "मेरी बात सुनें",
     guideTap: "दबाइए — पूरा तरीका, कदम-दर-कदम", listenAll: "पूरा तरीका सुनिए", stopAll: "रोकें", have: "आपके पास है", need: "लाना है",
     fast: "जल्दी मिलने वाला काम", kidsTotal: "बच्चों के लिए हर साल",
@@ -125,6 +127,8 @@ const UI = {
     retake: "ఫోటో స్పష్టంగా లేదు", personaRun: "కథ వినిపిస్తోంది…",
     forHer: "మీ కోసం", nextSteps: "ఇప్పుడు ఏమి చేయాలి", ns1: "కాగితాలు సిద్ధం చేయండి", ns1s: "ఆధార్, మరణ ధృవీకరణ, పాస్‌బుక్", ns2: "CSC / ఆఫీసుకు వెళ్ళండి", ns2s: "కేస్ కోడ్ చూపించండి — ఫారాలు నింపి ఉన్నాయి", ns3: "డబ్బు వచ్చే వరకు తోడు", ns3s: "సాథీ గుర్తు చేస్తుంది, ఆలస్యమైతే ఫిర్యాదు", howGet: "ఎలా పొందాలి", showCode: "కౌంటర్‌లో ఈ కోడ్ చూపించండి", ticket: "కేస్ టికెట్",
     son: "అబ్బాయి", daughter: "అమ్మాయి", yrs: "ఏళ్ళు", addChild: "చేర్చండి", perMonth: "నెలకు",
+    cTitle: "మొదలుపెట్టే ముందు", c1: "మీ మాటలు, కాగితాలు మీ దరఖాస్తుల కోసం మాత్రమే", c2: "కాగితాల వివరాలు ఎన్‌క్రిప్ట్ చేసి ఉంచుతాం", c3: "మీ కేసు మీ స్వంత లింక్‌తో మాత్రమే తెరుచుకుంటుంది", agree: "అవును, నేను ఒప్పుకుంటున్నాను", cNo: "ఇప్పుడు కాదు",
+    sampleTag: "నమూనా (డెమో)",
     heardT: "సాథీ అర్థం చేసుకున్నది", heardFix: "తప్పుంటే చెప్పి సరిచేయండి", hearMine: "నా మాట వినండి",
     guideTap: "నొక్కండి — పూర్తి విధానం, అడుగడుగునా", listenAll: "పూర్తి విధానం వినండి", stopAll: "ఆపండి", have: "మీ దగ్గర ఉంది", need: "తీసుకురావాలి",
     fast: "త్వరగా దొరికే పని", kidsTotal: "పిల్లలకు ప్రతి సంవత్సరం",
@@ -170,6 +174,8 @@ const UI = {
     retake: "Photo not clear", personaRun: "Playing the story…",
     forHer: "For you", nextSteps: "What to do next", ns1: "Get papers ready", ns1s: "Aadhaar, death certificate, passbook", ns2: "Go to the CSC / office", ns2s: "Show the case code — forms are filled", ns3: "With you till the money comes", ns3s: "Saathi reminds you, complains if late", howGet: "How to get it", showCode: "Show this code at the counter", ticket: "Case ticket",
     son: "Son", daughter: "Daughter", yrs: "yrs", addChild: "Add", perMonth: "a month",
+    cTitle: "Before we start", c1: "Your words and papers are used only for your applications", c2: "Details read from your papers are encrypted", c3: "Your case opens only with your own private link", agree: "Yes, I agree", cNo: "Not now",
+    sampleTag: "Sample (demo)",
     heardT: "What Saathi understood", heardFix: "Wrong? Just say it again", hearMine: "Hear my words",
     guideTap: "Tap for the full step-by-step way", listenAll: "Hear the full guide", stopAll: "Stop", have: "You have it", need: "Bring this",
     fast: "Work you can get quickly", kidsTotal: "for your children every year",
@@ -317,8 +323,8 @@ function PlanHero({ t, sums, claims, careerCount, caseCode, codeButton, onCareer
       <div className="grid gap-3">
         {caseCode && (
           <div className="relative overflow-hidden rounded-[24px] bg-ivory p-5 ring-2 ring-dashed ring-plum/25">
-            <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#faf6f0] ring-2 ring-plum/10" aria-hidden="true" />
-            <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#faf6f0] ring-2 ring-plum/10" aria-hidden="true" />
+            <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#fbf7f0] ring-2 ring-plum/10" aria-hidden="true" />
+            <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#fbf7f0] ring-2 ring-plum/10" aria-hidden="true" />
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-muted">{t.ticket}</div>
@@ -446,6 +452,7 @@ export default function SaathiApp() {
   const [reply, setReply] = useState("");
   const [expect, setExpect] = useState<Expect>("free");
   const [asking, setAsking] = useState<string | null>(null);
+  const [stage, setStage] = useState<Turn["stage"]>("story");
   const [pending, setPending] = useState("");
   const [thinking, setThinking] = useState(false);
   const [personaBusy, setPersonaBusy] = useState<string | null>(null);
@@ -585,6 +592,7 @@ export default function SaathiApp() {
     if (r.case_code) setCaseCode(r.case_code);
     setExpect(r.expect || "free");
     setAsking(r.asking || null);
+    setStage(r.stage);
     // She spoke another language: the whole screen follows her.
     if (r.lang && r.lang !== langRef.current && LANGS.some((l) => l.code === r.lang)) {
       setLangState(r.lang as Lang);
@@ -1046,7 +1054,7 @@ export default function SaathiApp() {
   );
 
   const Progress = (
-    <nav aria-label="Progress" className="no-print mx-auto mt-5 grid max-w-3xl grid-cols-3 gap-2 px-4">
+    <nav aria-label="Progress" className={`no-print mx-auto mt-5 grid max-w-3xl gap-2 px-4 ${step === "talk" ? "grid-cols-[2fr_1fr_1fr]" : step === "papers" ? "grid-cols-[1fr_2fr_1fr]" : "grid-cols-[1fr_1fr_2fr]"} sm:grid-cols-3`}>
       {([["talk", t.s1, "mic"], ["papers", t.s2, "file"], ["plan", t.s3, "wallet"]] as const).map(([id, label, icon], i) => {
         const here = step === id;
         const order = ["talk", "papers", "plan"].indexOf(step);
@@ -1061,7 +1069,7 @@ export default function SaathiApp() {
             </span>
             <span className="min-w-0">
               <span className={`block text-[11px] font-semibold uppercase tracking-wider ${here ? "text-white/70" : "text-muted"}`}>{i + 1}</span>
-              <span className={`block truncate text-sm font-semibold ${here ? "text-white" : "text-ink"}`}>{label}</span>
+              <span className={`${here ? "block" : "hidden sm:block"} truncate text-sm font-semibold ${here ? "text-white" : "text-ink"}`}>{label}</span>
             </span>
           </button>
         );
@@ -1181,7 +1189,7 @@ export default function SaathiApp() {
 
   const BrainDrawer = brainOpen && (
     <div className="no-print fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setBrainOpen(false)}>
-      <aside className="drawer-in flex h-full w-full max-w-md flex-col bg-[#1f0b17] text-white" onClick={(e) => e.stopPropagation()}>
+      <aside className="drawer-in flex h-full w-full max-w-md flex-col bg-[#1e0c18] text-white" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div className="flex items-center gap-2 font-serif text-lg font-semibold"><Icon name="brain" className="h-5 w-5 text-marigold" />{t.brain}</div>
           <button onClick={() => setBrainOpen(false)} aria-label={t.close} className="rounded-full bg-white/10 p-2"><Icon name="x" className="h-4 w-4" /></button>
@@ -1385,7 +1393,25 @@ export default function SaathiApp() {
               </div>
             )}
             {personaBusy && <p className="flex items-center gap-2 text-muted"><Spinner className="h-4 w-4" />{t.personaRun}</p>}
-            {expect === "yes_no" && !pending && !personaBusy && (
+            {stage === "consent" && !personaBusy && (
+              <div className="fade-up w-full overflow-hidden rounded-3xl bg-white ring-1 ring-line">
+                <div className="flex items-center gap-2 bg-rose px-5 py-3 font-serif text-lg font-semibold text-plum">
+                  <Icon name="shield" className="h-5 w-5 text-teal" />{t.cTitle}</div>
+                <ul className="grid gap-3 px-5 py-4">
+                  {([["lock", t.c1], ["shield", t.c2], ["id", t.c3]] as const).map(([icon, text]) => (
+                    <li key={text} className="flex items-start gap-3 text-[17px] leading-snug text-ink">
+                      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-teal-soft text-teal"><Icon name={icon} className="h-4 w-4" /></span>{text}
+                    </li>
+                  ))}
+                </ul>
+                <div className="grid grid-cols-1 gap-2.5 border-t border-line p-4 sm:grid-cols-[2fr_1fr]">
+                  <button onClick={() => answer("yes")} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-teal text-lg font-semibold text-white">
+                    <Icon name="check" className="h-6 w-6" strokeWidth={2.5} />{t.agree}</button>
+                  <button onClick={() => answer("no")} className="min-h-14 rounded-2xl bg-white text-lg font-medium text-ink ring-1 ring-line">{t.cNo}</button>
+                </div>
+              </div>
+            )}
+            {expect === "yes_no" && stage !== "consent" && !pending && !personaBusy && (
               <div className="grid w-full grid-cols-3 gap-2.5">
                 <button onClick={() => answer("yes")} className="flex flex-col items-center gap-1 rounded-2xl bg-emerald py-4 text-xl font-semibold text-white">
                   <Icon name="check" className="h-7 w-7" strokeWidth={2.5} />{t.yes}</button>
@@ -1484,7 +1510,7 @@ export default function SaathiApp() {
                     <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${st ? "bg-leaf-soft text-emerald" : "bg-soft-pink text-plum"}`}><Icon name={d.icon} className="h-6 w-6" /></span>
                     <div className="mt-3 font-semibold text-ink">{docLabel(d, lang)}</div>
                     <div className={`mt-1 flex items-center gap-1 text-xs ${st ? "text-emerald" : "text-muted"}`}>
-                      <Icon name={st ? "check" : "camera"} className="h-3.5 w-3.5" />{st ? (st.verified ? t.verified : t.photoLbl) : t.photo}
+                      <Icon name={st ? "check" : "camera"} className="h-3.5 w-3.5" />{st ? (st.source === "sample" ? t.sampleTag : st.verified ? t.verified : t.photoLbl) : t.photo}
                     </div>
                     {dup && <div className="mt-1 flex items-start gap-1 text-xs text-red-700"><Icon name="alert" className="h-3.5 w-3.5 flex-none" />{t.dup}</div>}
                   </button>

@@ -81,7 +81,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
       must(h1.length > 10, "no headline");
       await page.getByRole("button", { name: /दबाइए और|నొక్కి మీ|Tap & speak/ }).first().click();
       await page.waitForTimeout(1500);
-      await page.getByRole("button", { name: /^(हाँ|అవును|Yes)$/ }).first().click();
+      await page.getByRole("button", { name: /^(हाँ, मैं सहमत हूँ|అవును, నేను ఒప్పుకుంటున్నాను|Yes, I agree)$/ }).first().click();
       await page.waitForTimeout(1500);
       await typeTurn(story);
       for (let i = 0; i < 7 && !(await page.getByRole("tab").first().isVisible().catch(() => false)); i++) {
@@ -137,7 +137,7 @@ const must = (cond, msg) => { if (!cond) throw new Error(msg); };
     await home("हिंदी");
     await page.getByRole("button", { name: /दबाइए और/ }).first().click();
     await page.waitForTimeout(1200);
-    await page.getByRole("button", { name: /^हाँ$/ }).first().click();
+    await page.getByRole("button", { name: /^हाँ, मैं सहमत हूँ$/ }).first().click();
     await page.waitForTimeout(1200);
     await typeTurn("मेरे पति किसान थे, पिछले साल गुज़र गए।");
     const q1 = await reply();
@@ -212,7 +212,7 @@ print(len(rows), len(plain), len(aadhaar))`, db]).toString().trim().split(" ").m
     await page.locator("main button.orb-glow, main button[aria-label]").filter({ has: page.locator("svg") }).first();
     await page.locator("main button.rounded-full.text-white.ring-4").first().click();
     await page.waitForTimeout(1500);
-    await page.getByRole("button", { name: /^ஆம்$/ }).first().click();
+    await page.getByRole("button", { name: /^ஆம், ஒப்புக்கொள்கிறேன்$/ }).first().click();
     await page.waitForTimeout(1500);
     const typeBtn = page.locator("main button", { hasText: /./ }).filter({ has: page.locator("svg") }).last();
     if (!(await page.locator("main input").isVisible().catch(() => false))) await typeBtn.click();
@@ -236,7 +236,7 @@ print(len(rows), len(plain), len(aadhaar))`, db]).toString().trim().split(" ").m
     await home("हिंदी");
     await page.getByRole("button", { name: /दबाइए और/ }).first().click();
     await page.waitForTimeout(1200);
-    await page.getByRole("button", { name: /^हाँ$/ }).first().click();
+    await page.getByRole("button", { name: /^हाँ, मैं सहमत हूँ$/ }).first().click();
     await page.waitForTimeout(1200);
     await typeTurn("मेरा नाम सुना है और मेरे पति काम रमेश है और वह किसान थे और बच्चे दो है");
     await page.getByText("साथी ने यह समझा").waitFor({ timeout: 60000 });

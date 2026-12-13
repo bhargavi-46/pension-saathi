@@ -90,7 +90,7 @@ export default function PhoneDemo({ lang }: { lang: L }) {
   return (
     <div className="relative mx-auto w-[300px] max-w-full" aria-label={c.sample}>
       <div className="absolute -inset-6 -z-10 rounded-[60px] bg-[radial-gradient(circle_at_50%_30%,rgba(217,138,24,0.35),transparent_70%)]" />
-      <div className="rounded-[44px] bg-[#1f0b17] p-3 shadow-[0_40px_80px_-30px_rgba(61,20,43,0.9)] ring-1 ring-black/20">
+      <div className="rounded-[44px] bg-[#1e0c18] p-3 shadow-[0_40px_80px_-30px_rgba(61,20,43,0.9)] ring-1 ring-black/20">
         <div className="relative h-[560px] overflow-hidden rounded-[34px] bg-ivory">
           {/* status bar */}
           <div className="flex items-center justify-between bg-plum px-5 pb-3 pt-3 text-white">
