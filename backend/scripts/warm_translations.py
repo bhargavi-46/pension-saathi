@@ -34,13 +34,14 @@ def texts() -> list[str]:
                 out |= set(item.get("notes") or [])
     for g in career.GOVT + career.PRIVATE + career.SUPPORT + career.FAST:
         out |= {g.get(f) or "" for f in ("what", "how", "bridge", "warn", "pay", "note")}
-    out = {t for t in out if t and not re.search(r"[ऀ-ॿఀ-౿]", t)}  # already in her language
+    out |= {s["name"] for s in eligibility.catalog()}  # scheme names, for languages without hand-written ones
+    out = {t for t in out if t and not re.search(r"[ऀ-෿]", t)}  # already in her language
     return sorted(t for t in out if t)
 
 
 def main() -> None:
     all_texts = texts()
-    for lang in ("hi", "te"):
+    for lang in ("hi", "te", "ta", "kn", "mr", "bn"):
         for i in range(0, len(all_texts), 20):
             chunk = [t for t in all_texts[i:i + 20] if (lang, t) not in va._TRANSLATION_CACHE]
             if not chunk:

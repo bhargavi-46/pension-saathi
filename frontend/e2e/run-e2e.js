@@ -202,6 +202,35 @@ print(len(rows), len(plain), len(aadhaar))`, db]).toString().trim().split(" ").m
     must(out[2] === 0, `${out[2]} rows contain a 12-digit Aadhaar-like number`);
   });
 
+  // 11 ── one of the four new languages, end to end in the browser
+  await check("11. Tamil: pick it from +4, consent with ஆம், tell the story, reach the plan", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.getByLabel("More languages").first().selectOption("ta");
+    await page.waitForTimeout(500);
+    const h1 = await page.locator("h1").innerText();
+    must(/[\u0B80-\u0BFF]/.test(h1), "headline not in Tamil");
+    await page.locator("main button.orb-glow, main button[aria-label]").filter({ has: page.locator("svg") }).first();
+    await page.locator("main button.rounded-full.text-white.ring-4").first().click();
+    await page.waitForTimeout(1500);
+    await page.getByRole("button", { name: /^ஆம்$/ }).first().click();
+    await page.waitForTimeout(1500);
+    const typeBtn = page.locator("main button", { hasText: /./ }).filter({ has: page.locator("svg") }).last();
+    if (!(await page.locator("main input").isVisible().catch(() => false))) await typeBtn.click();
+    const box = page.locator("main input");
+    await box.fill("என் பெயர் செல்வி. நான் தமிழ்நாடு மதுரை மாவட்டத்தில் வசிக்கிறேன். என் வயது 40. என் கணவர் விவசாயி, கடந்த மாதம் இறந்துவிட்டார். எனக்கு இரண்டு குழந்தைகள்.");
+    await box.press("Enter");
+    for (let i = 0; i < 8 && !(await page.getByRole("tab").first().isVisible().catch(() => false)); i++) {
+      await page.waitForTimeout(1500);
+      const d = page.getByRole("button", { name: /^தெரியவில்லை$/ }).first();
+      if (await d.isVisible().catch(() => false)) await d.click();
+      else if (await box.isVisible().catch(() => false)) { await box.fill("தெரியவில்லை"); await box.press("Enter"); }
+    }
+    await waitPlan();
+    const body = await page.locator("main").innerText();
+    must(/[\u0B80-\u0BFF]/.test(body), "plan not in Tamil");
+    await page.screenshot({ path: path.join(SHOTS, "11-tamil.png"), fullPage: true });
+  });
+
   // 9 ── Saathi says back what it heard (STT heard "Suna" for "Sunita")
   await check("9. Saathi shows and says what it understood, and she can correct it by voice", async () => {
     await home("हिंदी");

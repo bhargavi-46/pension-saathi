@@ -193,8 +193,8 @@ class GeminiService:
         return "mock" if self._embed_mock else self.embed_model_name.replace(".", "-")
 
     # ------------------------------------------------------------------ chat
-    def chat(self, prompt: str, system: str | None = None) -> str:
-        # Provider chain: Gemini → Groq → mock (last resort)
+    def chat(self, prompt: str, system: str | None = None, allow_mock: bool = True) -> str:
+        # Provider chain: Gemini → Groq → mock (last resort; never for her papers)
         if self.has_gemini:
             def call() -> str:
                 model = self._model
@@ -213,7 +213,7 @@ class GeminiService:
                 return self.groq.chat(prompt, system)
             except Exception as e:
                 print(f"[ai] Groq chat failed: {str(e)[:120]}")
-        if self.allow_mock_fallback:
+        if self.allow_mock_fallback and allow_mock:
             return self._mock_chat(prompt, system)
         raise RuntimeError("All AI providers unavailable (rate-limited)")
 

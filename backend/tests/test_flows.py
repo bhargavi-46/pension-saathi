@@ -348,3 +348,43 @@ def test_wispr_listen_sends_conversation_context(case, monkeypatch):
 def test_listen_without_any_provider_says_so(client):
     r = client.post("/voice/listen", data={"lang": "hi"}, files={"file": ("a.wav", _wav(), "audio/wav")}).json()
     assert r["text"] == "" and r["provider"] is None  # the app then uses the browser's own recognition
+
+
+# ── 10. More languages (offline, no AI) and the "don't know" escape ────────
+STORIES = {
+    "ta": ("ஆம்", "என் பெயர் செல்வி. நான் தமிழ்நாடு மதுரை மாவட்டத்தில் வசிக்கிறேன். என் வயது 40. என் கணவர் விவசாயி, "
+                  "கடந்த மாதம் இறந்துவிட்டார். எனக்கு இரண்டு குழந்தைகள்.", "Tamil Nadu", "தெரியவில்லை"),
+    "kn": ("ಹೌದು", "ನನ್ನ ಹೆಸರು ಲಕ್ಷ್ಮಿ. ನಾನು ಕರ್ನಾಟಕದ ಮೈಸೂರು ಜಿಲ್ಲೆಯಲ್ಲಿ ಇದ್ದೇನೆ. ನನ್ನ ವಯಸ್ಸು 45. ನನ್ನ ಗಂಡ ಡ್ರೈವರ್, "
+                   "ಕಳೆದ ವರ್ಷ ತೀರಿಕೊಂಡರು. ಎರಡು ಮಕ್ಕಳು.", "Karnataka", "ಗೊತ್ತಿಲ್ಲ"),
+    "mr": ("होय", "माझे नाव सुनंदा. मी पुणे जिल्ह्यात राहते. माझे वय 38 वर्षे. माझे पती शेतकरी होते, गेल्या महिन्यात वारले. "
+                  "मला दोन मुलं आहेत.", "Maharashtra", "माहित नाही"),
+    "bn": ("হ্যাঁ", "আমার নাম রীতা। আমি পশ্চিমবঙ্গের মুর্শিদাবাদ জেলায় থাকি। আমার বয়স ৩৫ বছর। আমার স্বামী দিনমজুর ছিলেন, "
+                   "গত মাসে মারা গেছেন। আমার দুই সন্তান।", "West Bengal", "জানি না"),
+}
+
+
+def test_four_more_languages_work_without_ai(case):
+    from agents import voice_agent
+    for lang, (yes, story, state, dunno) in STORIES.items():
+        assert lang in voice_agent.FULL_LANGS
+        c = case(lang)
+        assert c.first["stage"] == "consent" and not c.first["reply"].isascii()  # spoken in her language
+        r = c.story(story, answer=dunno)
+        assert r["profile"]["state"] == state, lang
+        assert r["profile"]["age"] and r["profile"]["children_count"] == 2, lang
+        assert r["claims"], lang
+        g = c.get(f"/scheme/{r['claims'][0]['scheme_id']}/guide?widow_id={c.id}&lang={lang}").json()
+        assert not g["steps"][0]["title"].isascii(), lang  # guide headings in her language
+
+
+def test_dont_know_never_traps_her(case):
+    c = case("hi")
+    c.say("हाँ")
+    c.say("मेरे पति किसान थे।")
+    r = None
+    for _ in range(12):
+        r = c.say("पता नहीं")
+        if r.get("claims") is not None:
+            break
+    assert r.get("claims") is not None, "stuck asking the same question"
+    assert all(x["state"] == "Central" for x in r["claims"])  # no other state's schemes

@@ -65,6 +65,51 @@ def _has(extracted: dict, key: str, needs_digit: bool = False) -> bool:
     return bool(re.search(r"\d", str(v))) if needs_digit else True
 
 
+# ── Reading the scanned text with rules (no AI): used when the AI is busy or
+#    rate-limited, so a real paper is still read — and nothing is ever invented.
+def _grab(pattern: str, text: str, flags=re.I) -> str | None:
+    m = re.search(pattern, text, flags)
+    return re.sub(r"\s+", " ", m.group(1)).strip(" .,:;'‘’") if m else None
+
+
+def _mask_digits(s: str | None, keep: int = 4) -> str | None:
+    d = re.sub(r"\D", "", s or "")
+    return ("X" * max(0, len(d) - keep) + d[-keep:]) if len(d) >= keep else None
+
+
+def rule_parse(doc_type: str, text: str) -> dict:
+    t = text.replace("|", " ")
+    out: dict = {}
+    if doc_type == "aadhaar":
+        lines = [ln.strip(" ‘'.") for ln in t.splitlines() if ln.strip()]
+        for i, ln in enumerate(lines):
+            if re.search(r"\b(DOB|Year of Birth|जन्म)", ln, re.I):
+                prev = lines[i - 1] if i else ""
+                if re.fullmatch(r"[A-Za-z\u0900-\u0DFF .]{3,40}", prev):
+                    out["name"] = prev.strip()
+                out["dob"] = _grab(r"(\d{1,4}[-/.]\d{1,2}[-/.]\d{2,4})", ln)
+                break
+        out["gender"] = "Female" if re.search(r"female|महिला|స్త్రీ", t, re.I) else None
+        aad = _grab(r"\b(\d{4}\s?\d{4}\s?\d{4})\b", t)
+        out["aadhaar_number"] = ("XXXX-XXXX-" + re.sub(r"\D", "", aad)[-4:]) if aad else None
+        out["address"] = _grab(r"((?:Vill?age|Vilage|Post|District|Ward)[^\n]{5,120})", t)
+    elif doc_type == "bank_passbook":
+        out["account_holder_name"] = _grab(r"Account Holder(?:'s)?(?: Name)?\s*:?\s*([A-Za-z\u0900-\u0DFF .]{3,40})", t)
+        out["account_number"] = _mask_digits(_grab(r"Account (?:Number|No\.?)\s*:?\s*([X\d ]{6,20})", t))
+        out["ifsc"] = _grab(r"IFSC(?: Code)?\s*:?\s*([A-Z]{4}[0O][A-Z0-9]{6})", t)
+        out["bank_name"] = _grab(r"^([^\n]*Bank[^\n]*)", t, re.I | re.M)
+    elif doc_type == "death_certificate":
+        out["deceased_name"] = _grab(r"Name of (?:the )?Deceased\s*:?\s*([A-Za-z\u0900-\u0DFF .]{3,40})", t)
+        out["date_of_death"] = _grab(r"Date of Death\s*:?\s*([\d][\d\-/. ]{5,12}\d)", t)
+        out["certificate_number"] = _grab(r"Certificate No\.?\s*:?\s*([A-Z0-9/\-]{5,30})", t)
+        out["place_of_death"] = _grab(r"Place of Death\s*:?\s*([^\n]{3,60})", t)
+    else:  # ration_card
+        out["card_number"] = _grab(r"Card No\.?\s*:?\s*([A-Z0-9\-X]{6,30})", t)
+        out["card_type"] = _grab(r"Card Type\s*:?\s*([^\n]{3,50}?)(?:\s+FPS|$)", t, re.I | re.M)
+        out["card_holder_name"] = _grab(r"([A-Za-z\u0900-\u0DFF][A-Za-z\u0900-\u0DFF .]{2,40}?)\s+Head of Family", t)
+    return {k: v for k, v in out.items() if v}
+
+
 def _validate_extraction(doc_type: str, extracted: dict, ocr_text: str, lang: str) -> None:
     """Raise ValueError (→ 400 with a user-facing message) when the upload
     doesn't look like the document type it was sent as."""
@@ -224,7 +269,17 @@ def process_document(widow_id: str, doc_type: str, file_bytes: bytes, filename: 
             "sending only text to the LLM."
         )
         # ── 2. LLM extraction from OCR TEXT (no image bytes leave the box) ──
-        raw = gemini_service.chat(TEXT_PROMPTS[doc_type] + ocr_text)
+        # Never the canned demo answer: if the AI is busy, read the text with rules.
+        try:
+            raw = gemini_service.chat(TEXT_PROMPTS[doc_type] + ocr_text, allow_mock=False)
+        except Exception:
+            raw = ""
+        if not raw.strip() or raw.strip() in ("{}", "null"):
+            fields = rule_parse(doc_type, ocr_text)
+            if fields:
+                log_action(widow_id, "document", f"Read the {doc_type.replace('_', ' ')} text with rules "
+                                                 "(the AI was busy) — no image or guess involved.")
+                raw = json.dumps(fields, ensure_ascii=False)
     else:
         # Fallback: OCR disabled or returned nothing (blurry photo, no
         # tesseract binary). Fall through to vision so the demo still works.

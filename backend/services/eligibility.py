@@ -219,7 +219,9 @@ def _scheme_conditions(s: dict, f: dict) -> tuple[list[str], list[str]]:
     st = (f.get("state") or "").strip().lower()
     if s["state"].lower() != "central":
         if not st:
-            unknown.append("state")
+            # Her state isn't known (she didn't say, or didn't know): show only
+            # national schemes rather than every state's as "possible".
+            failed.append("state")
         elif st != s["state"].lower():
             failed.append("state")
     for c in s.get("conditions", []):

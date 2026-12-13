@@ -12,23 +12,32 @@
  */
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bars, Icon, Spinner, type IconName } from "@/components/Icon";
 import PhoneDemo, { CountUp } from "@/components/PhoneDemo";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useVoice, type VoiceLang } from "@/hooks/useVoice";
 import { API_URL } from "@/lib/api";
+import UI_EXTRA from "@/lib/ui-extra.json";
 
-type Lang = "hi" | "te" | "en";
+type Lang = "hi" | "te" | "en" | "ta" | "kn" | "mr" | "bn";
+type Core = "hi" | "te" | "en";
 type Step = "home" | "talk" | "papers" | "plan";
 type Expect = "yes_no" | "number" | "children" | "free";
 type Tab = "money" | "career";
 
-const LANGS: { code: Lang; voice: VoiceLang; label: string }[] = [
+const LANGS: { code: Lang; voice: VoiceLang; label: string; more?: boolean }[] = [
   { code: "hi", voice: "hi-IN", label: "हिंदी" },
   { code: "te", voice: "te-IN", label: "తెలుగు" },
   { code: "en", voice: "en-IN", label: "English" },
+  { code: "ta", voice: "ta-IN", label: "தமிழ்", more: true },
+  { code: "kn", voice: "kn-IN", label: "ಕನ್ನಡ", more: true },
+  { code: "mr", voice: "mr-IN", label: "मराठी", more: true },
+  { code: "bn", voice: "bn-IN", label: "বাংলা", more: true },
 ];
+type Extra = { ui?: Record<string, string>; answer?: Record<string, string>; doc?: Record<string, string> };
+const EXTRA = UI_EXTRA as Record<string, Extra>;
+const isCore = (l: Lang): l is Core => l === "hi" || l === "te" || l === "en";
 
 const UI = {
   hi: {
@@ -241,6 +250,21 @@ interface BrainEvent { id: number; agent_name: string; action: string; created_a
 
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
+/** Screen text for any language: hand-written for hi/te/en, pre-translated
+ *  (and checked) for the others, English for anything missing. */
+function uiFor(lang: Lang): T {
+  if (isCore(lang)) return UI[lang] as unknown as T;
+  const ex = EXTRA[lang]?.ui || {};
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(UI.en)) {
+    if (Array.isArray(v)) out[k] = v.map((x, i) => ex[`${k}#${i}`] || x);
+    else out[k] = ex[k] || v;
+  }
+  return out as T;
+}
+const answerFor = (lang: Lang) => (isCore(lang) ? ANSWER[lang] : { ...ANSWER.en, ...(EXTRA[lang]?.answer || {}) }) as { yes: string; no: string; dunno: string };
+const docLabel = (d: (typeof DOCS)[number], lang: Lang) => (isCore(lang) ? d[lang] : EXTRA[lang]?.doc?.[d.id] || d.en);
+
 /** While Saathi works: three steps that tick off, so waiting feels like progress. */
 function ThinkingSteps({ steps }: { steps: readonly string[] }) {
   const [n, setN] = useState(1);
@@ -311,7 +335,7 @@ export default function SaathiApp() {
   const eventsRef = useRef<BrainEvent[]>([]);
   eventsRef.current = events;
 
-  const t: T = UI[lang];
+  const t: T = useMemo(() => uiFor(lang), [lang]);
   const wasListening = useRef(false);
   const emptyTries = useRef(0);
   const sendingRef = useRef(false);
@@ -469,11 +493,11 @@ export default function SaathiApp() {
     try {
       const k = first.key || "";
       const body = (text: string) => ({ widow_id: first.widow_id, text, lang: p.lang, k });
-      await api<Turn>("/voice/turn", body(ANSWER[p.lang].yes));
+      await api<Turn>("/voice/turn", body(answerFor(p.lang).yes));
       let r = await api<Turn>("/voice/turn", body(p.text));
       // Deciding questions: in a demo we answer "don't know" so the plan shows
       // what is confirmed and what still needs a check.
-      for (let i = 0; i < 6 && !r.claims; i++) r = await api<Turn>("/voice/turn", body(ANSWER[p.lang].dunno));
+      for (let i = 0; i < 6 && !r.claims; i++) r = await api<Turn>("/voice/turn", body(answerFor(p.lang).dunno));
       applyTurn(r);
     } catch {
       setError(t.down);
@@ -566,7 +590,7 @@ export default function SaathiApp() {
   const answer = (k: "yes" | "no" | "dunno") => {
     voice.unlockAudio();
     voice.stopSpeaking();
-    send(ANSWER[lang][k]);
+    send(answerFor(lang)[k]);
   };
 
   const schemeLine = (c: ResultClaim) => {
@@ -786,13 +810,19 @@ export default function SaathiApp() {
   };
 
   const LangSwitch = (
-    <div role="radiogroup" aria-label="Language" className="flex rounded-full bg-white p-1 ring-1 ring-line">
-      {LANGS.map((l) => (
+    <div role="radiogroup" aria-label="Language" className="flex items-center rounded-full bg-white p-1 ring-1 ring-line">
+      {LANGS.filter((l) => !l.more).map((l) => (
         <button key={l.code} role="radio" aria-checked={lang === l.code} onClick={() => setLang(l.code)}
           className={`rounded-full px-3 py-1.5 text-sm font-semibold sm:px-4 ${lang === l.code ? "bg-plum text-white" : "text-plum"}`}>
           {l.label}
         </button>
       ))}
+      <select aria-label="More languages" value={isCore(lang) ? "" : lang}
+        onChange={(e) => e.target.value && setLang(e.target.value as Lang)}
+        className={`ml-1 rounded-full px-2 py-1.5 text-sm font-semibold outline-none ${isCore(lang) ? "bg-transparent text-plum" : "bg-plum text-white"}`}>
+        <option value="">+4</option>
+        {LANGS.filter((l) => l.more).map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+      </select>
     </div>
   );
 
@@ -1120,7 +1150,7 @@ export default function SaathiApp() {
 
           {/* The picture: her whole journey, playing on a phone */}
           <div className="self-center">
-            <PhoneDemo lang={lang} />
+            <PhoneDemo lang={isCore(lang) ? lang : "en"} />
             <div className="mt-4 flex items-start justify-center gap-2 text-center text-sm text-muted"><Icon name="lock" className="mt-0.5 h-4 w-4 flex-none" />{t.trust}</div>
           </div>
         </section>
@@ -1279,7 +1309,7 @@ export default function SaathiApp() {
                   <button key={d.id} onClick={() => { pendingDoc.current = d.id; fileRef.current?.click(); }}
                     className={`rounded-2xl bg-white p-4 text-left ring-1 ${dup ? "ring-red-300" : st ? "ring-emerald/40" : "ring-line"}`}>
                     <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${st ? "bg-leaf-soft text-emerald" : "bg-soft-pink text-plum"}`}><Icon name={d.icon} className="h-6 w-6" /></span>
-                    <div className="mt-3 font-semibold text-ink">{d[lang]}</div>
+                    <div className="mt-3 font-semibold text-ink">{docLabel(d, lang)}</div>
                     <div className={`mt-1 flex items-center gap-1 text-xs ${st ? "text-emerald" : "text-muted"}`}>
                       <Icon name={st ? "check" : "camera"} className="h-3.5 w-3.5" />{st ? (st.verified ? t.verified : t.photoLbl) : t.photo}
                     </div>

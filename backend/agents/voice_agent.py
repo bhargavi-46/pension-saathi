@@ -43,7 +43,7 @@ from services import career, eligibility
 from services.eligibility import FACTS as ENGINE_FACTS
 
 FULL_LANGS = ("hi", "te", "en")  # spoken templates written by hand
-LLM_LANGS = {"ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}  # translated when an AI key is set
+LLM_LANGS = {"ta": "Tamil", "kn": "Kannada", "mr": "Marathi", "bn": "Bengali"}  # translated when an AI key is set
 
 # Facts discovery needs, in the order we ask for them.
 REQUIRED = ["state", "husband_occupation", "age", "children_count", "name"]
@@ -239,19 +239,26 @@ _NUM_WORDS = {
     "ముగ్గురు": 3, "మూడు": 3, "నలుగురు": 4, "నాలుగు": 4,
     # English
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    # Tamil, Kannada, Marathi, Bengali
+    "ஒரு": 1, "ஒன்று": 1, "இரண்டு": 2, "மூன்று": 3, "நான்கு": 4, "ஐந்து": 5,
+    "ಒಂದು": 1, "ಎರಡು": 2, "ಮೂರು": 3, "ನಾಲ್ಕು": 4, "ಐದು": 5,
+    "दोन": 2, "चार ": 4, "पाच": 5,
+    "এক": 1, "একটি": 1, "দুই": 2, "দুটি": 2, "তিন": 3, "তিনটি": 3, "চার": 4, "পাঁচ": 5,
 }
 _NUM_TOKEN = r"(\d{1,2}|" + "|".join(sorted(map(re.escape, _NUM_WORDS), key=len, reverse=True)) + r")"
 
-_CHILD_WORDS = r"(bachche|bacche|bachhe|bachchey|baccha|bachcha|children|child|kids|बच्चे|बच्चा|बच्चें|pillalu|పిల్లలు|పిల్లలున్నారు)"
+_CHILD_WORDS = (r"(bachche|bacche|bachhe|bachchey|baccha|bachcha|children|child|kids|बच्चे|बच्चा|बच्चें|pillalu|పిల్లలు|పిల్లలున్నారు|"
+                r"குழந்தைகள்|குழந்தை|பிள்ளைகள்|ಮಕ್ಕಳು|ಮಗು|मुलं|मुले|मुलांना|সন্তান|বাচ্চা|ছেলেমেয়ে)")
 _NO_CHILD = re.compile(r"(koi bachcha nahi|koi bacche nahi|no children|no child|कोई बच्चा नहीं|బిడ్డలు లేరు|పిల్లలు లేరు)", re.I)
-_AGE_UNIT = r"(saal|sal|varsh|years?|yrs|साल|वर्ष|ఏళ్ళు|ఏళ్లు|సంవత్సరాలు|ఏండ్లు)"
-_AGE_PRE = r"(umar|umr|age|aged|उम्र|उमर|vayasu|వయస్సు|వయసు)"
+_AGE_UNIT = r"(saal|sal|varsh|years?|yrs|साल|वर्ष|वर्षे|ఏళ్ళు|ఏళ్లు|సంవత్సరాలు|ఏండ్లు|வயது|ವರ್ಷ|বছর)"
+_AGE_PRE = r"(umar|umr|age|aged|उम्र|उमर|vayasu|వయస్సు|వయసు|வயது|ವಯಸ್ಸು|वय|বয়স)"
 _DAUGHTER = r"(beti|bitiya|ladki|daughter|girl|बेटी|बिटिया|लड़की|kuthuru|kooturu|ammayi|కూతురు|అమ్మాయి)"
 _MONEY = r"(rupaye|rupaiye|rupees|rupee|rs\.?|₹|रुपये|रुपए|రూపాయలు)"
 
 _HUSBAND_DIED = re.compile(
     r"(guzar|gujar|nahi rahe|expired|passed away|died|dead|death|mar gaye|गुज़र|गुजर|नहीं रहे|मृत्यु|"
-    r"చనిపోయారు|చనిపోయాడు|మరణించారు)", re.I)
+    r"చనిపోయారు|చనిపోయాడు|మరణించారు|இறந்துவிட்டார்|இறந்தார்|காலமானார்|ಸತ್ತರು|ತೀರಿಕೊಂಡರು|ನಿಧನ|"
+    r"वारले|निधन|मृत्यू|মারা গেছেন|মারা যান|মৃত্যু)", re.I)
 
 _DOC_WORDS = {
     "death_certificate": ["death certificate", "death certi", "mrityu praman", "मृत्यु प्रमाण", "maran praman",
@@ -279,8 +286,9 @@ _PAPERS = re.compile(r"(photo|फ़ोटो|फोटो|kagaz dikha|काग
 _RESTART = re.compile(r"(shuru se|start again|restart|फिर से शुरू|మళ్ళీ మొదలు)", re.I)
 
 _NAME_PATTERNS = [
-    r"(?:mera naam|mera nam|my name is|my name's|i am|main|मेरा नाम|मैं|naa peru|నా పేరు|నేను)\s+"
-    r"([A-Za-zऀ-ॿఀ-౿]+(?:\s+(?:devi|kumari|bai|bibi|देवी|कुमारी|बाई|దేవి|కుమారి))?)",
+    r"(?:mera naam|mera nam|my name is|my name's|i am|main|मेरा नाम|मैं|naa peru|నా పేరు|నేను|என் பெயர்|"
+    r"ನನ್ನ ಹೆಸರು|माझे नाव|माझं नाव|আমার নাম)\s+"
+    r"([A-Za-zऀ-෿]+(?:\s+(?:devi|kumari|bai|bibi|देवी|कुमारी|बाई|దేవి|కుమారి))?)",
 ]
 _NOT_A_NAME = {
     "hai", "hoon", "hu", "hun", "है", "हूँ", "हूं", "widow", "vidhwa", "विधवा", "bihar", "the", "a", "ek",
@@ -288,7 +296,7 @@ _NOT_A_NAME = {
 }
 _HUSBAND_NAME = re.compile(
     r"(?:mere pati|pati ka naam|husband(?:'s name)?(?: was| is)?|mere husband|पति का नाम|मेरे पति|"
-    r"na bhartha|నా భర్త|భర్త పేరు)\s+([A-Za-zऀ-ॿఀ-౿]+)", re.I)
+    r"na bhartha|నా భర్త|భర్త పేరు)\s+([A-Za-zऀ-෿]+)", re.I)
 
 
 def _to_int(tok: str) -> int | None:
@@ -299,7 +307,8 @@ def _to_int(tok: str) -> int | None:
 
 
 def _digits(text: str) -> str:
-    return text.translate(str.maketrans("०१२३४५६७८९౦౧౨౩౪౫౬౭౮౯", "01234567890123456789"))
+    return text.translate(str.maketrans("०१२३४५६७८९౦౧౨౩౪౫౬౭౮౯০১২৩৪৫৬৭৮৯೦೧೨೩೪೫೬೭೮೯௦௧௨௩௪௫௬௭௮௯",
+                                        "0123456789" * 5))
 
 
 def find_state(text: str) -> tuple[str | None, str | None]:
@@ -319,7 +328,8 @@ def find_state(text: str) -> tuple[str | None, str | None]:
         if not state and re.search(r"\b(up)\b", low):
             state = "Uttar Pradesh"
     district = None
-    m = re.search(r"([A-Za-zऀ-ॿఀ-౿]+)\s+(?:district|zila|zile|jila|जिला|ज़िला|ज़िले|జిల్లా)", text, re.I)
+    m = re.search(r"([A-Za-zऀ-෿]+)\s+(?:district|zila|zile|jila|जिला|ज़िला|ज़िले|జిల్లా|மாவட்ட\w*|ಜಿಲ್ಲೆ\w*|जिल्ह\w*|জেলা\w*)",
+                  text, re.I)
     if m:
         district = m.group(1).title()
     else:
@@ -333,12 +343,17 @@ def find_occupation(text: str) -> str | None:
     low = text.lower()
     extra = {
         "laborer": ["mazdoori", "majdoor", "majduri", "mistri", "rajmistri", "राजमिस्त्री", "kooli", "coolie",
-                    "beldar", "building", "construction", "कूली", "మేస్త్రి", "తాపీ"],
-        "farmer": ["kheti", "khet", "kisaan", "रैतु", "raithu", "rythu", "vyavasayam", "రైతు", "వ్యవసాయం"],
-        "driver": ["auto", "truck", "taxi", "ऑटो", "ट्रक", "ఆటో", "లారీ"],
+                    "beldar", "building", "construction", "कूली", "మేస్త్రి", "తాపీ", "கூலி", "கட்டிட", "ಕೂಲಿ",
+                    "ಕಟ್ಟಡ", "मजूर", "मजुरी", "শ্রমিক", "মজুর", "দিনমজুর"],
+        "farmer": ["kheti", "khet", "kisaan", "रैतु", "raithu", "rythu", "vyavasayam", "రైతు", "వ్యవసాయం",
+                   "விவசாயி", "விவசாயம்", "ರೈತ", "ಕೃಷಿ", "शेतकरी", "शेती", "কৃষক", "চাষি", "চাষ"],
+        "driver": ["auto", "truck", "taxi", "ऑटो", "ट्रक", "ఆటో", "లారీ", "ஓட்டுநர்", "டிரைவர்", "ಚಾಲಕ", "ಡ್ರೈವರ್",
+                   "चालक", "ड्रायव्हर", "ড্রাইভার", "চালক"],
         "government job": ["teacher", "master", "clerk", "peon", "police", "railway", "शिक्षक", "अध्यापक",
-                           "टीचर", "టీచర్", "ఉపాధ్యాయుడు"],
-        "private job": ["factory", "fecktri", "फैक्ट्री", "naukri company", "pf"],
+                           "टीचर", "టీచర్", "ఉపాధ్యాయుడు", "அரசு வேலை", "அரசு ஊழியர்", "ಸರ್ಕಾರಿ", "सरकारी नोकरी",
+                           "সরকারি চাকরি", "সরকারি কর্মচারী"],
+        "private job": ["factory", "fecktri", "फैक्ट्री", "naukri company", "pf", "தனியார்", "ಖಾಸಗಿ", "खाजगी",
+                        "বেসরকারি", "কারখানা"],
         "shopkeeper": ["dukaan", "dukan", "kirana", "किराना", "అంగడి", "షాపు"],
     }
     # Most specific first: a "government teacher" is not a "driver".
@@ -415,7 +430,7 @@ def find_income(text: str) -> int | None:
 def find_name(text: str) -> str | None:
     for pat in _NAME_PATTERNS:
         for m in re.finditer(pat, text, re.I):
-            cand = m.group(1).strip()
+            cand = m.group(1).strip().strip("।॥")
             first = cand.split()[0].lower()
             if first not in _NOT_A_NAME and not first.isdigit() and len(first) > 1:
                 return cand.title()
@@ -555,7 +570,7 @@ def parse_focused(field: str, text: str) -> dict:
     'Bihar', '35', 'do', 'haan' that the open-story rules would miss."""
     t = _digits(text).strip()
     nums = [int(n) for n in re.findall(r"\d+", t)]
-    word_num = next((_to_int(w) for w in re.findall(r"[\wऀ-ॿఀ-౿]+", t.lower()) if _to_int(w)), None)
+    word_num = next((_to_int(w) for w in re.findall(r"[\wऀ-෿]+", t.lower()) if _to_int(w)), None)
     if field == "age" and nums:
         return {"age": nums[0]} if 18 <= nums[0] <= 100 else {}
     if field == "children_count":
@@ -582,7 +597,7 @@ def parse_focused(field: str, text: str) -> dict:
     if field == "name":
         name = find_name(text)
         if not name:
-            words = [w for w in re.findall(r"[A-Za-zऀ-ॿఀ-౿]+", text)
+            words = [w for w in re.findall(r"[A-Za-zऀ-෿]+", text)
                      if w.lower() not in _NOT_A_NAME | {"mera", "naam", "nam", "मेरा", "नाम", "my", "name", "is",
                                                          "నా", "పేరు", "ji", "जी"}]
             name = " ".join(words[:2]).title() if words else None
@@ -601,7 +616,8 @@ ENGINE_FACT_KEYS = ("bpl", "annual_income", "husband_pmjjby", "husband_pmsby", "
                     "children_in_school")
 
 _DONT_KNOW = re.compile(r"(pata nahi|pata nahin|nahi pata|नहीं पता|पता नहीं|मालूम नहीं|don'?t know|not sure|"
-                        r"maloom nahi|తెలియదు|తెలీదు|gottu ledu)", re.I)
+                        r"maloom nahi|తెలియదు|తెలీదు|gottu ledu|தெரியாது|தெரியல|ಗೊತ್ತಿಲ್ಲ|माहीत नाही|माहिती नाही|"
+                        r"জানি না|জানিনা|জানা নেই|தெரியவில்லை|ತಿಳಿಯದು|ಗೊತ್ತಿಲ್ಲ|माहित नाही)", re.I)
 _NOTHING = re.compile(r"(kuch nahi|kuchh nahi|कुछ नहीं|कोई नहीं|koi nahi|nothing|no income|zero|ఏమీ లేదు|ఏం లేదు)", re.I)
 _THOUSAND = r"(hazaar|hazar|हज़ार|हजार|thousand|వేలు|వేల)"
 _SON = r"(beta|bete|ladka|son|boy|बेटा|बेटे|लड़का|abbayi|koduku|అబ్బాయి|కొడుకు)"
@@ -622,7 +638,7 @@ def parse_number(text: str) -> int | None:
     m = re.search(r"\d+", t)
     if m:
         return int(m.group(0))
-    for w in re.findall(r"[\wऀ-ॿఀ-౿]+", t):
+    for w in re.findall(r"[\wऀ-෿]+", t):
         if _to_int(w):
             return _to_int(w)
     return None
@@ -755,9 +771,9 @@ def _merge(widow: Widow, vp: VoiceProfile, facts: dict) -> list[str]:
     return changed
 
 
-def _missing_field(widow: Widow) -> str | None:
+def _missing_field(widow: Widow, skipped: list[str] | tuple = ()) -> str | None:
     for f in REQUIRED:
-        if getattr(widow, f) in (None, ""):
+        if getattr(widow, f) in (None, "") and f not in skipped:
             return f
     return None
 
@@ -891,7 +907,22 @@ def handle(widow_id: str, text: str, lang: str | None) -> dict:
         facts["_text"] = text
         changed = _merge(widow, vp, facts)
         facts.pop("_text", None)
-        missing = _missing_field(widow)
+        # She doesn't know, or we didn't catch it twice: move on rather than ask
+        # the same question forever. The engine treats it as "to check".
+        skipped = list(vp.facts().get("skipped") or [])
+        if pending.startswith("story:"):
+            asked = pending.split(":", 1)[1]
+            if getattr(widow, asked, None) in (None, "") and (_DONT_KNOW.search(text) or asked in (vp.facts().get("asked_twice") or [])):
+                skipped.append(asked)
+            elif getattr(widow, asked, None) in (None, ""):
+                ex = vp.facts()
+                ex["asked_twice"] = sorted(set(ex.get("asked_twice") or []) | {asked})
+                vp.data = json.dumps(ex, ensure_ascii=False)
+        if skipped:
+            ex = vp.facts()
+            ex["skipped"] = sorted(set(skipped))
+            vp.data = json.dumps(ex, ensure_ascii=False)
+        missing = _missing_field(widow, skipped)
         widow.pending_question = f"story:{missing}" if missing else None
         profile = _profile_view(widow, vp)
         db.commit()
@@ -1275,7 +1306,7 @@ _TITLES = re.compile(r"\b(smt|shrimati|srimati|mrs|ms|km|kumari|late|lt|sri|shri
 
 def _norm_name(name: str) -> list[str]:
     n = _TITLES.sub(" ", (name or "").lower())
-    return [t for t in re.findall(r"[a-zऀ-ॿఀ-౿]+", n) if len(t) > 1]
+    return [t for t in re.findall(r"[a-zऀ-෿]+", n) if len(t) > 1]
 
 
 def _doc_holder_name(doc_type: str, data: dict) -> str | None:
@@ -1463,7 +1494,7 @@ RECOVERY_STEPS_LOCAL = {
     ],
 }
 
-LANG_NAME = {"hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}
+LANG_NAME = {"hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi", "bn": "Bengali"}
 # Saved translations of catalogue text (scripts/warm_translations.py), so the
 # scheme guides speak her language even when the AI is busy or rate-limited.
 _TRANSLATIONS_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "translations.json")
@@ -1753,3 +1784,49 @@ def _localise_packet(packet: dict, lang: str) -> None:
         if v:
             c[k] = v
     packet["translated"] = ok
+
+
+
+# ─────────────────────────────────── more languages (pre-translated, checked)
+def _load_extra_langs() -> list[str]:
+    """Tamil, Kannada, Marathi, Bengali: lines translated ahead of time by
+    scripts/translate_langs.py (every {placeholder} and ₹ amount checked), so
+    these languages work even when the AI is busy. Missing lines stay English."""
+    path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "i18n_extra.json")
+    try:
+        extra = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    langs: set[str] = set()
+    for key, by_lang in extra.get("say", {}).items():
+        if key in SAY:
+            SAY[key].update(by_lang)
+            langs |= set(by_lang)
+    for f, by_lang in extra.get("fact_q", {}).items():
+        if f in ENGINE_FACTS:
+            ENGINE_FACTS[f]["q"].update(by_lang)
+    for f, by_lang in extra.get("fact_check", {}).items():
+        if f in ENGINE_FACTS:
+            ENGINE_FACTS[f]["check"].update(by_lang)
+    for table_name in ("HEARD_LABEL", "GUIDE_LABEL"):
+        table = globals()[table_name]
+        for key, by_lang in extra.get(table_name, {}).items():
+            for lg, v in by_lang.items():
+                table.setdefault(lg, dict(table["en"]))[key] = v
+    for k, by_lang in extra.get("occ", {}).items():
+        if k in OCC_LABEL:
+            OCC_LABEL[k].update(by_lang)
+    for name in ("EDU_LABEL", "EXP_LABEL", "PREF_LABEL"):
+        table = getattr(career, name)
+        for k, by_lang in extra.get(name, {}).items():
+            if k in table:
+                table[k].update(by_lang)
+    titles = extra.get("title", {})
+    for item in career.GOVT + career.PRIVATE + career.SUPPORT + career.FAST:
+        item["title"].update(titles.get(item["id"], {}))
+    # A language counts as full only when every spoken line is there.
+    return sorted(lg for lg in langs if all(lg in SAY[k] for k in SAY))
+
+
+EXTRA_LANGS = _load_extra_langs()
+FULL_LANGS = tuple(dict.fromkeys(FULL_LANGS + tuple(EXTRA_LANGS)))

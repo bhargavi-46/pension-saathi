@@ -40,8 +40,9 @@ class Case:
 
     def story(self, text, answer=None):
         """Consent, her story, then answer every deciding question the same way."""
-        yes = {"hi": "हाँ", "te": "అవును", "en": "yes"}[self.lang]
-        dunno = {"hi": "पता नहीं", "te": "తెలియదు", "en": "don't know"}[self.lang]
+        yes = {"hi": "हाँ", "te": "అవును", "en": "yes", "ta": "ஆம்", "kn": "ಹೌದು", "mr": "होय", "bn": "হ্যাঁ"}[self.lang]
+        dunno = {"hi": "पता नहीं", "te": "తెలియదు", "en": "don't know", "ta": "தெரியவில்லை", "kn": "ಗೊತ್ತಿಲ್ಲ",
+                 "mr": "माहित नाही", "bn": "জানি না"}[self.lang]
         assert self.say(yes)["stage"] == "story"
         r = self.say(text)
         for _ in range(8):

@@ -317,6 +317,11 @@ def _edu_ok(have: str | None, need: str | None) -> bool | None:
     return EDU_RANK.get(have, 0) >= EDU_RANK.get(need, 0)
 
 
+def _lbl(table: dict, key: str | None, lang: str) -> str | None:
+    row = table.get(key or "")
+    return (row.get(lang) or row.get("en")) if row else None
+
+
 def _t(item: dict, lang: str) -> str:
     return item["title"].get(lang) or item["title"]["en"]
 
@@ -328,7 +333,7 @@ def match(profile: dict, lang: str = "en") -> dict:
     exp = profile.get("past_experience")
     pref = profile.get("work_preference")
     age = profile.get("age")
-    lang = lang if lang in ("hi", "te", "en") else "en"
+    lang = lang if lang in EDU_LABEL["none"] else "en"
 
     govt = []
     for g in GOVT:
@@ -350,7 +355,9 @@ def match(profile: dict, lang: str = "en") -> dict:
             notes.append(f"As a widow (not remarried) you can apply up to age {lim['general']} (General), "
                          f"{lim['obc']} (OBC) or {lim['sc_st']} (SC/ST).")
             if age:
-                notes.append({"hi": f"आपकी उम्र {age} है।", "te": f"మీ వయస్సు {age}.", "en": f"You are {age}."}[lang])
+                notes.append({"hi": f"आपकी उम्र {age} है।", "te": f"మీ వయస్సు {age}.", "ta": f"உங்கள் வயது {age}.",
+                              "kn": f"ನಿಮ್ಮ ವಯಸ್ಸು {age}.", "mr": f"तुमचे वय {age} आहे.", "bn": f"আপনার বয়স {age}।"}
+                             .get(lang, f"You are {age}."))
             if age and age > lim["general"]:
                 age_status = "category"
                 notes.append("At your age this depends on your category — check the notice.")
@@ -407,8 +414,8 @@ def match(profile: dict, lang: str = "en") -> dict:
     return {
         "profile": {
             "education_level": edu, "past_experience": exp, "work_preference": pref, "age": age,
-            "education_label": EDU_LABEL.get(edu or "", {}).get(lang), "experience_label": EXP_LABEL.get(exp or "", {}).get(lang),
-            "preference_label": PREF_LABEL.get(pref or "", {}).get(lang),
+            "education_label": _lbl(EDU_LABEL, edu, lang), "experience_label": _lbl(EXP_LABEL, exp, lang),
+            "preference_label": _lbl(PREF_LABEL, pref, lang),
         },
         "complete": bool(edu and exp and pref),
         "fast": fast, "govt": govt[:6], "private": private[:5], "support": support,
@@ -420,11 +427,11 @@ def match(profile: dict, lang: str = "en") -> dict:
 
 def options(lang: str = "en") -> dict:
     """Choices for the big cards in the app."""
-    lang = lang if lang in ("hi", "te", "en") else "en"
+    lang = lang if lang in EDU_LABEL["none"] else "en"
     return {
-        "education_level": [{"id": e, "label": EDU_LABEL[e][lang]} for e in EDUCATION_LEVELS],
-        "past_experience": [{"id": e, "label": EXP_LABEL[e][lang]} for e in EXPERIENCES],
-        "work_preference": [{"id": e, "label": PREF_LABEL[e][lang]} for e in PREFERENCES],
+        "education_level": [{"id": e, "label": _lbl(EDU_LABEL, e, lang)} for e in EDUCATION_LEVELS],
+        "past_experience": [{"id": e, "label": _lbl(EXP_LABEL, e, lang)} for e in EXPERIENCES],
+        "work_preference": [{"id": e, "label": _lbl(PREF_LABEL, e, lang)} for e in PREFERENCES],
     }
 
 
@@ -438,7 +445,8 @@ _SKILLS = {
     "tailoring_business": ["Stitching and alterations", "Customer handling", "Managing a small shop"],
     "none": ["Household management", "Budgeting", "Caring for family"],
 }
-_LANG_NAMES = {"hi": "Hindi", "te": "Telugu", "en": "English", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi"}
+_LANG_NAMES = {"hi": "Hindi", "te": "Telugu", "en": "English", "ta": "Tamil", "kn": "Kannada", "mr": "Marathi",
+               "bn": "Bengali"}
 
 
 def build_resume(profile: dict, story: str = "", lang: str = "hi") -> dict:

@@ -35,6 +35,19 @@ LOCAL_STATE_NAMES = {
     "తెలంగాణ": "Telangana", "ఆంధ్రప్రదేశ్": "Andhra Pradesh", "ఆంధ్ర ప్రదేశ్": "Andhra Pradesh",
     "బీహార్": "Bihar", "కర్ణాటక": "Karnataka", "మహారాష్ట్ర": "Maharashtra",
     "తమిళనాడు": "Tamil Nadu", "ఒడిశా": "Odisha",
+    # Tamil (state + big districts)
+    "தமிழ்நாடு": "Tamil Nadu", "தமிழ் நாடு": "Tamil Nadu", "மதுரை": "Tamil Nadu", "சென்னை": "Tamil Nadu",
+    "கோயம்புத்தூர்": "Tamil Nadu", "திருச்சி": "Tamil Nadu", "சேலம்": "Tamil Nadu", "திருநெல்வேலி": "Tamil Nadu",
+    "புதுச்சேரி": "Puducherry",
+    # Kannada
+    "ಕರ್ನಾಟಕ": "Karnataka", "ಬೆಂಗಳೂರು": "Karnataka", "ಮೈಸೂರು": "Karnataka", "ಬೆಳಗಾವಿ": "Karnataka",
+    "ಕಲಬುರಗಿ": "Karnataka", "ಹುಬ್ಬಳ್ಳಿ": "Karnataka", "ತುಮಕೂರು": "Karnataka",
+    # Marathi
+    "महाराष्ट्रात": "Maharashtra", "पुणे": "Maharashtra", "मुंबई": "Maharashtra", "नागपूर": "Maharashtra",
+    "नाशिक": "Maharashtra", "औरंगाबाद": "Maharashtra", "सोलापूर": "Maharashtra", "लातूर": "Maharashtra",
+    # Bengali
+    "পশ্চিমবঙ্গ": "West Bengal", "পশ্চিম বঙ্গ": "West Bengal", "কলকাতা": "West Bengal", "হাওড়া": "West Bengal",
+    "মুর্শিদাবাদ": "West Bengal", "বর্ধমান": "West Bengal", "নদিয়া": "West Bengal", "মালদা": "West Bengal",
 }
 
 OCCUPATIONS = {
@@ -134,8 +147,10 @@ REASK = {
     },
 }
 
-_NO_WORDS = {"no", "nahi", "nahin", "नहीं", "नही", "ना", "नहि", "లేదు", "కాదు", "ledu", "kadu", "not"}
-_YES_WORDS = {"yes", "haan", "han", "ha", "हाँ", "हां", "हा", "जी", "అవును", "ఉంది", "avunu", "undi"}
+_NO_WORDS = {"no", "nahi", "nahin", "नहीं", "नही", "ना", "नहि", "లేదు", "కాదు", "ledu", "kadu", "not",
+             "இல்லை", "இல்ல", "வேண்டாம்", "ಇಲ್ಲ", "ಬೇಡ", "नाही", "नको", "না", "নাহ", "নেই"}
+_YES_WORDS = {"yes", "haan", "han", "ha", "हाँ", "हां", "हा", "जी", "అవును", "ఉంది", "avunu", "undi",
+              "ஆம்", "ஆமாம்", "ஆமா", "சரி", "ಹೌದು", "ಹೂಂ", "ಸರಿ", "हो", "होय", "हां", "হ্যাঁ", "হাঁ", "হ্যা", "হুম"}
 _DAUGHTER_WORDS = {"daughter", "girl", "बेटी", "लड़की", "बिटिया", "ఆడపిల్ల", "అమ్మాయి",
                    "కూతురు", "beti", "ladki", "kuthuru", "ammayi"}
 
@@ -145,7 +160,7 @@ def parse_yes_no(message: str) -> bool | None:
     word without a negative counts as yes ("1 girl, 8 years" → yes)."""
     # The Devanagari full stop "।" (and "॥") sits inside the Devanagari block —
     # drop it so "नहीं।" from speech recognition still reads as "नहीं".
-    tokens = set(re.findall(r"[\wऀ-ॿఀ-౿]+", re.sub(r"[।॥]", " ", message.lower())))
+    tokens = set(re.findall(r"[\wऀ-෿]+", re.sub(r"[।॥]", " ", message.lower())))
     if tokens & _NO_WORDS:
         return False
     if tokens & (_YES_WORDS | _DAUGHTER_WORDS):
@@ -206,7 +221,7 @@ def _extract_state_district(message: str) -> tuple[str | None, str | None]:
         leftovers = re.sub(re.escape(state), " ", leftovers, flags=re.IGNORECASE)
         for local in LOCAL_STATE_NAMES:
             leftovers = leftovers.replace(local, " ")
-    words = [w for w in re.findall(r"[\wऀ-ॿఀ-౿]+", leftovers) if len(w) > 2]
+    words = [w for w in re.findall(r"[\wऀ-෿]+", leftovers) if len(w) > 2]
     if words:
         district = words[0].title()
     return state, district
